@@ -35,27 +35,28 @@ enum Aurora {
     static func title() -> Font { .system(size: 34, weight: .bold) }
 }
 
-/// The full-screen Aurora backdrop: deep navy with three soft colour glows.
-struct AuroraBackground: View {
+/// The gradient backdrop. No GeometryReader or fixed frame: floating sheets measured short and left a
+/// strip on the right and bottom. Radii are sized for a full phone screen.
+struct AuroraSheetBackground: View {
     var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width, h = geo.size.height
-            ZStack {
-                Aurora.base
-                RadialGradient(colors: [Aurora.glowGreen, .clear], center: UnitPoint(x: 0.12, y: 0.08),
-                               startRadius: 0, endRadius: max(w, h) * 0.46)
-                RadialGradient(colors: [Aurora.glowBlue, .clear], center: UnitPoint(x: 0.95, y: 0.38),
-                               startRadius: 0, endRadius: max(w, h) * 0.50)
-                RadialGradient(colors: [Aurora.glowDeep, .clear], center: UnitPoint(x: 0.35, y: 0.98),
-                               startRadius: 0, endRadius: max(w, h) * 0.52)
-            }
-            .frame(width: w, height: h)
-            .drawingGroup() // flatten the gradients once; keeps scrolling smooth
+        ZStack {
+            Aurora.base
+            RadialGradient(colors: [Aurora.glowGreen, .clear], center: UnitPoint(x: 0.12, y: 0.08),
+                           startRadius: 0, endRadius: 420)
+            RadialGradient(colors: [Aurora.glowBlue, .clear], center: UnitPoint(x: 0.95, y: 0.38),
+                           startRadius: 0, endRadius: 460)
+            RadialGradient(colors: [Aurora.glowDeep, .clear], center: UnitPoint(x: 0.35, y: 0.98),
+                           startRadius: 0, endRadius: 480)
         }
+        // No drawingGroup: it rendered at the size measured before a floating sheet settled, leaving a strip.
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
+}
+
+struct AuroraBackground: View {
+    var body: some View { AuroraSheetBackground() }
 }
 
 /// Frosted glass surface: faint white fill, hairline edge, a lit top edge and a soft drop.

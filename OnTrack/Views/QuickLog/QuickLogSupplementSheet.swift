@@ -43,7 +43,7 @@ struct QuickLogSupplementSheet: View {
                     Text("Log a supplement")
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.white)
-                        .padding(.top, 8)
+                        .padding(.top, 24)
 
                     Button { showScanner = true } label: {
                         HStack(spacing: 10) {

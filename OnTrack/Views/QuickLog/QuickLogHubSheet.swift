@@ -18,25 +18,23 @@ struct QuickLogHubSheet: View {
     private let cardColor = Aurora.glassFill
 
     var body: some View {
-        ZStack {
-            AuroraBackground()
+        VStack(spacing: 16) {
+            Text("Quick log")
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(Aurora.text)
+                .padding(.top, 20)
 
-            VStack(spacing: 16) {
-                Text("Quick Log")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.top, 12)
-
-                HStack(spacing: 12) {
-                    tile(emoji: "💊", label: "Supplement") { showSupplementSheet = true }
-                    tile(emoji: "🏋️", label: "Session") { showSessionSheet = true }
-                }
-                .padding(.horizontal, 20)
-
-                Spacer(minLength: 0)
+            HStack(spacing: 12) {
+                tile(icon: "pills.fill", label: "Supplement", hint: "Tick one off") { showSupplementSheet = true }
+                tile(icon: "figure.strengthtraining.traditional", label: "Session", hint: "Log a workout") { showSessionSheet = true }
             }
+            .padding(.horizontal, 20)
+
+            Spacer(minLength: 0)
         }
-        .presentationDetents([.height(260)])
+        // Painted as the sheet's own background so it reaches every edge of the floating sheet.
+        .presentationBackground { AuroraSheetBackground() }
+        .presentationDetents([.height(250)])
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showSupplementSheet) {
             QuickLogSupplementSheet(supplementVM: supplementVM, userId: userId, onComplete: { dismiss() })
@@ -48,19 +46,22 @@ struct QuickLogHubSheet: View {
         }
     }
 
-    private func tile(emoji: String, label: String, action: @escaping () -> Void) -> some View {
+    private func tile(icon: String, label: String, hint: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 10) {
-                Text(emoji).font(.system(size: 36))
-                Text(label)
-                    .font(.headline)
-                    .foregroundStyle(.white)
+                AuroraIconTile(systemName: icon)
+                VStack(spacing: 2) {
+                    Text(label)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Aurora.text)
+                    Text(hint)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Aurora.textSecondary)
+                }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 28)
-            .background(cardColor)
-            .clipShape(RoundedRectangle(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18).stroke(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 1))
+            .padding(.vertical, 22)
+            .glass()
         }
         .buttonStyle(.pressable)
     }
