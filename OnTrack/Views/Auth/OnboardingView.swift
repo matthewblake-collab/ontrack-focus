@@ -31,13 +31,13 @@ struct OnboardingView: View {
                             Circle()
                                 .fill(index <= currentPage ? themeManager.currentTheme.primary : Color.white.opacity(0.2))
                                 .frame(width: 8, height: 8)
-                                .animation(.easeInOut, value: currentPage)
+                                .animation(Aurora.ease, value: currentPage)
                         }
                     }
                     Spacer()
                     if currentPage == 1 || currentPage == 2 {
                         Button("Skip") {
-                            withAnimation(.easeInOut) { currentPage = 3 }
+                            withAnimation(Aurora.ease) { currentPage = 3 }
                         }
                         .foregroundStyle(themeManager.currentTheme.primary)
                     }
@@ -62,7 +62,7 @@ struct OnboardingView: View {
                 // NEXT / LET'S GO BUTTON
                 Button {
                     if currentPage < 3 {
-                        withAnimation(.easeInOut) { currentPage += 1 }
+                        withAnimation(Aurora.ease) { currentPage += 1 }
                     } else {
                         Task { await saveAndFinish() }
                     }

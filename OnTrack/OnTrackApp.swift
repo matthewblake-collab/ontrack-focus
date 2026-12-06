@@ -20,6 +20,9 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = NotificationManager.shared
+        // AsyncImage loads through URLCache.shared, which defaults to 512 KB memory / 10 MB disk, so avatars and
+        // group covers were re-downloaded on most screen visits. Room for a few hundred images keeps them local.
+        URLCache.shared = URLCache(memoryCapacity: 50 * 1024 * 1024, diskCapacity: 200 * 1024 * 1024)
         #if !DEBUG
         if let dsn = Bundle.main.infoDictionary?["SentryDSN"] as? String {
             SentrySDK.start { options in

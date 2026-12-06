@@ -255,7 +255,7 @@ struct MentalHealthView: View {
                                   source != cardId,
                                   let fromIndex = cardOrder.firstIndex(of: source),
                                   let toIndex = cardOrder.firstIndex(of: cardId) else { return false }
-                            withAnimation {
+                            withAnimation(Aurora.ease) {
                                 cardOrder.move(
                                     fromOffsets: IndexSet(integer: fromIndex),
                                     toOffset: toIndex > fromIndex ? toIndex + 1 : toIndex
@@ -549,7 +549,7 @@ private struct HabitsTrendCard: View {
                                 .trim(from: 0, to: pct)
                                 .stroke(Aurora.accent, style: StrokeStyle(lineWidth: 16, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
-                                .animation(.easeInOut, value: pct)
+                                .animation(Aurora.ease, value: pct)
                             Text("\(Int(pct * 100))%")
                                 .font(.system(size: 32, weight: .bold, design: .rounded))
                                 .foregroundColor(.white)
@@ -610,7 +610,7 @@ private struct SupplementsTrendCard: View {
                                 .trim(from: 0, to: pct)
                                 .stroke(Aurora.accent, style: StrokeStyle(lineWidth: 16, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
-                                .animation(.easeInOut, value: pct)
+                                .animation(Aurora.ease, value: pct)
                             Text("\(Int(pct * 100))%")
                                 .font(.system(size: 32, weight: .bold, design: .rounded))
                                 .foregroundColor(.white)

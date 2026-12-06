@@ -66,7 +66,7 @@ struct FriendsView: View {
                     ForEach(["Friends", "Requests", "Feed"].indices, id: \.self) { i in
                         let labels = ["Friends", "Requests", "Feed"]
                         Button {
-                            withAnimation { selectedTab = i }
+                            withAnimation(Aurora.ease) { selectedTab = i }
                         } label: {
                             VStack(spacing: 4) {
                                 HStack(spacing: 4) {

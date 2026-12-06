@@ -513,7 +513,7 @@ struct DailyActionsView: View {
                 }
                 if completedItemCount > 0 {
                     Button {
-                        withAnimation { showCompleted.toggle() }
+                        withAnimation(Aurora.ease) { showCompleted.toggle() }
                     } label: {
                         Text(showCompleted ? "Hide Completed (\(completedItemCount))" : "Show Completed (\(completedItemCount))")
                             .font(.system(size: 13, weight: .semibold))

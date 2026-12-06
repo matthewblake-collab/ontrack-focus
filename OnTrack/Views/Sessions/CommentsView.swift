@@ -54,7 +54,7 @@ struct CommentsView: View {
                 .background(AuroraBackground())
                 .onChange(of: viewModel.comments.count) {
                     if let last = viewModel.comments.last {
-                        withAnimation {
+                        withAnimation(Aurora.ease) {
                             proxy.scrollTo(last.id, anchor: .bottom)
                         }
                     }

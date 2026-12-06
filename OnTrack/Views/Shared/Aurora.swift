@@ -29,6 +29,8 @@ enum Aurora {
     static let radiusCard: CGFloat = 22
     static let radiusTile: CGFloat = 14
     static let tapTarget: CGFloat = 44
+    /// House motion: strong ease-out, quick. Use for state changes (toggles, tabs, expanding rows).
+    static let ease = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.25)
 
     // MARK: Type
     static func eyebrow() -> Font { .system(size: 13, weight: .semibold) }

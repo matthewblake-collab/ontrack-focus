@@ -258,7 +258,7 @@ struct CycleTrackerView: View {
                         symptoms: Array(selectedSymptoms),
                         notes: logNotes
                     )
-                    withAnimation { showLogForm = false }
+                    withAnimation(Aurora.ease) { showLogForm = false }
                     resetLogForm()
                 }
             } label: {
