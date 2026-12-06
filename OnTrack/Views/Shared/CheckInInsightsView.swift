@@ -126,7 +126,7 @@ struct CheckInInsightsView: View {
             HStack(spacing: 14) {
                 Image(systemName: todaysCheckIn == nil ? "heart.text.square" : "checkmark.circle.fill")
                     .font(.title2)
-                    .foregroundStyle(todaysCheckIn == nil ? Color.white : Color.green)
+                    .foregroundStyle(todaysCheckIn == nil ? Color.white : Aurora.accent)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(todaysCheckIn == nil ? "Log today's check-in" : "Update today's check-in")
                         .font(.subheadline.bold())

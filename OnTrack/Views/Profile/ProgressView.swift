@@ -146,14 +146,14 @@ struct UserProgressView: View {
 
     @ViewBuilder private var challengesContent: some View {
         VStack(spacing: 16) {
-            Image(systemName: "trophy").font(.system(size: 48)).foregroundStyle(Color.green)
+            Image(systemName: "trophy").font(.system(size: 48)).foregroundStyle(Aurora.accent)
             Text("Challenges coming soon").font(.title3).fontWeight(.medium).foregroundStyle(.white)
         }
         .frame(maxWidth: .infinity).padding(32)
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Aurora.glassFill)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.green.opacity(0.6), lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Aurora.accent.opacity(0.6), lineWidth: 1.5))
         )
     }
 }
@@ -180,7 +180,7 @@ struct TrophyRoomView: View {
                     Section {
                         Group {
                             if vm.isLoadingHealth {
-                                HStack { Spacer(); SwiftUI.ProgressView().tint(.green); Spacer() }.padding(24)
+                                HStack { Spacer(); SwiftUI.ProgressView().tint(Aurora.accent); Spacer() }.padding(24)
                             } else if vm.totalKmRun == 0 {
                                 StatCard(title: "Total Distance", value: "No HealthKit data — check permissions in Settings")
                             } else {
@@ -197,7 +197,7 @@ struct TrophyRoomView: View {
                     // PERSONAL BESTS
                     Section {
                         if vm.isLoadingPBs {
-                            HStack { Spacer(); SwiftUI.ProgressView().tint(.green); Spacer() }
+                            HStack { Spacer(); SwiftUI.ProgressView().tint(Aurora.accent); Spacer() }
                                 .listRowBackground(Color.clear).listRowSeparator(.hidden)
                         } else if vm.personalBests.isEmpty {
                             Text("No PBs yet — tap + to add your first")
@@ -228,7 +228,7 @@ struct TrophyRoomView: View {
                             Text("🏆 Personal Bests").font(.headline).foregroundStyle(.white).textCase(nil)
                             Spacer()
                             Button { showAddPB = true } label: {
-                                Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(Color.green)
+                                Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(Aurora.accent)
                             }
                         }
                     }
@@ -254,11 +254,11 @@ private struct PBCard: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(pb.eventName).font(.subheadline).fontWeight(.bold).foregroundStyle(.white)
-                    Text(pb.category).font(.caption).foregroundStyle(Color.green.opacity(0.8))
+                    Text(pb.category).font(.caption).foregroundStyle(Aurora.accent.opacity(0.8))
                 }
                 Spacer()
                 if pb.isVerified {
-                    Text("✓ Verified").font(.caption2).fontWeight(.semibold).foregroundStyle(Color.green)
+                    Text("✓ Verified").font(.caption2).fontWeight(.semibold).foregroundStyle(Aurora.accent)
                 } else {
                     Text("Unverified").font(.caption2).foregroundStyle(Color.white.opacity(0.4))
                 }
@@ -269,7 +269,7 @@ private struct PBCard: View {
                 Text(pb.loggedAt).font(.caption).foregroundStyle(.gray)
                 Spacer()
                 if let urlStr = pb.proofUrl, let url = URL(string: urlStr) {
-                    Link("View Proof", destination: url).font(.caption).foregroundStyle(Color.green)
+                    Link("View Proof", destination: url).font(.caption).foregroundStyle(Aurora.accent)
                 }
             }
         }
@@ -277,7 +277,7 @@ private struct PBCard: View {
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Aurora.glassFill)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.green.opacity(0.6), lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Aurora.accent.opacity(0.6), lineWidth: 1.5))
         )
     }
 
@@ -375,11 +375,11 @@ struct AddPBView: View {
                     Text("Add Personal Best").font(.headline).fontWeight(.semibold).foregroundStyle(.white)
                     Spacer()
                     if isSaving {
-                        SwiftUI.ProgressView().tint(.green)
+                        SwiftUI.ProgressView().tint(Aurora.accent)
                     } else {
                         Button("Save") { Task { await save() } }
                             .fontWeight(.semibold)
-                            .foregroundStyle(canSave ? Color.green : Color.white.opacity(0.3))
+                            .foregroundStyle(canSave ? Aurora.accent : Color.white.opacity(0.3))
                             .disabled(!canSave)
                     }
                 }
@@ -404,7 +404,7 @@ struct AddPBView: View {
                                             .font(.subheadline).fontWeight(.medium)
                                             .padding(.horizontal, 16).padding(.vertical, 8)
                                             .background(Capsule().fill(
-                                                selectedCategory == cat ? Color.green : Color.white.opacity(0.1)
+                                                selectedCategory == cat ? Aurora.accent : Color.white.opacity(0.1)
                                             ))
                                             .foregroundStyle(selectedCategory == cat ? .white : Color.white.opacity(0.6))
                                     }
@@ -427,7 +427,7 @@ struct AddPBView: View {
                                                 .font(.subheadline).fontWeight(.medium)
                                                 .padding(.horizontal, 16).padding(.vertical, 8)
                                                 .background(Capsule().fill(
-                                                    selectedMachine == machine.rawValue ? Color.green : Color.white.opacity(0.1)
+                                                    selectedMachine == machine.rawValue ? Aurora.accent : Color.white.opacity(0.1)
                                                 ))
                                                 .foregroundStyle(selectedMachine == machine.rawValue ? .white : Color.white.opacity(0.6))
                                         }
@@ -446,13 +446,13 @@ struct AddPBView: View {
                                     ForEach(eventsForCategory, id: \.self) { Text($0).tag($0) }
                                 }
                                 .pickerStyle(.menu)
-                                .tint(.green)
+                                .tint(Aurora.accent)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(12)
                                 .background(
                                     RoundedRectangle(cornerRadius: 10)
                                         .fill(Color.white.opacity(0.08))
-                                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.green.opacity(0.4), lineWidth: 1))
+                                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Aurora.accent.opacity(0.4), lineWidth: 1))
                                 )
                             }
                         }
@@ -517,18 +517,18 @@ struct AddPBView: View {
             Toggle(isOn: $isVerified) {
                 Label("Verified", systemImage: "checkmark.seal.fill").foregroundStyle(.white)
             }
-            .tint(.green)
+            .tint(Aurora.accent)
 
             if isVerified {
                 Button { showImagePicker = true } label: {
                     HStack {
                         if isUploadingProof {
-                            SwiftUI.ProgressView().tint(.green)
+                            SwiftUI.ProgressView().tint(Aurora.accent)
                         } else if proofUrl != nil {
-                            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Aurora.accent)
                             Text("Proof Added")
                         } else {
-                            Image(systemName: "photo.badge.plus").foregroundStyle(.green)
+                            Image(systemName: "photo.badge.plus").foregroundStyle(Aurora.accent)
                             Text("Add Proof Photo")
                         }
                     }
@@ -537,7 +537,7 @@ struct AddPBView: View {
                     .background(
                         RoundedRectangle(cornerRadius: 10)
                             .fill(Color.white.opacity(0.08))
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.green.opacity(0.4), lineWidth: 1))
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Aurora.accent.opacity(0.4), lineWidth: 1))
                     )
                 }
                 .buttonStyle(.pressable)
@@ -546,13 +546,13 @@ struct AddPBView: View {
             Toggle(isOn: $isPublic) {
                 Label("Make Public", systemImage: "globe").foregroundStyle(.white)
             }
-            .tint(.green)
+            .tint(Aurora.accent)
 
             VStack(alignment: .leading, spacing: 8) {
                 fieldLabel("Date Achieved")
                 DatePicker("", selection: $loggedAt, in: ...Date(), displayedComponents: .date)
                     .datePickerStyle(.compact)
-                    .tint(.green)
+                    .tint(Aurora.accent)
                     .colorScheme(.dark)
                     .labelsHidden()
             }
@@ -562,7 +562,7 @@ struct AddPBView: View {
     // MARK: - Helpers
 
     private func fieldLabel(_ text: String) -> some View {
-        Text(text).font(.caption).fontWeight(.semibold).foregroundStyle(Color.green.opacity(0.8))
+        Text(text).font(.caption).fontWeight(.semibold).foregroundStyle(Aurora.accent.opacity(0.8))
     }
 
     private func uploadProof(data: Data) async {
@@ -643,7 +643,7 @@ struct StatCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.caption).fontWeight(.semibold).foregroundStyle(Color.green.opacity(0.8))
+                .font(.caption).fontWeight(.semibold).foregroundStyle(Aurora.accent.opacity(0.8))
             Text(value)
                 .font(.title2).fontWeight(.bold).foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
@@ -653,7 +653,7 @@ struct StatCard: View {
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Aurora.glassFill)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.green.opacity(0.6), lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Aurora.accent.opacity(0.6), lineWidth: 1.5))
         )
     }
 }
@@ -667,7 +667,7 @@ private extension View {
             .background(
                 RoundedRectangle(cornerRadius: 10)
                     .fill(Color.white.opacity(0.08))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.green.opacity(0.4), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Aurora.accent.opacity(0.4), lineWidth: 1))
             )
             .foregroundStyle(.white)
     }
@@ -781,7 +781,7 @@ struct PersonalProgressSheet: View {
                                             Text("Save")
                                                 .font(.caption).fontWeight(.semibold)
                                                 .padding(.horizontal, 12).padding(.vertical, 6)
-                                                .background(Capsule().fill(Color.green.opacity(0.85)))
+                                                .background(Capsule().fill(Aurora.accent.opacity(0.85)))
                                                 .foregroundStyle(.white)
                                         }
                                         .buttonStyle(.pressable)
@@ -890,7 +890,7 @@ struct PersonalProgressSheet: View {
                                 Button { showAddPB = true } label: {
                                     Label("Log PB", systemImage: "plus.circle.fill")
                                         .font(.subheadline)
-                                        .foregroundStyle(.green)
+                                        .foregroundStyle(Aurora.accent)
                                 }
                             }
                             .padding(.horizontal)
@@ -987,7 +987,7 @@ struct PersonalProgressSheet: View {
                                         if pb.isVerified {
                                             Image(systemName: "checkmark.seal.fill")
                                                 .font(.caption)
-                                                .foregroundStyle(.green)
+                                                .foregroundStyle(Aurora.accent)
                                         }
                                     }
                                     .padding(14)

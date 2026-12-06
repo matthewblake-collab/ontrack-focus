@@ -7,11 +7,7 @@ struct SocialView: View {
     var body: some View {
         ZStack(alignment: .top) {
             // Background
-            GeometryReader { geo in
-                ZStack {
-                    AuroraBackground()
-                }
-            }
+            AuroraBackground()
             .ignoresSafeArea()
 
             VStack(spacing: 0) {

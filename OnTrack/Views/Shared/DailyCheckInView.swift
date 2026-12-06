@@ -169,9 +169,7 @@ struct DailyCheckInView: View {
     var body: some View {
         ZStack {
             // Background
-            GeometryReader { geo in
-                AuroraBackground()
-            }
+            AuroraBackground()
 
             ScrollView {
                 VStack(spacing: 28) {

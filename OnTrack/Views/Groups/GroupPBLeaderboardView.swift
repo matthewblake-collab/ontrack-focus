@@ -52,7 +52,7 @@ struct GroupPBLeaderboardView: View {
             Color.black.ignoresSafeArea()
             if isLoading {
                 ProgressView()
-                    .tint(.green)
+                    .tint(Aurora.accent)
             } else if leaderRows.isEmpty {
                 VStack(spacing: 12) {
                     Image(systemName: "trophy")
@@ -82,7 +82,7 @@ struct GroupPBLeaderboardView: View {
                                 Spacer()
                                 Text(row.valueDisplay)
                                     .font(.system(size: 15, weight: .bold))
-                                    .foregroundColor(.green)
+                                    .foregroundColor(Aurora.accent)
                             }
                             .padding(.horizontal, 16)
                             .padding(.vertical, 12)

@@ -295,9 +295,9 @@ struct SessionLifecycleCard: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
-                            .background(Color.green.opacity(0.25))
+                            .background(Aurora.accent.opacity(0.25))
                             .clipShape(Capsule())
-                            .overlay(Capsule().strokeBorder(Color.green.opacity(0.5), lineWidth: 1))
+                            .overlay(Capsule().strokeBorder(Aurora.accent.opacity(0.5), lineWidth: 1))
                     }
                     .buttonStyle(.pressable)
                     Button {
@@ -331,7 +331,7 @@ struct SessionLifecycleCard: View {
                     return s.borderColor
                 }()
                 RadialGradient(colors: [stateColor.opacity(0.12), Color.clear], center: .leading, startRadius: 0, endRadius: 100)
-                RoundedRectangle(cornerRadius: 16).strokeBorder(stateColor.opacity(0.25), lineWidth: 7)
+                RoundedRectangle(cornerRadius: 16).strokeBorder(stateColor.opacity(0.25), lineWidth: 0)
                 RoundedRectangle(cornerRadius: 16).strokeBorder(stateColor.opacity(0.8), lineWidth: 1.5)
             }
         )

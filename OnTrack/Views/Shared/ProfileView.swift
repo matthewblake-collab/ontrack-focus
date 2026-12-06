@@ -108,13 +108,13 @@ struct ProfileView: View {
                         HStack(spacing: 14) {
                             Image(systemName: "trophy.fill")
                                 .font(.title3)
-                                .foregroundStyle(Color.green)
+                                .foregroundStyle(Aurora.accent)
                                 .frame(width: 28)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Trophy Room")
                                     .font(.subheadline)
                                     .fontWeight(.semibold)
-                                    .foregroundStyle(Color.green.opacity(0.8))
+                                    .foregroundStyle(Aurora.accent.opacity(0.8))
                                 Text("Running · Personal Bests")
                                     .font(.caption)
                                     .foregroundStyle(Color.white.opacity(0.6))
@@ -133,7 +133,7 @@ struct ProfileView: View {
                                 .fill(Aurora.glassFill)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color.green.opacity(0.6), lineWidth: 1.5)
+                                        .stroke(Aurora.accent.opacity(0.6), lineWidth: 1.5)
                                 )
                         )
                     }
@@ -471,7 +471,7 @@ struct InsightCard: View {
 
             Text(label)
                 .font(.caption)
-                .foregroundStyle(Color.green.opacity(0.8))
+                .foregroundStyle(Aurora.accent.opacity(0.8))
                 .multilineTextAlignment(.leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -481,7 +481,7 @@ struct InsightCard: View {
                 .fill(Aurora.glassFill)
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.green.opacity(0.6), lineWidth: 1.5)
+                        .stroke(Aurora.accent.opacity(0.6), lineWidth: 1.5)
                 )
         )
     }

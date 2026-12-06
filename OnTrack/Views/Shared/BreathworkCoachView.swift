@@ -117,7 +117,7 @@ struct BreathworkCoachView: View {
                         if isComplete {
                             Text("Session complete. Great work!")
                                 .font(.subheadline)
-                                .foregroundStyle(.green)
+                                .foregroundStyle(Aurora.accent)
                         }
                     }
                     .padding(.horizontal, 20)
@@ -134,7 +134,7 @@ struct BreathworkCoachView: View {
     private var recommendationCard: some View {
         HStack(spacing: 12) {
             Image(systemName: "sparkles")
-                .foregroundStyle(.green)
+                .foregroundStyle(Aurora.accent)
                 .font(.system(size: 18))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Recommended: \(recommended.name)")
@@ -151,7 +151,7 @@ struct BreathworkCoachView: View {
         .background(
             RoundedRectangle(cornerRadius: 14)
                 .fill(Aurora.glassFill)
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.green.opacity(0.4), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Aurora.accent.opacity(0.4), lineWidth: 1))
         )
     }
 
@@ -187,10 +187,10 @@ struct BreathworkCoachView: View {
                         .background(
                             RoundedRectangle(cornerRadius: 12)
                                 .fill(selected == technique
-                                    ? Color.green
+                                    ? Aurora.accent
                                     : Aurora.glassFill)
                                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(
-                                    selected == technique ? Color.green : Color.white.opacity(0.12),
+                                    selected == technique ? Aurora.accent : Color.white.opacity(0.12),
                                     lineWidth: 1
                                 ))
                         )
@@ -209,17 +209,17 @@ struct BreathworkCoachView: View {
     private var breathingCircle: some View {
         ZStack {
             Circle()
-                .stroke(Color.green.opacity(0.08), lineWidth: 2)
+                .stroke(Aurora.accent.opacity(0.08), lineWidth: 2)
                 .frame(width: 220, height: 220)
 
             Circle()
-                .fill(Color.green.opacity(0.12))
+                .fill(Aurora.accent.opacity(0.12))
                 .frame(width: 200, height: 200)
                 .scaleEffect(circleScale)
                 .animation(.easeInOut(duration: phaseDuration > 0 ? phaseDuration : 0.4), value: circleScale)
 
             Circle()
-                .stroke(Color.green.opacity(0.5), lineWidth: 2)
+                .stroke(Aurora.accent.opacity(0.5), lineWidth: 2)
                 .frame(width: 200, height: 200)
                 .scaleEffect(circleScale)
                 .animation(.easeInOut(duration: phaseDuration > 0 ? phaseDuration : 0.4), value: circleScale)
@@ -257,10 +257,10 @@ struct BreathworkCoachView: View {
                             .background(
                                 RoundedRectangle(cornerRadius: 10)
                                     .fill(durationMinutes == mins
-                                        ? Color.green
+                                        ? Aurora.accent
                                         : Aurora.glassFill)
                                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(
-                                        durationMinutes == mins ? Color.green : Color.white.opacity(0.12),
+                                        durationMinutes == mins ? Aurora.accent : Color.white.opacity(0.12),
                                         lineWidth: 1
                                     ))
                             )
@@ -289,7 +289,7 @@ struct BreathworkCoachView: View {
             .foregroundStyle(.black)
             .frame(maxWidth: .infinity)
             .frame(height: 52)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Color.green))
+            .background(RoundedRectangle(cornerRadius: 14).fill(Aurora.accent))
         }
         .buttonStyle(.pressable)
     }

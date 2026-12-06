@@ -16,11 +16,7 @@ struct KnowledgeLibraryView: View {
         NavigationStack {
             ZStack(alignment: .top) {
                 // Background
-                GeometryReader { geo in
-                    ZStack {
-                        AuroraBackground()
-                    }
-                }
+                AuroraBackground()
                 .ignoresSafeArea()
 
                 VStack(spacing: 0) {

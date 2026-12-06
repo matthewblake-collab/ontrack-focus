@@ -61,7 +61,6 @@ struct KnowledgeCardView: View {
         .padding(16)
         .background(Self.cardBg)
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(categoryColor.opacity(0.25), lineWidth: 7))
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(categoryColor.opacity(0.75), lineWidth: 1.5))
     }
 }

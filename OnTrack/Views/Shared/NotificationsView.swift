@@ -195,10 +195,6 @@ struct NotificationsView: View {
                                         .clipShape(RoundedRectangle(cornerRadius: 14))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 14)
-                                                .strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7)
-                                        )
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14)
                                                 .strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5)
                                         )
                                         .padding(.horizontal)
@@ -270,10 +266,6 @@ struct NotificationsView: View {
                                         .padding()
                                         .background(Aurora.glassFill)
                                         .clipShape(RoundedRectangle(cornerRadius: 14))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14)
-                                                .strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7)
-                                        )
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 14)
                                                 .strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5)
@@ -348,10 +340,6 @@ struct NotificationsView: View {
                                         .clipShape(RoundedRectangle(cornerRadius: 14))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 14)
-                                                .strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7)
-                                        )
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14)
                                                 .strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5)
                                         )
                                         .padding(.horizontal)
@@ -392,10 +380,6 @@ struct NotificationsView: View {
                                         .clipShape(RoundedRectangle(cornerRadius: 14))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 14)
-                                                .strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7)
-                                        )
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14)
                                                 .strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5)
                                         )
                                         .padding(.horizontal)
@@ -432,10 +416,6 @@ struct NotificationsView: View {
                                         .padding()
                                         .background(Aurora.glassFill)
                                         .clipShape(RoundedRectangle(cornerRadius: 14))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14)
-                                                .strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7)
-                                        )
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 14)
                                                 .strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5)
@@ -479,10 +459,6 @@ struct NotificationsView: View {
                                         .padding()
                                         .background(Aurora.glassFill)
                                         .clipShape(RoundedRectangle(cornerRadius: 14))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14)
-                                                .strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7)
-                                        )
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 14)
                                                 .strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5)

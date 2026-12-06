@@ -41,7 +41,7 @@ struct CycleTrackerView: View {
 
                 if vm.isLoading {
                     Spacer()
-                    ProgressView().tint(.green)
+                    ProgressView().tint(Aurora.accent)
                     Spacer()
                 } else {
                     ScrollView(showsIndicators: false) {
@@ -120,7 +120,7 @@ struct CycleTrackerView: View {
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(Aurora.glassFill)
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.green.opacity(0.3), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Aurora.accent.opacity(0.3), lineWidth: 1))
         )
     }
 
@@ -140,7 +140,7 @@ struct CycleTrackerView: View {
                 HStack {
                     Image(systemName: showLogForm ? "chevron.up" : "plus.circle.fill")
                         .font(.system(size: 16))
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Aurora.accent)
                     Text(showLogForm ? "Cancel" : "Log Period")
                         .font(.subheadline.bold())
                         .foregroundStyle(.white)
@@ -152,7 +152,7 @@ struct CycleTrackerView: View {
                     RoundedRectangle(cornerRadius: showLogForm ? 16 : 16)
                         .fill(Aurora.glassFill)
                         .overlay(RoundedRectangle(cornerRadius: 16).stroke(
-                            showLogForm ? Color.green.opacity(0.4) : Color.white.opacity(0.12), lineWidth: 1
+                            showLogForm ? Aurora.accent.opacity(0.4) : Color.white.opacity(0.12), lineWidth: 1
                         ))
                 )
             }
@@ -175,7 +175,7 @@ struct CycleTrackerView: View {
                 DatePicker("", selection: $logStart, in: ...Date(), displayedComponents: .date)
                     .datePickerStyle(.compact)
                     .labelsHidden()
-                    .tint(.green)
+                    .tint(Aurora.accent)
                     .colorScheme(.dark)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -187,12 +187,12 @@ struct CycleTrackerView: View {
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.5))
                 }
-                .tint(.green)
+                .tint(Aurora.accent)
                 if logHasEnd {
                     DatePicker("", selection: $logEnd, in: logStart...Date(), displayedComponents: .date)
                         .datePickerStyle(.compact)
                         .labelsHidden()
-                        .tint(.green)
+                        .tint(Aurora.accent)
                         .colorScheme(.dark)
                 }
             }
@@ -220,9 +220,9 @@ struct CycleTrackerView: View {
                                 .padding(.vertical, 8)
                                 .background(
                                     RoundedRectangle(cornerRadius: 8)
-                                        .fill(selected ? Color.green : Color.white.opacity(0.08))
+                                        .fill(selected ? Aurora.accent : Color.white.opacity(0.08))
                                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(
-                                            selected ? Color.green : Color.white.opacity(0.15), lineWidth: 1
+                                            selected ? Aurora.accent : Color.white.opacity(0.15), lineWidth: 1
                                         ))
                                 )
                         }
@@ -245,7 +245,7 @@ struct CycleTrackerView: View {
                             .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.12), lineWidth: 1))
                     )
                     .foregroundStyle(.white)
-                    .tint(.green)
+                    .tint(Aurora.accent)
             }
 
             // Submit
@@ -273,7 +273,7 @@ struct CycleTrackerView: View {
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
-                .background(RoundedRectangle(cornerRadius: 12).fill(Color.green))
+                .background(RoundedRectangle(cornerRadius: 12).fill(Aurora.accent))
             }
             .buttonStyle(.pressable)
             .disabled(vm.isSubmitting)
@@ -282,7 +282,7 @@ struct CycleTrackerView: View {
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(Aurora.glassFill)
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.green.opacity(0.3), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Aurora.accent.opacity(0.3), lineWidth: 1))
         )
     }
 
@@ -307,7 +307,7 @@ struct CycleTrackerView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "brain.head.profile")
                         .font(.system(size: 14))
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Aurora.accent)
                         .frame(width: 20)
                     Text("Mood")
                         .font(.caption.bold())
@@ -348,7 +348,7 @@ struct CycleTrackerView: View {
             HStack(spacing: 8) {
                 Image(systemName: icon)
                     .font(.system(size: 14))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Aurora.accent)
                     .frame(width: 20)
                 Text(label)
                     .font(.caption.bold())
@@ -451,7 +451,7 @@ struct CycleTrackerView: View {
     private func phaseColor(_ phase: CyclePhase) -> Color {
         switch phase {
         case .menstrual:  return Color(red: 0.9, green: 0.3, blue: 0.3)
-        case .follicular: return Color.green
+        case .follicular: return Aurora.accent
         case .ovulation:  return Color(red: 1.0, green: 0.85, blue: 0.0)
         case .luteal:     return Color(red: 0.6, green: 0.4, blue: 0.9)
         default:          return Color.white.opacity(0.5)

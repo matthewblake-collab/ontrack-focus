@@ -50,9 +50,10 @@ struct AuroraBackground: View {
                                startRadius: 0, endRadius: max(w, h) * 0.52)
             }
             .frame(width: w, height: h)
+            .drawingGroup() // flatten the gradients once; keeps scrolling smooth
         }
         .ignoresSafeArea()
-        .drawingGroup() // flatten the gradients once; keeps scrolling smooth
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }
@@ -61,6 +62,7 @@ struct AuroraBackground: View {
 struct GlassSurface: ViewModifier {
     var radius: CGFloat = Aurora.radiusCard
     var tint: Color? = nil
+    var lifted: Bool = false
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -79,14 +81,20 @@ struct GlassSurface: ViewModifier {
                 )
             }
             .clipShape(shape)
-            .shadow(color: .black.opacity(0.18), radius: 15, y: 10)
+            // Shadows force an off-screen render pass per card, which costs frames while scrolling.
+            // Only hero cards get one, drawn from a plain shape rather than the whole card.
+            .background {
+                if lifted {
+                    shape.fill(Color.black.opacity(0.22)).offset(y: 8).blur(radius: 14)
+                }
+            }
     }
 }
 
 extension View {
     /// Wrap content in an Aurora glass card.
-    func glass(radius: CGFloat = Aurora.radiusCard, tint: Color? = nil) -> some View {
-        modifier(GlassSurface(radius: radius, tint: tint))
+    func glass(radius: CGFloat = Aurora.radiusCard, tint: Color? = nil, lifted: Bool = false) -> some View {
+        modifier(GlassSurface(radius: radius, tint: tint, lifted: lifted))
     }
 
     /// Round glass button chrome (44pt), used for header icons.
@@ -199,5 +207,41 @@ struct AuroraSectionLabel: View {
             .glass()
         }
         .padding(20)
+    }
+}
+
+/// Mint pill segmented control (Protocol / My Stack / Stock, 7 / 30 days).
+struct AuroraSegmented<T: Hashable>: View {
+    let options: [(label: String, value: T)]
+    @Binding var selection: T
+    @Namespace private var pill
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(options.indices, id: \.self) { i in
+                let option = options[i]
+                let isOn = option.value == selection
+                Button {
+                    selection = option.value
+                } label: {
+                    Text(option.label)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(isOn ? Aurora.accentInk : Aurora.textSecondary)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background {
+                            if isOn {
+                                Capsule().fill(Aurora.accent).matchedGeometryEffect(id: "pill", in: pill)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.pressable)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .glass(radius: 24)
+        .sensoryFeedback(.selection, trigger: selection)
+        .animation(.spring(response: 0.3, dampingFraction: 0.86), value: selection)
     }
 }

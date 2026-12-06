@@ -21,9 +21,7 @@ struct MainTabView: View {
     var body: some View {
         ZStack {
             // Global background — sits behind every tab's content
-            GeometryReader { geo in
-                AuroraBackground()
-            }
+            AuroraBackground()
 
             tabs
             .tint(Aurora.accent)

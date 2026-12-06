@@ -170,7 +170,7 @@ struct HabitDetailView: View {
                 ForEach(acceptedMembers, id: \.userId) { member in
                     HStack {
                         Image(systemName: "person.fill.checkmark")
-                            .foregroundColor(.green)
+                            .foregroundColor(Aurora.accent)
                             .font(.caption)
                         Text(friendName(for: member.userId))
                             .font(.subheadline)
@@ -274,7 +274,7 @@ struct InviteFriendsToHabitView: View {
         if sentInvites.contains(profile.id.uuidString) {
             Text("Invited!")
                 .font(.caption).bold()
-                .foregroundColor(.green)
+                .foregroundColor(Aurora.accent)
         } else if alreadyInvited(profile.id.uuidString) {
             Text(habitMembers.first { $0.userId == profile.id.uuidString }?.status == "accepted" ? "Active" : "Pending")
                 .font(.caption)

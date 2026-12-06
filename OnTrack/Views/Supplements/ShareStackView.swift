@@ -182,7 +182,7 @@ struct ShareStackView: View {
             VStack(spacing: 12) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 56))
-                    .foregroundColor(.green)
+                    .foregroundColor(Aurora.accent)
                 Text("Stack Ready to Share!")
                     .font(.title2.bold())
                 Text("Anyone with this link can import your stack into OnTrack")

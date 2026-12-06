@@ -146,10 +146,7 @@ struct GroupDetailView: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 12)
-                            .background(Aurora.glassFill)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
-                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
+                            .glass(radius: 18)
                         }
                         .padding(.horizontal)
                         .padding(.bottom, 20)
@@ -187,10 +184,7 @@ struct GroupDetailView: View {
                                     .foregroundStyle(.white.opacity(0.5))
                             }
                             .padding()
-                            .background(Aurora.glassFill)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 1.0, green: 0.78, blue: 0.1).opacity(0.25), lineWidth: 7))
-                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 1.0, green: 0.78, blue: 0.1).opacity(0.75), lineWidth: 1.5))
+                            .glass(radius: 18)
                             .padding(.horizontal)
                         }
                         .buttonStyle(.pressable)
@@ -204,10 +198,7 @@ struct GroupDetailView: View {
                                     .foregroundStyle(.white.opacity(0.5))
                             }
                             .padding()
-                            .background(Aurora.glassFill)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
-                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
+                            .glass(radius: 18)
                             .padding(.horizontal)
                         }
                         .buttonStyle(.pressable)
@@ -221,10 +212,7 @@ struct GroupDetailView: View {
                                     .foregroundStyle(.white.opacity(0.5))
                             }
                             .padding()
-                            .background(Aurora.glassFill)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 1.0, green: 0.78, blue: 0.1).opacity(0.25), lineWidth: 7))
-                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 1.0, green: 0.78, blue: 0.1).opacity(0.75), lineWidth: 1.5))
+                            .glass(radius: 18)
                             .padding(.horizontal)
                         }
                         .buttonStyle(.pressable)
@@ -244,10 +232,7 @@ struct GroupDetailView: View {
                                             .foregroundStyle(.white.opacity(0.5))
                                     }
                                     .padding()
-                                    .background(Aurora.glassFill)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 0.5, green: 0.3, blue: 0.9).opacity(0.25), lineWidth: 7))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 0.5, green: 0.3, blue: 0.9).opacity(0.80), lineWidth: 1.5))
+                                    .glass(radius: 18)
                                     .padding(.horizontal)
                                 }
                                 .buttonStyle(.pressable)
@@ -939,10 +924,7 @@ struct GroupInsightCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Aurora.glassFill)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.20), lineWidth: 7))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.55), lineWidth: 1.5))
+        .glass(radius: 18)
     }
 }
 

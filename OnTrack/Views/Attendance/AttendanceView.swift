@@ -19,7 +19,7 @@ struct AttendanceView: View {
                         Text("\(viewModel.attendedCount)")
                             .font(.title)
                             .fontWeight(.bold)
-                            .foregroundStyle(.green)
+                            .foregroundStyle(Aurora.accent)
                         Text("Attended")
                             .font(.caption)
                             .foregroundStyle(.secondary)

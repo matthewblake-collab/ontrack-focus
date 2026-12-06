@@ -51,10 +51,7 @@ struct SessionDetailView: View {
                         }
                     }
                     .padding(16)
-                    .background(Aurora.glassFill)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
-                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
+                    .glass(radius: 18)
                     .padding(.horizontal, 16)
                 }
 
@@ -70,10 +67,7 @@ struct SessionDetailView: View {
 
                         RSVPPickerView(sessionId: session.id, userId: userId)
                             .padding(16)
-                            .background(Aurora.glassFill)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
-                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
+                            .glass(radius: 18)
                             .padding(.horizontal, 16)
                     }
                 }
@@ -95,10 +89,7 @@ struct SessionDetailView: View {
                                 Spacer()
                             }
                             .padding(16)
-                            .background(Aurora.glassFill)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
-                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
+                            .glass(radius: 18)
                             .padding(.horizontal, 16)
                         }
                         .buttonStyle(.pressable)
@@ -140,10 +131,7 @@ struct SessionDetailView: View {
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Aurora.glassFill)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
-                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
+                    .glass(radius: 18)
                     .padding(.horizontal, 16)
                     .padding(.top, 20)
                 }
@@ -164,10 +152,7 @@ struct SessionDetailView: View {
                             Spacer()
                         }
                         .padding(16)
-                        .background(Aurora.glassFill)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
-                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
+                        .glass(radius: 18)
                         .padding(.horizontal, 16)
                     }
                     .buttonStyle(.pressable)
@@ -189,10 +174,7 @@ struct SessionDetailView: View {
                             Spacer()
                         }
                         .padding(16)
-                        .background(Aurora.glassFill)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
-                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
+                        .glass(radius: 18)
                         .padding(.horizontal, 16)
                     }
                     .buttonStyle(.pressable)
@@ -210,10 +192,7 @@ struct SessionDetailView: View {
                             Label("Cancel This Session", systemImage: "xmark.circle")
                                 .frame(maxWidth: .infinity)
                                 .padding(16)
-                                .background(Aurora.glassFill)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.red.opacity(0.25), lineWidth: 7))
-                                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.red.opacity(0.75), lineWidth: 1.5))
+                                .glass(radius: 18)
                                 .padding(.horizontal, 16)
                         }
 
@@ -224,10 +203,7 @@ struct SessionDetailView: View {
                                 Label("Cancel All Remaining Sessions", systemImage: "xmark.circle.fill")
                                     .frame(maxWidth: .infinity)
                                     .padding(16)
-                                    .background(Aurora.glassFill)
-                                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.red.opacity(0.25), lineWidth: 7))
-                                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.red.opacity(0.75), lineWidth: 1.5))
+                                    .glass(radius: 18)
                                     .padding(.horizontal, 16)
                             }
                             .padding(.top, 1)
@@ -238,9 +214,7 @@ struct SessionDetailView: View {
             }
         }
         .background {
-            GeometryReader { geo in
-                AuroraBackground()
-            }
+            AuroraBackground()
             .ignoresSafeArea()
         }
         .navigationTitle(session.title)

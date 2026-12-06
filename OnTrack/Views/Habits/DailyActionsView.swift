@@ -269,7 +269,7 @@ struct DailyActionsView: View {
                     }
                     .padding(20)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .glass(radius: Aurora.radiusHero)
+                    .glass(radius: Aurora.radiusHero, lifted: true)
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel(allDone ? "All \(total) actions done" : "\(done) of \(total) done. Next up \(firstIncompleteItemName)")
@@ -447,7 +447,7 @@ struct DailyActionsView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(24)
-                .glass(radius: Aurora.radiusHero)
+                .glass(radius: Aurora.radiusHero, lifted: true)
             } else {
                 ForEach(visibleItems) { item in
                     switch item {
@@ -534,9 +534,7 @@ struct DailyActionsView: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
-                GeometryReader { geo in
-                    AuroraBackground()
-                }
+                AuroraBackground()
 
                 ScrollViewReader { proxy in
                     ScrollView {

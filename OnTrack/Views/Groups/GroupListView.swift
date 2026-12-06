@@ -57,11 +57,7 @@ struct GroupListView: View {
         NavigationStack {
             ZStack(alignment: .top) {
                 // BACKGROUND
-                GeometryReader { geo in
-                    ZStack {
-                        AuroraBackground()
-                    }
-                }
+                AuroraBackground()
                 .ignoresSafeArea()
 
                 // CONTENT
@@ -160,10 +156,7 @@ struct GroupListView: View {
                                         .fontWeight(.semibold)
                                         .frame(maxWidth: .infinity)
                                         .padding()
-                                        .background(Aurora.glassFill)
-                                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
-                                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
+                                        .glass(radius: 18)
                                         .foregroundStyle(.white)
                                 }
                             }
@@ -203,10 +196,7 @@ struct GroupListView: View {
                                                 .foregroundStyle(.white.opacity(0.5))
                                         }
                                         .padding(16)
-                                        .background(Aurora.glassFill)
-                                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                                        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
-                                        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(themeManager.currentTheme.primary.opacity(0.80), lineWidth: 1.5))
+                                        .glass(radius: 18)
                                         .padding(.horizontal)
                                     }
                                     .buttonStyle(.pressable)

@@ -34,81 +34,41 @@ struct MentalHealthView: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
-                GeometryReader { geo in
-                    AuroraBackground()
-                }
+                AuroraBackground()
 
                 ScrollView {
                     VStack(spacing: 16) {
-                        // Header
-                        HStack {
-                            Text("Wellbeing")
-                                .font(.largeTitle)
-                                .fontWeight(.bold)
-                                .foregroundStyle(.white)
-                            Spacer()
-                            HStack(spacing: 8) {
-                                Button { showNotifications = true } label: {
-                                    Image(systemName: "bell")
-                                        .font(.system(size: 20))
-                                        .foregroundStyle(.white)
-                                }
-                                Button { showProfile = true } label: {
-                                    Image(systemName: "person.circle.fill")
-                                        .font(.system(size: 26))
-                                        .foregroundStyle(.white)
-                                }
-                            }
-                        }
+                        header
 
-                        // 1. Progress card
-                        checkInCard
-
-                        // 1b. Breathwork card
                         breathworkCard
 
-                        // 1c. Cycle Tracker card (opt-in only)
-                        if isCycleTrackerEnabled {
-                            cycleTrackerCard
+                        VStack(spacing: 12) {
+                            AuroraSectionLabel(text: "Your last \(days) days")
+                                .padding(.horizontal, 4)
+                            timeframeToggle
                         }
-
-                        // 2. Timeframe toggle + card carousel
-                        timeframeToggle
+                        .padding(.horizontal, 20)
                         cardCarousel
 
-                        // 3. View Trends button
-                        Button {
-                            showTrends = true
-                        } label: {
-                            HStack {
-                                Image(systemName: "chart.xyaxis.line")
-                                    .font(.subheadline)
-                                Text("View Wellbeing Trends")
-                                    .font(.subheadline)
-                                    .fontWeight(.semibold)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.caption)
-                                    .foregroundStyle(.white.opacity(0.4))
+                        VStack(spacing: 10) {
+                            wellbeingRow(icon: "chart.xyaxis.line", title: "Trends and check-in",
+                                         subtitle: "Mood, sleep and energy over time") { showTrends = true }
+                            wellbeingRow(icon: "chart.line.uptrend.xyaxis", title: "My progress",
+                                         subtitle: "Sessions, habits and supplements") { showProgress = true }
+                            if isCycleTrackerEnabled {
+                                wellbeingRow(icon: "circle.dashed", title: "Cycle tracker",
+                                             subtitle: "Log and see your cycle") { showCycleTracker = true }
                             }
-                            .foregroundStyle(.white)
-                            .padding(14)
-                            .background(Aurora.glassFill)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
-                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
                         }
-                        .buttonStyle(.pressable)
+                        .padding(.horizontal, 20)
 
-                        // 4. AI Insight card
                         if let userId = appState.currentUser?.id.uuidString {
-                            // TODO: pass sessionData.reduce(0) { $0 + $1.count }, habitPct, supplementPct to AI prompt (Step 4)
                             AIInsightCard(userId: userId)
                         }
                     }
-                    .padding(16)
-                    .padding(.top, 8)
+                    .padding(.bottom, 120)
                 }
+                .scrollIndicators(.hidden)
             }
             .navigationBarHidden(true)
             .navigationDestination(isPresented: $showTrends) {
@@ -158,57 +118,59 @@ struct MentalHealthView: View {
         }
     }
 
-    // MARK: - Check-in Card
+    // MARK: - Header
 
-    private var checkInCard: some View {
-        HStack(spacing: 12) {
-            // --- My Progress card (right side) ---
-            Button {
-                showProgress = true
-            } label: {
-                HStack(spacing: 10) {
-                    ZStack {
-                        Circle()
-                            .fill(Color(red: 1.0, green: 0.84, blue: 0.0).opacity(0.25))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "chart.line.uptrend.xyaxis")
-                            .font(.title2)
-                            .foregroundStyle(Color(red: 0.12, green: 0.08, blue: 0.0))
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Progress")
-                            .font(.subheadline.bold())
-                            .foregroundStyle(Color(red: 0.10, green: 0.07, blue: 0.0))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                        Text("My stats")
-                            .font(.caption)
-                            .foregroundStyle(Color(red: 0.10, green: 0.07, blue: 0.0).opacity(0.7))
-                            .lineLimit(1)
-                    }
-                    Spacer()
+    private var header: some View {
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Wellbeing")
+                    .font(Aurora.title())
+                    .tracking(-0.5)
+                    .foregroundStyle(Aurora.text)
+                Text("Make space for yourself")
+                    .font(.system(size: 17))
+                    .foregroundStyle(Aurora.textSecondary)
+            }
+            Spacer()
+            HStack(spacing: 10) {
+                Button { showNotifications = true } label: {
+                    Image(systemName: "bell").font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Aurora.text).glassCircle()
                 }
-                .padding(12)
-                .frame(maxWidth: .infinity, minHeight: 72)
-                .background(
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    Color(red: 1.0, green: 0.84, blue: 0.0),
-                                    Color(red: 0.95, green: 0.70, blue: 0.10)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16)
-                                .stroke(Color(red: 1.0, green: 0.90, blue: 0.30).opacity(0.6), lineWidth: 1.5)
-                        )
-                )
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Notifications")
+                Button { showProfile = true } label: {
+                    Image(systemName: "person").font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Aurora.text).glassCircle()
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Profile")
             }
         }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+    }
+
+    // MARK: - Rows
+
+    private func wellbeingRow(icon: String, title: String, subtitle: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                AuroraIconTile(systemName: icon)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(Aurora.text)
+                    Text(subtitle).font(.system(size: 13)).foregroundStyle(Aurora.textSecondary).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Aurora.textTertiary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .glass()
+        }
+        .buttonStyle(.pressable)
     }
 
     // MARK: - Breathwork Card
@@ -224,74 +186,33 @@ struct MentalHealthView: View {
         Button {
             showBreathwork = true
         } label: {
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(isBreathworkDoneToday ? Color.green.opacity(0.25) : Color.white.opacity(0.08))
-                        .frame(width: 44, height: 44)
-                    Image(systemName: isBreathworkDoneToday ? "checkmark.circle.fill" : "wind")
-                        .font(.title2)
-                        .foregroundStyle(isBreathworkDoneToday ? .green : .white)
+            HStack(spacing: 16) {
+                Image(systemName: "wind")
+                    .font(.system(size: 26, weight: .semibold))
+                    .foregroundStyle(Aurora.accent)
+                    .frame(width: 56, height: 56)
+                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Aurora.accentTint))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(isBreathworkDoneToday ? "Calm, done today" : "Find your calm")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(Aurora.text)
+                    Text(isBreathworkDoneToday ? "Go again any time" : "Guided breathwork, a few minutes")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Aurora.textSecondary)
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Breathwork")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.white)
-                    Text(isBreathworkDoneToday ? "Done today ✓" : "Tap to begin")
-                        .font(.caption)
-                        .foregroundStyle(isBreathworkDoneToday ? .green : .white.opacity(0.6))
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.3))
+                Spacer(minLength: 0)
+                Image(systemName: isBreathworkDoneToday ? "checkmark" : "play.fill")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(Aurora.accentInk)
+                    .frame(width: 48, height: 48)
+                    .background(Circle().fill(Aurora.accent))
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 72)
-            .background(Aurora.glassFill)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder((isBreathworkDoneToday ? Color.green : themeManager.currentTheme.primary).opacity(0.25), lineWidth: 7))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder((isBreathworkDoneToday ? Color.green : themeManager.currentTheme.primary).opacity(0.75), lineWidth: 1.5))
+            .padding(18)
+            .glass(radius: Aurora.radiusHero, lifted: true)
+            .padding(.horizontal, 20)
         }
         .buttonStyle(.pressable)
-    }
-
-    // MARK: - Cycle Tracker Card
-
-    private var cycleTrackerCard: some View {
-        Button {
-            showCycleTracker = true
-        } label: {
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(Color.white.opacity(0.08))
-                        .frame(width: 44, height: 44)
-                    Image(systemName: "circle.dashed")
-                        .font(.title2)
-                        .foregroundStyle(.white)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Cycle Tracker")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.white)
-                    Text("Track your cycle")
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.6))
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.3))
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 72)
-            .background(Aurora.glassFill)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
-        }
-        .buttonStyle(.pressable)
+        .accessibilityLabel(isBreathworkDoneToday ? "Breathwork done today. Start again" : "Start breathwork")
     }
 
     // MARK: - Timeframe Toggle
@@ -302,21 +223,21 @@ struct MentalHealthView: View {
                 Button {
                     days = option
                 } label: {
-                    Text("\(option) Days")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(days == option ? .black : .white.opacity(0.6))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(days == option ? Color.green : Color.clear)
-                        )
+                    Text("\(option) days")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(days == option ? Aurora.accentInk : Aurora.textSecondary)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background(Capsule().fill(days == option ? Aurora.accent : .clear))
+                        .contentShape(Capsule())
                 }
+                .buttonStyle(.pressable)
+                .accessibilityAddTraits(days == option ? .isSelected : [])
             }
         }
         .padding(4)
-        .background(Aurora.glassFill)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .glass(radius: 24)
+        .sensoryFeedback(.selection, trigger: days)
+        .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.2), value: days)
     }
 
     // MARK: - Card Carousel
@@ -324,14 +245,11 @@ struct MentalHealthView: View {
     private var cardCarousel: some View {
         let userId = appState.currentUser?.id
         return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 16) {
+            HStack(spacing: 12) {
                 ForEach(cardOrder, id: \.self) { cardId in
                     cardContent(cardId: cardId, userId: userId)
                         .frame(width: 320, height: 260)
-                        .background(Aurora.glassFill)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.green.opacity(0.22), lineWidth: 7))
-                        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.green.opacity(0.65), lineWidth: 1.5))
+                        .glass(radius: 18)
                         .draggable(cardId)
                         .dropDestination(for: String.self) { droppedItems, _ in
                             guard let source = droppedItems.first,
@@ -349,7 +267,7 @@ struct MentalHealthView: View {
                         }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 20)
             .scrollTargetLayout()
         }
         .scrollTargetBehavior(.viewAligned)
@@ -415,12 +333,10 @@ private struct WellbeingTrendCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Sleep · Energy · Wellbeing · Mood · Stress")
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .foregroundColor(.white)
+            Text("How you've felt")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Aurora.text)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
                 .padding(.horizontal, 16)
                 .padding(.top, 16)
                 .padding(.bottom, 8)
@@ -434,15 +350,10 @@ private struct WellbeingTrendCard: View {
                             Text(label)
                                 .font(.subheadline)
                                 .fontWeight(selectedMetric == label ? .semibold : .regular)
-                                .foregroundColor(selectedMetric == label ? .white : .white.opacity(0.6))
+                                .foregroundStyle(selectedMetric == label ? Aurora.accentInk : Aurora.textSecondary)
                                 .padding(.horizontal, 14)
-                                .padding(.vertical, 8)
-                                .background(
-                                    selectedMetric == label
-                                        ? Color(red: 0.08, green: 0.45, blue: 0.25)
-                                        : Aurora.glassFill
-                                )
-                                .clipShape(Capsule())
+                                .frame(minHeight: 36)
+                                .background(Capsule().fill(selectedMetric == label ? Aurora.accent : Aurora.glassFill))
                         }
                         .buttonStyle(.pressable)
                     }
@@ -453,7 +364,7 @@ private struct WellbeingTrendCard: View {
 
             if isLoading {
                 ProgressView()
-                    .tint(.green)
+                    .tint(Aurora.accent)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if records.isEmpty {
                 Text("No check-ins yet")
@@ -467,20 +378,20 @@ private struct WellbeingTrendCard: View {
                             y: .value(selectedMetric, metricValue(for: record))
                         )
                         .interpolationMethod(.catmullRom)
-                        .foregroundStyle(Color.green)
+                        .foregroundStyle(Aurora.accent)
                         .lineStyle(StrokeStyle(lineWidth: 2))
 
                         AreaMark(
                             x: .value("Date", record.date, unit: .day),
                             y: .value(selectedMetric, metricValue(for: record))
                         )
-                        .foregroundStyle(Color.green.opacity(0.15))
+                        .foregroundStyle(Aurora.accent.opacity(0.15))
 
                         PointMark(
                             x: .value("Date", record.date, unit: .day),
                             y: .value(selectedMetric, metricValue(for: record))
                         )
-                        .foregroundStyle(Color.green)
+                        .foregroundStyle(Aurora.accent)
                         .symbolSize(30)
                     }
                 }
@@ -563,20 +474,20 @@ private struct SessionsTrendCard: View {
                             y: .value("Sessions", entry.count)
                         )
                         .interpolationMethod(.catmullRom)
-                        .foregroundStyle(Color.green)
+                        .foregroundStyle(Aurora.accent)
                         .lineStyle(StrokeStyle(lineWidth: 2))
 
                         AreaMark(
                             x: .value("Date", entry.date, unit: .day),
                             y: .value("Sessions", entry.count)
                         )
-                        .foregroundStyle(Color.green.opacity(0.15))
+                        .foregroundStyle(Aurora.accent.opacity(0.15))
 
                         PointMark(
                             x: .value("Date", entry.date, unit: .day),
                             y: .value("Sessions", entry.count)
                         )
-                        .foregroundStyle(Color.green)
+                        .foregroundStyle(Aurora.accent)
                         .symbolSize(30)
                     }
                 }
@@ -627,19 +538,19 @@ private struct HabitsTrendCard: View {
 
             if isLoading {
                 ProgressView()
-                    .tint(.green)
+                    .tint(Aurora.accent)
                     .frame(maxWidth: .infinity)
             } else {
                 VStack(spacing: 8) {
                     ZStack {
-                        RadialGradient(colors: [Color.green.opacity(0.15), .clear], center: .center, startRadius: 0, endRadius: 80)
+                        RadialGradient(colors: [Aurora.accent.opacity(0.15), .clear], center: .center, startRadius: 0, endRadius: 80)
                             .frame(width: 160, height: 160)
                         ZStack {
                             Circle()
                                 .stroke(Color.white.opacity(0.1), lineWidth: 16)
                             Circle()
                                 .trim(from: 0, to: pct)
-                                .stroke(Color.green, style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                                .stroke(Aurora.accent, style: StrokeStyle(lineWidth: 16, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
                                 .animation(.easeInOut, value: pct)
                             Text("\(Int(pct * 100))%")
@@ -688,19 +599,19 @@ private struct SupplementsTrendCard: View {
 
             if isLoading {
                 ProgressView()
-                    .tint(.green)
+                    .tint(Aurora.accent)
                     .frame(maxWidth: .infinity)
             } else {
                 VStack(spacing: 8) {
                     ZStack {
-                        RadialGradient(colors: [Color.green.opacity(0.15), .clear], center: .center, startRadius: 0, endRadius: 80)
+                        RadialGradient(colors: [Aurora.accent.opacity(0.15), .clear], center: .center, startRadius: 0, endRadius: 80)
                             .frame(width: 160, height: 160)
                         ZStack {
                             Circle()
                                 .stroke(Color.white.opacity(0.1), lineWidth: 16)
                             Circle()
                                 .trim(from: 0, to: pct)
-                                .stroke(Color.green, style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                                .stroke(Aurora.accent, style: StrokeStyle(lineWidth: 16, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
                                 .animation(.easeInOut, value: pct)
                             Text("\(Int(pct * 100))%")

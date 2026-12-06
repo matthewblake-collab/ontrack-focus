@@ -339,9 +339,9 @@ struct FriendRequestRow: View {
                 }
             } label: {
                 Image(systemName: "checkmark")
-                    .foregroundColor(.green)
+                    .foregroundColor(Aurora.accent)
                     .padding(8)
-                    .background(Color.green.opacity(0.15))
+                    .background(Aurora.accent.opacity(0.15))
                     .clipShape(Circle())
             }
         }
@@ -396,7 +396,7 @@ struct SearchResultRow: View {
             if existingStatus == "friends" {
                 Text("Friends")
                     .font(.caption).bold()
-                    .foregroundColor(.green)
+                    .foregroundColor(Aurora.accent)
             } else if existingStatus == "sent" || requestSent {
                 Text("Sent")
                     .font(.caption).bold()

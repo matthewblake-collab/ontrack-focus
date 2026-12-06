@@ -66,12 +66,12 @@ struct KnowledgeDetailView: View {
                                 .fontWeight(.medium)
                         }
                         .font(.subheadline)
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Aurora.accent)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
                         .background(Aurora.glassFill)
                         .clipShape(Capsule())
-                        .overlay(Capsule().strokeBorder(Color.green.opacity(0.4), lineWidth: 1))
+                        .overlay(Capsule().strokeBorder(Aurora.accent.opacity(0.4), lineWidth: 1))
                     }
                     .buttonStyle(.pressable)
                 }
@@ -90,7 +90,7 @@ struct KnowledgeDetailView: View {
                             ForEach(benefits, id: \.self) { benefit in
                                 HStack(alignment: .top, spacing: 8) {
                                     Image(systemName: "checkmark.circle.fill")
-                                        .foregroundStyle(.green)
+                                        .foregroundStyle(Aurora.accent)
                                         .font(.caption)
                                         .padding(.top, 2)
                                     Text(benefit)

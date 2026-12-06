@@ -31,9 +31,7 @@ struct FriendsTabView: View {
     var body: some View {
         ZStack(alignment: .top) {
             // Background
-            GeometryReader { geo in
-                AuroraBackground()
-            }
+            AuroraBackground()
 
             VStack(spacing: 0) {
                 // Tab bar
@@ -191,10 +189,7 @@ struct FriendsTabView: View {
 
                     FriendsPBView(friendsVM: friendsVM)
                         .padding(.vertical, 8)
-                        .background(Aurora.glassFill)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(red: 1.0, green: 0.78, blue: 0.1).opacity(0.25), lineWidth: 7))
-                        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(red: 1.0, green: 0.78, blue: 0.1).opacity(0.70), lineWidth: 1.5))
+                        .glass(radius: 18)
                         .padding(.horizontal, 16)
                         .padding(.bottom, 16)
                 }
@@ -274,7 +269,6 @@ struct FriendsTabView: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.70), lineWidth: 1.5))
     }
 

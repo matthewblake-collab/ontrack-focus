@@ -15,21 +15,28 @@ struct SupplementsView: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
-                GeometryReader { geo in
-                    AuroraBackground()
-                }
+                AuroraBackground()
 
                 VStack(spacing: 0) {
                     // HEADER — three secondary buttons + one primary "+" with explicit
                     // visual hierarchy (was: four undifferentiated white icons). 44×44pt
                     // tap target enforced via .contentShape on the outer button frame.
-                    HStack {
-                        Text("Supps")
-                            .font(.largeTitle)
-                            .fontWeight(.bold)
-                            .foregroundStyle(.white)
-                        Spacer()
-                        HStack(spacing: 10) {
+                    HStack(alignment: .bottom) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Supplements")
+                                .font(Aurora.title())
+                                .tracking(-0.5)
+                                .foregroundStyle(Aurora.text)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            Text("A little consistency, every day")
+                                .font(.system(size: 15))
+                                .foregroundStyle(Aurora.textSecondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        Spacer(minLength: 8)
+                        HStack(spacing: 8) {
                             secondaryHeaderButton(icon: "bell") { showNotifications = true }
                             secondaryHeaderButton(icon: "square.and.arrow.down") { showImport = true }
                             // Bug 1: Share Stack moved to the Share Stack page itself.
@@ -38,54 +45,39 @@ struct SupplementsView: View {
                             primaryHeaderButton(icon: "plus") { showAddSupplement = true }
                         }
                     }
-                    .padding(.horizontal)
-                    .padding(.bottom, 8)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 14)
 
                     // KNOWLEDGE LIBRARY BANNER
                     NavigationLink(destination: KnowledgeLibraryView()) {
-                        HStack(spacing: 12) {
-                            ZStack {
-                                Circle()
-                                    .fill(Color(red: 0.5, green: 0.3, blue: 0.9).opacity(0.2))
-                                    .frame(width: 36, height: 36)
-                                Image(systemName: "book.fill")
-                                    .font(.system(size: 15))
-                                    .foregroundStyle(Color(red: 0.5, green: 0.3, blue: 0.9))
-                            }
+                        HStack(spacing: 14) {
+                            AuroraIconTile(systemName: "book.fill")
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Knowledge Library")
-                                    .font(.subheadline)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(.white)
-                                Text("Research-backed protocols & guides")
-                                    .font(.caption2)
-                                    .foregroundStyle(.white.opacity(0.5))
+                                Text("Knowledge library")
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .foregroundStyle(Aurora.text)
+                                Text("Research-backed protocols and guides")
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(Aurora.textSecondary)
+                                    .lineLimit(1)
                             }
-                            Spacer()
-                            Text("Browse →")
-                                .font(.caption)
-                                .fontWeight(.medium)
-                                .foregroundStyle(themeManager.currentTheme.primary)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Aurora.textTertiary)
                         }
-                        .padding(12)
-                        .background(Aurora.glassFill)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 0.5, green: 0.3, blue: 0.9).opacity(0.25), lineWidth: 7))
-                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 0.5, green: 0.3, blue: 0.9).opacity(0.80), lineWidth: 1.5))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 12)
+                        .glass()
                     }
                     .buttonStyle(.pressable)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 8)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 12)
 
                     // TAB PICKER
-                    Picker("", selection: $selectedTab) {
-                        Text("Protocol").tag(0)
-                        Text("My Stack").tag(1)
-                        Text("Stock").tag(2)
-                    }
-                    .pickerStyle(.segmented)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
+                    AuroraSegmented(options: [("Protocol", 0), ("My Stack", 1), ("Stock", 2)], selection: $selectedTab)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 12)
 
                     // CONTENT
                     TabView(selection: $selectedTab) {
@@ -100,10 +92,10 @@ struct SupplementsView: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
-                    .animation(.easeInOut, value: selectedTab)
+                    .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.3), value: selectedTab)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .padding(.top, 50)
+                .padding(.top, 8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -142,15 +134,11 @@ struct SupplementsView: View {
     private func secondaryHeaderButton(icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(.white.opacity(0.85))
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(Color.white.opacity(0.08)))
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Aurora.text)
+                .glassCircle()
         }
         .buttonStyle(.pressable)
-        .frame(width: 44, height: 44)
-        .contentShape(Rectangle())
     }
 
     /// Primary action — accent gradient fill, white icon, no stroke. Highest visual weight.
@@ -160,12 +148,10 @@ struct SupplementsView: View {
             Image(systemName: icon)
                 .font(.system(size: 18, weight: .bold))
                 .foregroundStyle(Aurora.accentInk)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(themeManager.currentTheme.gradient))
+                .frame(width: Aurora.tapTarget, height: Aurora.tapTarget)
+                .background(Circle().fill(Aurora.accent))
         }
         .buttonStyle(.pressable)
-        .frame(width: 44, height: 44)
-        .contentShape(Rectangle())
     }
 }
 
@@ -395,14 +381,65 @@ struct ProtocolView: View {
         .padding(.top, 60)
     }
 
+    private var takenCount: Int {
+        viewModel.protocolSupplements.filter { viewModel.isTaken($0) }.count
+    }
+
+    private func toggle(_ supplement: Supplement) {
+        guard let userId = appState.currentUser?.id else { return }
+        Task {
+            await viewModel.toggleTaken(supplement: supplement, userId: userId)
+            // Home keeps its own copy of today's supplements; tell it to refresh.
+            NotificationCenter.default.post(name: .quickLogDidComplete, object: nil)
+        }
+    }
+
     private var groupedList: some View {
         let grouped = Dictionary(grouping: viewModel.protocolSupplements) { $0.timing }
         let timingOrder = SupplementTiming.allCases.map { $0.rawValue }
         let sortedKeys = grouped.keys.sorted { a, b in
             (timingOrder.firstIndex(of: a) ?? 99) < (timingOrder.firstIndex(of: b) ?? 99)
         }
-        return VStack(spacing: 16) {
-            // Stack Analysis card
+        return VStack(spacing: 14) {
+            AuroraSectionLabel(text: "Daily protocol",
+                               trailing: "\(takenCount) of \(viewModel.protocolSupplements.count) taken")
+                .padding(.horizontal, 24)
+
+            ForEach(sortedKeys, id: \.self) { timing in
+                if let supplements = grouped[timing] {
+                    VStack(alignment: .leading, spacing: 10) {
+                        if sortedKeys.count > 1 {
+                            Label(SupplementTiming(rawValue: timing)?.label ?? timing.capitalized,
+                                  systemImage: SupplementTiming(rawValue: timing)?.icon ?? "clock")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Aurora.accent)
+                                .padding(.horizontal, 24)
+                        }
+                        ForEach(supplements) { supplement in
+                            ProtocolRowView(
+                                supplement: supplement,
+                                isTaken: viewModel.isTaken(supplement),
+                                onToggle: { toggle(supplement) },
+                                detail: { SupplementDetailView(supplement: supplement, viewModel: viewModel) }
+                            )
+                            .padding(.horizontal, 20)
+                        }
+                    }
+                }
+            }
+
+            Button {
+                showManageProtocol = true
+            } label: {
+                Label("Manage protocol", systemImage: "slider.horizontal.3")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Aurora.text)
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 44)
+                    .glass(radius: 22)
+            }
+            .buttonStyle(.pressable)
+
             StackAnalysisCard(
                 supplements: viewModel.protocolSupplements,
                 analysis: stackAnalysis,
@@ -416,110 +453,59 @@ struct ProtocolView: View {
                     selectedKnowledgeItem = item
                 }
             )
-            .padding(.horizontal)
-
-            // Manage Protocol button
-            HStack {
-                Spacer()
-                Button {
-                    showManageProtocol = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "list.bullet")
-                            .font(.caption)
-                            .fontWeight(.bold)
-                        Text("Manage Protocol")
-                            .font(.caption)
-                            .fontWeight(.semibold)
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background(themeManager.currentTheme.primary.opacity(0.2))
-                    .foregroundStyle(themeManager.currentTheme.primary)
-                    .clipShape(Capsule())
-                    .overlay(Capsule().stroke(themeManager.currentTheme.primary.opacity(0.5), lineWidth: 1))
-                }
-                .buttonStyle(.pressable)
-                .padding(.horizontal)
-            }
-
-            ForEach(sortedKeys, id: \.self) { timing in
-                if let supplements = grouped[timing] {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 6) {
-                            Image(systemName: SupplementTiming(rawValue: timing)?.icon ?? "clock")
-                                .font(.caption)
-                                .foregroundStyle(themeManager.currentTheme.primary)
-                            Text(timing.capitalized)
-                                .font(.caption)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(themeManager.currentTheme.primary)
-                        }
-                        .padding(.horizontal)
-                        ForEach(supplements) { supplement in
-                            // Tap-to-edit: matches MyStackView and StockOverviewView. The
-                            // destination already exposes an Edit toolbar action that opens
-                            // EditSupplementView. .buttonStyle(.pressable) suppresses the default
-                            // chevron tint so the existing card border is preserved.
-                            NavigationLink(destination: SupplementDetailView(supplement: supplement, viewModel: viewModel)) {
-                                ProtocolRowView(supplement: supplement)
-                            }
-                            .buttonStyle(.pressable)
-                            .padding(.horizontal)
-                        }
-                    }
-                }
-            }
+            .padding(.horizontal, 20)
+        }
+        .task {
+            if let userId = appState.currentUser?.id { await viewModel.fetchTodaysLogs(userId: userId) }
         }
     }
 }
 
-struct ProtocolRowView: View {
+struct ProtocolRowView<Detail: View>: View {
     let supplement: Supplement
-    @EnvironmentObject private var themeManager: ThemeManager
+    let isTaken: Bool
+    let onToggle: () -> Void
+    @ViewBuilder let detail: () -> Detail
 
     /// Forwards to `Supplement.scheduleLabel(calendar:)` so this card and
     /// `SupplementDetailView`'s Schedule row produce identical text.
     var daysLabel: String { supplement.scheduleLabel() }
 
+    private var subtitle: String {
+        [supplement.dose ?? "", daysLabel].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
     var body: some View {
         HStack(spacing: 14) {
-            ZStack {
-                Circle()
-                    .fill(themeManager.currentTheme.primary.opacity(0.2))
-                    .frame(width: 40, height: 40)
-                Image(systemName: SupplementTiming(rawValue: supplement.timing)?.icon ?? "pills.fill")
-                    .font(.system(size: 16))
-                    .foregroundStyle(themeManager.currentTheme.primary)
-            }
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text(supplement.name)
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.white)
-                HStack(spacing: 6) {
-                    if let dose = supplement.dose, !dose.isEmpty {
-                        Text(dose)
-                            .font(.caption)
-                            .foregroundStyle(.white.opacity(0.6))
-                        Text("·")
-                            .font(.caption)
-                            .foregroundStyle(.white.opacity(0.3))
+            NavigationLink(destination: detail()) {
+                HStack(spacing: 14) {
+                    AuroraIconTile(systemName: "pills.fill")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(supplement.name)
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Aurora.text)
+                            .lineLimit(1)
+                        Text(subtitle)
+                            .font(.system(size: 13))
+                            .foregroundStyle(Aurora.textSecondary)
+                            .lineLimit(1)
                     }
-                    Text(daysLabel)
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.6))
+                    Spacer(minLength: 0)
                 }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.pressable)
 
-            Spacer()
+            Button(action: onToggle) {
+                AuroraTick(isOn: isTaken)
+            }
+            .buttonStyle(PressableButtonStyle(scale: 0.88))
+            .sensoryFeedback(trigger: isTaken) { _, new in new ? .success : .selection }
+            .accessibilityLabel(isTaken ? "Mark \(supplement.name) not taken" : "Mark \(supplement.name) taken")
         }
-        .padding()
-        .background(Aurora.glassFill)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .glass()
     }
 }
 
@@ -634,7 +620,7 @@ struct ManageProtocolSheet: View {
                                 } label: {
                                     Image(systemName: "plus.circle.fill")
                                         .font(.system(size: 22))
-                                        .foregroundStyle(.green)
+                                        .foregroundStyle(Aurora.accent)
                                 }
                                 .buttonStyle(.pressable)
                             }
@@ -746,7 +732,7 @@ struct MyStackView: View {
                                     Text("In Protocol ✓")
                                         .font(.caption2)
                                         .fontWeight(.semibold)
-                                        .foregroundStyle(.green)
+                                        .foregroundStyle(Aurora.accent)
                                 }
                             }
                         }
@@ -785,28 +771,20 @@ struct StackAnalysisCard: View {
     let onOpenKnowledge: (KnowledgeItem) -> Void
 
     private let cardBg = Aurora.glassFill
-    private let purple = Color(red: 0.5, green: 0.3, blue: 0.9)
+    private let purple = Aurora.accent
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             // Header
             HStack(spacing: 10) {
-                ZStack {
-                    Circle()
-                        .fill(purple.opacity(0.2))
-                        .frame(width: 36, height: 36)
-                    Image(systemName: "wand.and.stars")
-                        .font(.system(size: 15))
-                        .foregroundStyle(purple)
-                }
+                AuroraIconTile(systemName: "wand.and.stars")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Stack Analysis")
-                        .font(.subheadline)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(.white)
-                    Text("AI-powered insights on your protocol")
-                        .font(.caption2)
-                        .foregroundStyle(.white.opacity(0.5))
+                    Text("Stack analysis")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Aurora.text)
+                    Text("Clashes, combos and gaps")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Aurora.textSecondary)
                 }
                 Spacer()
                 if supplements.count < 2 {
@@ -814,14 +792,11 @@ struct StackAnalysisCard: View {
                 } else if analysis == nil && !isLoading {
                     Button(action: onAnalyse) {
                         Text("Analyse")
-                            .font(.caption)
-                            .fontWeight(.semibold)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 7)
-                            .background(purple.opacity(0.2))
-                            .foregroundStyle(purple)
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(purple.opacity(0.5), lineWidth: 1))
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(Aurora.accentInk)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 40)
+                            .background(Capsule().fill(Aurora.accent))
                     }
                     .buttonStyle(.pressable)
                 } else if analysis != nil {
@@ -882,9 +857,9 @@ struct StackAnalysisCard: View {
                     .foregroundStyle(.white.opacity(0.45))
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Tap Analyse to get AI insights on conflicts, synergies, and improvements in your current stack.")
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.45))
+                Text("Checks your protocol for clashes, combos that work well, and anything worth adding.")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Aurora.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -892,11 +867,8 @@ struct StackAnalysisCard: View {
                 learnMoreRow
             }
         }
-        .padding(14)
-        .background(cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(purple.opacity(0.25), lineWidth: 7))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(purple.opacity(0.80), lineWidth: 1.5))
+        .padding(16)
+        .glass()
     }
 
     @ViewBuilder

@@ -210,7 +210,7 @@ struct AppleHealthCard: View {
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { showWorkouts = false }
-                            .foregroundColor(.green)
+                            .foregroundColor(Aurora.accent)
                     }
                 }
             }
@@ -261,7 +261,7 @@ private struct HealthStatTile: View {
         .background(
             ZStack {
                 Aurora.glassFill
-                RoundedRectangle(cornerRadius: 10).strokeBorder(color.opacity(0.2), lineWidth: 5)
+                RoundedRectangle(cornerRadius: 10).strokeBorder(color.opacity(0.2), lineWidth: 0)
                 RoundedRectangle(cornerRadius: 10).strokeBorder(color.opacity(0.5), lineWidth: 1)
             }
         )

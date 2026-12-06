@@ -237,7 +237,7 @@ struct ImportStackView: View {
             VStack(spacing: 12) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 56))
-                    .foregroundColor(.green)
+                    .foregroundColor(Aurora.accent)
                 Text("Stack Imported!")
                     .font(.title2.bold())
                 Text("The supplements have been added to your stack")

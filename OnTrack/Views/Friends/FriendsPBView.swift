@@ -57,7 +57,7 @@ struct FriendsPBView: View {
                 Button { showAddPB = true } label: {
                     Label("Log PB", systemImage: "plus.circle.fill")
                         .font(.subheadline)
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Aurora.accent)
                         .padding(.trailing, 16)
                 }
             }
@@ -65,7 +65,7 @@ struct FriendsPBView: View {
             if isLoading {
                 HStack {
                     Spacer()
-                    ProgressView().tint(.green)
+                    ProgressView().tint(Aurora.accent)
                     Spacer()
                 }
                 .padding(.vertical, 16)
@@ -100,7 +100,7 @@ struct FriendsPBView: View {
                         Spacer()
                         Text(row.valueDisplay)
                             .font(.system(size: 15, weight: .bold))
-                            .foregroundColor(.green)
+                            .foregroundColor(Aurora.accent)
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
