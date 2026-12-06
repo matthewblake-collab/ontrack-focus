@@ -37,7 +37,7 @@ struct FriendsView: View {
             // Search bar
             HStack {
                 Image(systemName: "magnifyingglass")
-                    .foregroundColor(.gray)
+                    .foregroundStyle(Aurora.textTertiary)
                 TextField("Search by username or friend code", text: $searchText)
                     .foregroundColor(.white)
                     .autocapitalization(.none)
@@ -47,7 +47,7 @@ struct FriendsView: View {
                     }
                 if !searchText.isEmpty {
                     Button { searchText = "" } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundColor(.gray)
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(Aurora.textTertiary)
                     }
                 }
             }

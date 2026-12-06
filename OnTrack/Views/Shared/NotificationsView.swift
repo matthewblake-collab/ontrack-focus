@@ -105,20 +105,22 @@ struct NotificationsView: View {
                 AuroraBackground()
 
                 if isLoading {
-                    ProgressView()
-                        .tint(.white)
+                    VStack(spacing: 10) {
+                        ForEach(0..<3, id: \.self) { _ in AuroraSkeletonCard() }
+                        Spacer()
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
                 } else if !hasAnyNotifications {
                     VStack(spacing: 16) {
                         Spacer()
-                        Image(systemName: "bell.slash")
-                            .font(.system(size: 60))
-                            .foregroundColor(.secondary)
-                        Text("No notifications")
+                        AuroraIconTile(systemName: "bell.slash")
+                        Text("You're all caught up")
                             .font(.system(size: 20, weight: .bold))
                             .foregroundStyle(.white)
-                        Text("Friend requests, habit invites, and group invites will appear here.")
+                        Text("Friend requests, habit invites and group invites will show up here.")
                             .font(.system(size: 15))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Aurora.textSecondary)
                             .multilineTextAlignment(.center)
                         Spacer()
                     }
@@ -130,17 +132,12 @@ struct NotificationsView: View {
                             // FRIEND REQUESTS
                             if !friendsVM.pendingReceived.isEmpty {
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text("FRIEND REQUESTS")
-                                        .font(.system(size: 11, weight: .heavy))
-                                        .tracking(1.4)
-                                        .foregroundStyle(themeManager.currentTheme.primary.opacity(0.7))
-                                        .padding(.horizontal)
+                                    AuroraSectionLabel(text: "Friend requests")
+                                        .padding(.horizontal, 24)
 
                                     ForEach(friendsVM.pendingReceived) { friendship in
                                         HStack(spacing: 14) {
-                                            Image(systemName: "person.circle.fill")
-                                                .font(.system(size: 36))
-                                                .foregroundStyle(.white.opacity(0.6))
+                                            AuroraIconTile(systemName: "person")
 
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(friendship.requester?.displayName ?? "Someone")
@@ -166,11 +163,11 @@ struct NotificationsView: View {
                                                     Text("Accept")
                                                         .font(.caption)
                                                         .fontWeight(.semibold)
-                                                        .foregroundStyle(.white)
-                                                        .padding(.horizontal, 12)
-                                                        .padding(.vertical, 6)
-                                                        .background(themeManager.currentTheme.primary.opacity(0.85))
-                                                        .clipShape(Capsule())
+                                                        .foregroundStyle(Aurora.accentInk)
+                                                        .padding(.horizontal, 14)
+                                                        .frame(minHeight: 36)
+                                                        .background(Capsule().fill(Aurora.accent))
+                                                        .contentShape(Capsule())
                                                 }
 
                                                 Button {
@@ -182,22 +179,17 @@ struct NotificationsView: View {
                                                     Text("Decline")
                                                         .font(.caption)
                                                         .fontWeight(.semibold)
-                                                        .foregroundStyle(.white.opacity(0.7))
-                                                        .padding(.horizontal, 12)
-                                                        .padding(.vertical, 6)
-                                                        .background(Color.white.opacity(0.1))
-                                                        .clipShape(Capsule())
+                                                        .foregroundStyle(Aurora.textSecondary)
+                                                        .padding(.horizontal, 14)
+                                                        .frame(minHeight: 36)
+                                                        .background(Capsule().fill(Color.white.opacity(0.10)))
+                                                        .contentShape(Capsule())
                                                 }
                                             }
                                         }
-                                        .padding()
-                                        .background(Aurora.glassFill)
-                                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14)
-                                                .strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5)
-                                        )
-                                        .padding(.horizontal)
+                                        .padding(14)
+                                        .glass()
+                                        .padding(.horizontal, 20)
                                     }
                                 }
                             }
@@ -205,17 +197,12 @@ struct NotificationsView: View {
                             // HABIT INVITES
                             if !habitInvites.isEmpty {
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text("HABIT INVITES")
-                                        .font(.system(size: 11, weight: .heavy))
-                                        .tracking(1.4)
-                                        .foregroundStyle(themeManager.currentTheme.primary.opacity(0.7))
-                                        .padding(.horizontal)
+                                    AuroraSectionLabel(text: "Habit invites")
+                                        .padding(.horizontal, 24)
 
                                     ForEach(habitInvites) { invite in
                                         HStack(spacing: 14) {
-                                            Image(systemName: "figure.run.circle.fill")
-                                                .font(.system(size: 36))
-                                                .foregroundStyle(.white.opacity(0.6))
+                                            AuroraIconTile(systemName: "figure.run")
 
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(invite.habit?.name ?? "Habit Invite")
@@ -239,11 +226,11 @@ struct NotificationsView: View {
                                                     Text("Join")
                                                         .font(.caption)
                                                         .fontWeight(.semibold)
-                                                        .foregroundStyle(.white)
-                                                        .padding(.horizontal, 12)
-                                                        .padding(.vertical, 6)
-                                                        .background(themeManager.currentTheme.primary.opacity(0.85))
-                                                        .clipShape(Capsule())
+                                                        .foregroundStyle(Aurora.accentInk)
+                                                        .padding(.horizontal, 14)
+                                                        .frame(minHeight: 36)
+                                                        .background(Capsule().fill(Aurora.accent))
+                                                        .contentShape(Capsule())
                                                 }
 
                                                 Button {
@@ -255,39 +242,29 @@ struct NotificationsView: View {
                                                     Text("Decline")
                                                         .font(.caption)
                                                         .fontWeight(.semibold)
-                                                        .foregroundStyle(.white.opacity(0.7))
-                                                        .padding(.horizontal, 12)
-                                                        .padding(.vertical, 6)
-                                                        .background(Color.white.opacity(0.1))
-                                                        .clipShape(Capsule())
+                                                        .foregroundStyle(Aurora.textSecondary)
+                                                        .padding(.horizontal, 14)
+                                                        .frame(minHeight: 36)
+                                                        .background(Capsule().fill(Color.white.opacity(0.10)))
+                                                        .contentShape(Capsule())
                                                 }
                                             }
                                         }
-                                        .padding()
-                                        .background(Aurora.glassFill)
-                                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14)
-                                                .strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5)
-                                        )
-                                        .padding(.horizontal)
+                                        .padding(14)
+                                        .glass()
+                                        .padding(.horizontal, 20)
                                     }
                                 }
                             }
                             // GROUP INVITES
                             if !groupInvites.isEmpty {
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text("GROUP INVITES")
-                                        .font(.system(size: 11, weight: .heavy))
-                                        .tracking(1.4)
-                                        .foregroundStyle(themeManager.currentTheme.primary.opacity(0.7))
-                                        .padding(.horizontal)
+                                    AuroraSectionLabel(text: "Group invites")
+                                        .padding(.horizontal, 24)
 
                                     ForEach(groupInvites) { invite in
                                         HStack(spacing: 14) {
-                                            Image(systemName: "person.3.fill")
-                                                .font(.system(size: 28))
-                                                .foregroundStyle(.white.opacity(0.6))
+                                            AuroraIconTile(systemName: "person.3.fill")
 
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(invite.groupName)
@@ -311,11 +288,11 @@ struct NotificationsView: View {
                                                     Text("Join")
                                                         .font(.caption)
                                                         .fontWeight(.semibold)
-                                                        .foregroundStyle(.white)
-                                                        .padding(.horizontal, 12)
-                                                        .padding(.vertical, 6)
-                                                        .background(themeManager.currentTheme.primary.opacity(0.85))
-                                                        .clipShape(Capsule())
+                                                        .foregroundStyle(Aurora.accentInk)
+                                                        .padding(.horizontal, 14)
+                                                        .frame(minHeight: 36)
+                                                        .background(Capsule().fill(Aurora.accent))
+                                                        .contentShape(Capsule())
                                                 }
 
                                                 Button {
@@ -327,22 +304,17 @@ struct NotificationsView: View {
                                                     Text("Decline")
                                                         .font(.caption)
                                                         .fontWeight(.semibold)
-                                                        .foregroundStyle(.white.opacity(0.7))
-                                                        .padding(.horizontal, 12)
-                                                        .padding(.vertical, 6)
-                                                        .background(Color.white.opacity(0.1))
-                                                        .clipShape(Capsule())
+                                                        .foregroundStyle(Aurora.textSecondary)
+                                                        .padding(.horizontal, 14)
+                                                        .frame(minHeight: 36)
+                                                        .background(Capsule().fill(Color.white.opacity(0.10)))
+                                                        .contentShape(Capsule())
                                                 }
                                             }
                                         }
-                                        .padding()
-                                        .background(Aurora.glassFill)
-                                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14)
-                                                .strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5)
-                                        )
-                                        .padding(.horizontal)
+                                        .padding(14)
+                                        .glass()
+                                        .padding(.horizontal, 20)
                                     }
                                 }
                             }
@@ -350,17 +322,12 @@ struct NotificationsView: View {
                             // RSVP NOTIFICATIONS
                             if !rsvpNotifications.isEmpty {
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text("SESSION RSVPs")
-                                        .font(.system(size: 11, weight: .heavy))
-                                        .tracking(1.4)
-                                        .foregroundStyle(themeManager.currentTheme.primary.opacity(0.7))
-                                        .padding(.horizontal)
+                                    AuroraSectionLabel(text: "Session RSVPs")
+                                        .padding(.horizontal, 24)
 
                                     ForEach(rsvpNotifications) { notif in
                                         HStack(spacing: 14) {
-                                            Image(systemName: "calendar.badge.checkmark")
-                                                .font(.system(size: 30))
-                                                .foregroundStyle(.white.opacity(0.6))
+                                            AuroraIconTile(systemName: "calendar.badge.checkmark")
 
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(notif.rsvpUser?.displayName ?? "Someone")
@@ -375,14 +342,9 @@ struct NotificationsView: View {
                                             }
                                             Spacer()
                                         }
-                                        .padding()
-                                        .background(Aurora.glassFill)
-                                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14)
-                                                .strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5)
-                                        )
-                                        .padding(.horizontal)
+                                        .padding(14)
+                                        .glass()
+                                        .padding(.horizontal, 20)
                                     }
                                 }
                             }
@@ -390,17 +352,12 @@ struct NotificationsView: View {
                             // ACCEPTED FRIENDS
                             if !acceptedFriends.isEmpty {
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text("NEW CONNECTIONS")
-                                        .font(.system(size: 11, weight: .heavy))
-                                        .tracking(1.4)
-                                        .foregroundStyle(themeManager.currentTheme.primary.opacity(0.7))
-                                        .padding(.horizontal)
+                                    AuroraSectionLabel(text: "New connections")
+                                        .padding(.horizontal, 24)
 
                                     ForEach(acceptedFriends) { notif in
                                         HStack(spacing: 14) {
-                                            Image(systemName: "person.badge.checkmark.fill")
-                                                .font(.system(size: 30))
-                                                .foregroundStyle(.white.opacity(0.6))
+                                            AuroraIconTile(systemName: "person.badge.checkmark.fill")
 
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(notif.receiver?.displayName ?? "Someone")
@@ -413,14 +370,9 @@ struct NotificationsView: View {
                                             }
                                             Spacer()
                                         }
-                                        .padding()
-                                        .background(Aurora.glassFill)
-                                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14)
-                                                .strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5)
-                                        )
-                                        .padding(.horizontal)
+                                        .padding(14)
+                                        .glass()
+                                        .padding(.horizontal, 20)
                                     }
                                 }
                             }
@@ -428,17 +380,12 @@ struct NotificationsView: View {
                             // GROUP MESSAGES
                             if !groupMessages.isEmpty {
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text("GROUP CHAT")
-                                        .font(.system(size: 11, weight: .heavy))
-                                        .tracking(1.4)
-                                        .foregroundStyle(themeManager.currentTheme.primary.opacity(0.7))
-                                        .padding(.horizontal)
+                                    AuroraSectionLabel(text: "Group chat")
+                                        .padding(.horizontal, 24)
 
                                     ForEach(groupMessages) { msg in
                                         HStack(spacing: 14) {
-                                            Image(systemName: "bubble.left.fill")
-                                                .font(.system(size: 30))
-                                                .foregroundStyle(.white.opacity(0.6))
+                                            AuroraIconTile(systemName: "bubble.left.fill")
 
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(msg.sender?.displayName ?? "Someone")
@@ -456,14 +403,9 @@ struct NotificationsView: View {
                                             }
                                             Spacer()
                                         }
-                                        .padding()
-                                        .background(Aurora.glassFill)
-                                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14)
-                                                .strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5)
-                                        )
-                                        .padding(.horizontal)
+                                        .padding(14)
+                                        .glass()
+                                        .padding(.horizontal, 20)
                                     }
                                 }
                             }

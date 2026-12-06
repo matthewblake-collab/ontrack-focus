@@ -19,7 +19,7 @@ struct HabitDetailView: View {
 
     var body: some View {
         ZStack {
-            themeManager.backgroundColour().ignoresSafeArea()
+            AuroraBackground()
             ScrollView {
                 VStack(spacing: 20) {
                     streakCard
@@ -343,7 +343,7 @@ struct EditHabitView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                themeManager.backgroundColour().ignoresSafeArea()
+                AuroraBackground()
                 ScrollView {
                     VStack(spacing: 20) {
                         formCard(title: "Habit Name") {

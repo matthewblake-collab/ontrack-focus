@@ -185,7 +185,7 @@ struct EditSupplementView: View {
                 }
                 .padding(.vertical)
             }
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .sheet(isPresented: $showDoseCalculator) {
                 SupplementDoseCalculatorView(resultDose: $viewModel.newDoseAmount)
             }

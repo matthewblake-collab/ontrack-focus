@@ -64,7 +64,7 @@ struct AddSupplementView: View {
                 }
                 .padding(.vertical)
             }
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .navigationTitle("Add Supplement")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

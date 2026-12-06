@@ -4,7 +4,7 @@ extension View {
     func themedList(_ themeManager: ThemeManager) -> some View {
         self
             .scrollContentBackground(.hidden)
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
     }
 
     func themedRow(_ themeManager: ThemeManager) -> some View {

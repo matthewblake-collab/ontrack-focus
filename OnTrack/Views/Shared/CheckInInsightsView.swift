@@ -78,7 +78,7 @@ struct CheckInInsightsView: View {
                 }
                 .padding(.bottom, 24)
             }
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .navigationTitle("Wellbeing Trends")
             .sheet(isPresented: $showCheckIn, onDismiss: {
                 Task {
@@ -195,14 +195,14 @@ struct CheckInInsightsView: View {
                             x: .value("Date", record.date, unit: .day),
                             y: .value(metricLabel, metricValue(for: record))
                         )
-                        .foregroundStyle(Color(red: 0.08, green: 0.35, blue: 0.45))
+                        .foregroundStyle(Aurora.accent)
                         .interpolationMethod(.catmullRom)
 
                         PointMark(
                             x: .value("Date", record.date, unit: .day),
                             y: .value(metricLabel, metricValue(for: record))
                         )
-                        .foregroundStyle(Color(red: 0.08, green: 0.35, blue: 0.45))
+                        .foregroundStyle(Aurora.accent)
                     }
                 }
                 .chartYScale(domain: 0...10)

@@ -23,7 +23,7 @@ struct JoinGroupView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .navigationTitle("Join Group")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -149,7 +149,7 @@ struct EditChallengeView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 16)
             }
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .navigationTitle("Edit Challenge")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -165,7 +165,7 @@ struct EditChallengeView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.caption)
-                .foregroundColor(.gray)
+                .foregroundStyle(Aurora.textTertiary)
                 .padding(.horizontal, 4)
             content()
                 .padding()

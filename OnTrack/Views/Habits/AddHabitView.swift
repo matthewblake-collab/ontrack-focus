@@ -41,7 +41,7 @@ struct AddHabitView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                themeManager.backgroundColour().ignoresSafeArea()
+                AuroraBackground()
                 ScrollView {
                     VStack(spacing: 20) {
                         formCard(title: "Habit Name") {

@@ -127,7 +127,7 @@ struct CreateSingleSessionView: View {
                 }
                 .padding(.vertical)
             }
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .navigationTitle("New Session")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

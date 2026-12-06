@@ -20,58 +20,12 @@ struct DashboardEntryCard: View {
                 showUpgrade = true
             }
         } label: {
-            HStack(spacing: 14) {
-                ZStack {
-                    Image(systemName: "rectangle.stack.fill")
-                        .font(.title3)
-                        .foregroundStyle(themeManager.currentTheme.primary)
-                        .frame(width: 28)
-                    if vm.badgeCount > 0 && isPremium {
-                        Text("\(vm.badgeCount)")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(Color.red)
-                            .clipShape(Capsule())
-                            .offset(x: 14, y: -10)
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(isPremium ? "Health Dashboard" : "Health Dashboard · Premium")
-                            .font(.subheadline)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(themeManager.currentTheme.primary.opacity(0.95))
-                        if !isPremium {
-                            Image(systemName: "lock.fill")
-                                .font(.caption2)
-                                .foregroundStyle(themeManager.currentTheme.primary.opacity(0.6))
-                        }
-                    }
-                    Text(detailLine)
-                        .font(.caption)
-                        .foregroundStyle(Color.white.opacity(0.6))
-                }
-                Spacer()
-                if vm.isFetchingURL {
-                    ProgressView().tint(themeManager.currentTheme.primary)
-                } else {
-                    Image(systemName: "chevron.right")
-                        .font(.caption)
-                        .foregroundStyle(Color.white.opacity(0.4))
-                }
-            }
-            .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Aurora.glassFill)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(themeManager.currentTheme.primary.opacity(isPremium ? 0.7 : 0.35), lineWidth: 1.5)
-                    )
-            )
+            AuroraNavRow(icon: "rectangle.stack.fill",
+                         title: isPremium ? "Health dashboard" : "Health dashboard",
+                         subtitle: detailLine,
+                         badge: isPremium ? vm.badgeCount : 0,
+                         locked: !isPremium,
+                         loading: vm.isFetchingURL)
         }
         .buttonStyle(.pressable)
         .alert("Couldn't open dashboard", isPresented: .constant(vm.errorMessage != nil)) {

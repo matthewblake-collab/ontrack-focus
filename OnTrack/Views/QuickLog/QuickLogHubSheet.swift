@@ -19,7 +19,7 @@ struct QuickLogHubSheet: View {
 
     var body: some View {
         ZStack {
-            themeManager.backgroundColour().ignoresSafeArea()
+            AuroraBackground()
 
             VStack(spacing: 16) {
                 Text("Quick Log")

@@ -51,7 +51,7 @@ struct CommentsView: View {
                     }
                     .padding()
                 }
-                .background(themeManager.backgroundColour())
+                .background(AuroraBackground())
                 .onChange(of: viewModel.comments.count) {
                     if let last = viewModel.comments.last {
                         withAnimation {

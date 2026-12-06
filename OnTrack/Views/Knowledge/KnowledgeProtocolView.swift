@@ -236,7 +236,7 @@ struct KnowledgeProtocolDetailView: View {
             .padding(.horizontal, 16)
             .padding(.top, 16)
         }
-        .background(themeManager.backgroundColour())
+        .background(AuroraBackground())
         .navigationTitle(proto.title)
         .navigationBarTitleDisplayMode(.inline)
     }

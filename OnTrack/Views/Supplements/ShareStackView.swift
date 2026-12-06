@@ -43,7 +43,7 @@ struct ShareStackView: View {
                 }
                 .padding(.vertical)
             }
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .navigationTitle("Share Stack")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

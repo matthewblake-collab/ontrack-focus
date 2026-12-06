@@ -339,3 +339,71 @@ extension View {
             .zIndex(isActive ? 1 : 0)
     }
 }
+
+/// Tappable glass row card: icon tile, title, optional subtitle and accent detail, chevron.
+/// Used for Profile entries, dashboards and any "open this" card.
+struct AuroraNavRow: View {
+    let icon: String
+    var iconColor: Color = Aurora.accent
+    let title: String
+    var subtitle: String? = nil
+    var detail: String? = nil
+    var badge: Int = 0
+    var locked: Bool = false
+    var loading: Bool = false
+
+    var body: some View {
+        HStack(spacing: 14) {
+            AuroraIconTile(systemName: icon, color: iconColor)
+                .overlay(alignment: .topTrailing) {
+                    if badge > 0 {
+                        Text("\(badge)")
+                            .font(.system(size: 11, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 5).frame(minWidth: 18, minHeight: 18)
+                            .background(Capsule().fill(Aurora.danger))
+                            .overlay(Capsule().stroke(Aurora.base, lineWidth: 2))
+                            .offset(x: 6, y: -6)
+                    }
+                }
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(title)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Aurora.text)
+                        .lineLimit(1)
+                    if locked {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Aurora.textTertiary)
+                    }
+                }
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Aurora.textSecondary)
+                        .lineLimit(1)
+                }
+                if let detail {
+                    Text(detail)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(iconColor)
+                        .lineLimit(1)
+                }
+            }
+            Spacer(minLength: 8)
+            if loading {
+                ProgressView().tint(Aurora.textSecondary)
+            } else {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Aurora.textTertiary)
+            }
+        }
+        .padding(14)
+        .glass()
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}

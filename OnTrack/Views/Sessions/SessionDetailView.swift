@@ -103,9 +103,9 @@ struct SessionDetailView: View {
                     } label: {
                         HStack {
                             Image(systemName: reminderSet ? "bell.fill" : "bell")
-                                .foregroundStyle(reminderSet ? Color(red: 0.08, green: 0.35, blue: 0.45) : .white.opacity(0.6))
+                                .foregroundStyle(reminderSet ? Aurora.accent : .white.opacity(0.6))
                             Text(reminderSet ? "Reminder Set" : "Set Reminder")
-                                .foregroundStyle(reminderSet ? Color(red: 0.08, green: 0.35, blue: 0.45) : .white)
+                                .foregroundStyle(reminderSet ? Aurora.accent : .white)
                         }
                     }
                     .confirmationDialog("Set Reminder", isPresented: $showReminderOptions) {

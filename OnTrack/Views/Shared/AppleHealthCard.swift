@@ -176,7 +176,7 @@ struct AppleHealthCard: View {
                     AuroraBackground()
                     if hk.recentWorkouts.isEmpty {
                         Text("No recent workouts")
-                            .foregroundColor(.gray)
+                            .foregroundStyle(Aurora.textTertiary)
                     } else {
                         List(hk.recentWorkouts, id: \.uuid) { workout in
                             VStack(alignment: .leading, spacing: 4) {

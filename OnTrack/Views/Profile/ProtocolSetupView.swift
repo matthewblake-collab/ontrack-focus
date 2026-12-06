@@ -18,7 +18,7 @@ struct ProtocolSetupView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                themeManager.backgroundColour().ignoresSafeArea()
+                AuroraBackground()
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {

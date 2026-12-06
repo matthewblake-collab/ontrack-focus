@@ -23,7 +23,7 @@ struct CreateGroupView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .navigationTitle("Create Group")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

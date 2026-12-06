@@ -21,6 +21,23 @@ struct ProfileView: View {
     @State private var showDashboardSafari = false
     @State private var showUpgradePrompt = false
 
+    private var protocolRow: AuroraNavRow {
+        if let p = protocolVM.activeProtocol {
+            let cfg = ProtocolConfig.config(for: p.protocolType)
+            var parts = ["Week \(p.weekNumber)"]
+            if let cfg { parts.append(cfg.displayName) }
+            parts.append("Day \(p.daysSinceStart)")
+            var detail: String? = nil
+            if let next = ProtocolConfig.nextPhase(for: p.protocolType, weekNumber: p.weekNumber) {
+                detail = "Next: \(next.name) in \(max(0, next.weekStart - p.weekNumber))w"
+            }
+            return AuroraNavRow(icon: "waveform.path.ecg", title: p.protocolName,
+                                subtitle: parts.joined(separator: " · "), detail: detail)
+        }
+        return AuroraNavRow(icon: "waveform.path.ecg", title: "Set up your protocol",
+                            subtitle: "TRT, fat loss, Hyrox, muscle gain and more")
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -34,8 +51,8 @@ struct ProfileView: View {
                                 avatarView
                                 Image(systemName: "camera.circle.fill")
                                     .font(.system(size: 26))
-                                    .foregroundStyle(themeManager.currentTheme.primary)
-                                    .background(Color(.systemBackground).clipShape(Circle()))
+                                    .foregroundStyle(Aurora.accent)
+                                    .background(Aurora.base.clipShape(Circle()))
                                     .offset(x: 4, y: 4)
                             }
                         }
@@ -48,188 +65,78 @@ struct ProfileView: View {
                         }
 
                         Text(appState.currentUser?.displayName ?? "User")
-                            .font(.title2)
-                            .fontWeight(.semibold)
+                            .font(.system(size: 26, weight: .bold))
+                            .foregroundStyle(Aurora.text)
                         Text(appState.currentUser?.id.uuidString.prefix(8).description ?? "")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(.system(size: 13, weight: .medium))
+                            .monospaced()
+                            .foregroundStyle(Aurora.textTertiary)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
+                    .listRowBackground(Color.clear)
                 }
 
                 // MY PROGRESS + TROPHY ROOM
                 Section {
-                    // My Progress card
-                    Button {
-                        showProgress = true
-                    } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: "chart.bar.fill")
-                                .font(.title3)
-                                .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.0))
-                                .frame(width: 28)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("My Progress")
-                                    .font(.subheadline)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.0).opacity(0.8))
-                                Text("Habits · Sessions · Supplements")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.white.opacity(0.6))
-                                Text("\(progressVM.todayCompletionPct)% done today")
-                                    .font(.caption)
-                                    .fontWeight(.medium)
-                                    .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.0).opacity(0.9))
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundStyle(Color.white.opacity(0.4))
-                        }
-                        .padding(16)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(Aurora.glassFill)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color(red: 1.0, green: 0.84, blue: 0.0).opacity(0.6), lineWidth: 1.5)
-                                )
-                        )
+                    Button { showProgress = true } label: {
+                        AuroraNavRow(icon: "chart.bar.fill", iconColor: Aurora.warn,
+                                     title: "My progress",
+                                     subtitle: "Habits, sessions and supplements",
+                                     detail: "\(progressVM.todayCompletionPct)% done today")
                     }
                     .buttonStyle(.pressable)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 0, trailing: 16))
+                    .listRowInsets(EdgeInsets(top: 5, leading: 20, bottom: 5, trailing: 20))
                     .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
 
-                    // Trophy Room card
-                    Button {
-                        showTrophyRoom = true
-                    } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: "trophy.fill")
-                                .font(.title3)
-                                .foregroundStyle(Aurora.accent)
-                                .frame(width: 28)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Trophy Room")
-                                    .font(.subheadline)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(Aurora.accent.opacity(0.8))
-                                Text("Running · Personal Bests")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.white.opacity(0.6))
-                                Text(progressVM.mostRecentPBSummary.isEmpty ? "Loading..." : progressVM.mostRecentPBSummary)
-                                    .font(.caption)
-                                    .foregroundStyle(Color.white.opacity(0.7))
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundStyle(Color.white.opacity(0.4))
-                        }
-                        .padding(16)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(Aurora.glassFill)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Aurora.accent.opacity(0.6), lineWidth: 1.5)
-                                )
-                        )
+                    Button { showTrophyRoom = true } label: {
+                        AuroraNavRow(icon: "trophy.fill",
+                                     title: "Trophy room",
+                                     subtitle: "Running and personal bests",
+                                     detail: progressVM.mostRecentPBSummary.isEmpty ? nil : progressVM.mostRecentPBSummary)
                     }
                     .buttonStyle(.pressable)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 6, trailing: 16))
+                    .listRowInsets(EdgeInsets(top: 5, leading: 20, bottom: 5, trailing: 20))
                     .listRowBackground(Color.clear)
-                }
-                .onAppear {
-                    Task { await progressVM.loadAll() }
-                }
+                    .listRowSeparator(.hidden)
 
-                // DASHBOARD ENTRY (visible to all; gated by premium internally)
-                Section {
+                    // DASHBOARD ENTRY (visible to all; gated by premium internally)
                     DashboardEntryCard(
                         vm: dashboardVM,
                         showSafari: $showDashboardSafari,
                         showUpgrade: $showUpgradePrompt
                     )
-                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 6, trailing: 16))
+                    .listRowInsets(EdgeInsets(top: 5, leading: 20, bottom: 5, trailing: 20))
                     .listRowBackground(Color.clear)
-                }
+                    .listRowSeparator(.hidden)
 
-                // MY PROTOCOL (premium only)
-                if appState.currentUser?.isPremium == true {
-                    Section {
-                        Button {
-                            showProtocolSheet = true
-                        } label: {
-                            HStack(spacing: 14) {
-                                Image(systemName: "waveform.path.ecg")
-                                    .font(.title3)
-                                    .foregroundStyle(themeManager.currentTheme.primary)
-                                    .frame(width: 28)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    if let p = protocolVM.activeProtocol {
-                                        let cfg = ProtocolConfig.config(for: p.protocolType)
-                                        let nextPhase = ProtocolConfig.nextPhase(for: p.protocolType, weekNumber: p.weekNumber)
-                                        Text(p.protocolName)
-                                            .font(.subheadline).fontWeight(.semibold)
-                                            .foregroundStyle(themeManager.currentTheme.primary.opacity(0.9))
-                                        HStack(spacing: 4) {
-                                            Text("Wk \(p.weekNumber)")
-                                            if let cfg {
-                                                Text("·").foregroundStyle(.white.opacity(0.3))
-                                                Text(cfg.displayName)
-                                            }
-                                            Text("·").foregroundStyle(.white.opacity(0.3))
-                                            Text("Day \(p.daysSinceStart)")
-                                        }
-                                        .font(.caption)
-                                        .foregroundStyle(Color.white.opacity(0.65))
-                                        if let nextPhase {
-                                            let weeksUntil = max(0, nextPhase.weekStart - p.weekNumber)
-                                            Text("Next: \(nextPhase.name) in \(weeksUntil)w")
-                                                .font(.caption2)
-                                                .foregroundStyle(Color.white.opacity(0.5))
-                                        }
-                                    } else {
-                                        Text("Set up your protocol")
-                                            .font(.subheadline).fontWeight(.semibold)
-                                            .foregroundStyle(themeManager.currentTheme.primary.opacity(0.9))
-                                        Text("TRT · Fat Loss · Hyrox · Muscle Gain · more")
-                                            .font(.caption)
-                                            .foregroundStyle(Color.white.opacity(0.6))
-                                    }
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.white.opacity(0.4))
-                            }
-                            .padding(16)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(Aurora.glassFill)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12)
-                                            .stroke(themeManager.currentTheme.primary.opacity(0.55), lineWidth: 1.5)
-                                    )
-                            )
+                    // MY PROTOCOL (premium only)
+                    if appState.currentUser?.isPremium == true {
+                        Button { showProtocolSheet = true } label: {
+                            protocolRow
                         }
                         .buttonStyle(.pressable)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 6, trailing: 16))
+                        .listRowInsets(EdgeInsets(top: 5, leading: 20, bottom: 5, trailing: 20))
                         .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                     }
+                }
+                .onAppear {
+                    Task { await progressVM.loadAll() }
                 }
 
                 // INSIGHTS
-                Section("My Stats") {
+                Section {
                     InsightsGridView(vm: insightsVM)
-                        .listRowInsets(EdgeInsets())
+                        .listRowInsets(EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8))
                         .listRowBackground(Color.clear)
+                } header: {
+                    AuroraSectionLabel(text: "My stats").textCase(nil)
                 }
 
                 // DISPLAY NAME
-                Section("Display Name") {
+                Section {
                     if isEditing {
                         TextField("Display Name", text: $newDisplayName)
                         Button("Save") {
@@ -247,10 +154,14 @@ struct ProfileView: View {
                                 newDisplayName = appState.currentUser?.displayName ?? ""
                                 isEditing = true
                             }
-                            .font(.subheadline)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Aurora.accent)
                         }
                     }
+                } header: {
+                    AuroraSectionLabel(text: "Display name").textCase(nil)
                 }
+                .listRowBackground(Aurora.glassFill)
 
                 if let error = errorMessage {
                     Section {
@@ -267,17 +178,19 @@ struct ProfileView: View {
                         Label("Settings", systemImage: "gearshape.fill")
                     }
                 }
+                .listRowBackground(Aurora.glassFill)
 
                 Section {
                     Button(role: .destructive) {
                         showSignOutConfirm = true
                     } label: {
-                        Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
+                        Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
                     }
                 }
+                .listRowBackground(Aurora.glassFill)
             }
             .scrollContentBackground(.hidden)
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .navigationTitle("Profile")
             .sheet(isPresented: $showProgress) {
                 UserProgressView(vm: progressVM)
@@ -453,8 +366,8 @@ struct InsightCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: icon)
-                .font(.title3)
-                .foregroundStyle(gradient)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Aurora.accent)
 
             if isText {
                 Text(value)
@@ -465,24 +378,18 @@ struct InsightCard: View {
                     .minimumScaleFactor(0.8)
             } else {
                 Text(value)
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .font(.system(size: 28, weight: .bold))
+                    .monospacedDigit()
                     .foregroundStyle(.white)
             }
 
             Text(label)
-                .font(.caption)
-                .foregroundStyle(Aurora.accent.opacity(0.8))
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(Aurora.textSecondary)
                 .multilineTextAlignment(.leading)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Aurora.glassFill)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Aurora.accent.opacity(0.6), lineWidth: 1.5)
-                )
-        )
+        .glass()
     }
 }

@@ -118,7 +118,7 @@ struct CreateChallengeView: View {
                             content: {
                                 if friends.isEmpty {
                                     Text("No friends yet — invite some first")
-                                        .foregroundColor(.gray)
+                                        .foregroundStyle(Aurora.textTertiary)
                                         .font(.caption)
                                         .padding(.top, 8)
                                 } else {
@@ -234,7 +234,7 @@ struct CreateChallengeView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 16)
             }
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .navigationTitle("Create Challenge")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -250,7 +250,7 @@ struct CreateChallengeView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.caption)
-                .foregroundColor(.gray)
+                .foregroundStyle(Aurora.textTertiary)
                 .padding(.horizontal, 4)
             content()
                 .padding()

@@ -43,7 +43,7 @@ struct ImportStackView: View {
                 }
                 .padding(.vertical)
             }
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .navigationTitle("Import Stack")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

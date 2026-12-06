@@ -78,7 +78,7 @@ struct FriendsPBView: View {
                             .foregroundColor(.green.opacity(0.4))
                         Text("No friend PBs yet")
                             .font(.system(size: 14))
-                            .foregroundColor(.gray)
+                            .foregroundStyle(Aurora.textTertiary)
                     }
                     Spacer()
                 }

@@ -59,7 +59,7 @@ struct GroupPBLeaderboardView: View {
                         .font(.system(size: 44))
                         .foregroundColor(.green.opacity(0.5))
                     Text("No personal bests recorded yet")
-                        .foregroundColor(.gray)
+                        .foregroundStyle(Aurora.textTertiary)
                         .multilineTextAlignment(.center)
                 }
                 .padding()
@@ -77,7 +77,7 @@ struct GroupPBLeaderboardView: View {
                                         .foregroundColor(.white)
                                     Text(row.winnerName)
                                         .font(.system(size: 13))
-                                        .foregroundColor(.gray)
+                                        .foregroundStyle(Aurora.textTertiary)
                                 }
                                 Spacer()
                                 Text(row.valueDisplay)

@@ -28,7 +28,7 @@ struct AddAvailabilityView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .navigationTitle("Add Availability")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

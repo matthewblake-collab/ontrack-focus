@@ -36,7 +36,7 @@ struct QuickLogSupplementSheet: View {
 
     var body: some View {
         ZStack {
-            themeManager.backgroundColour().ignoresSafeArea()
+            AuroraBackground()
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {

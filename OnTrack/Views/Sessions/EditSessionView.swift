@@ -85,7 +85,7 @@ struct EditSessionView: View {
                 }
                 .padding(.vertical)
             }
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .onAppear {
                 viewModel.newTitle = session.title
                 viewModel.newDescription = session.description ?? ""

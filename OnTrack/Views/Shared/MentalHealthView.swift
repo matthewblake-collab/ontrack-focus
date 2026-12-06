@@ -368,7 +368,7 @@ private struct WellbeingTrendCard: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if records.isEmpty {
                 Text("No check-ins yet")
-                    .foregroundColor(.gray)
+                    .foregroundStyle(Aurora.textTertiary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 Chart {
@@ -463,7 +463,7 @@ private struct SessionsTrendCard: View {
 
             if sessionData.isEmpty {
                 Text("No sessions yet")
-                    .foregroundColor(.gray)
+                    .foregroundStyle(Aurora.textTertiary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 let maxCount = max(sessionData.map(\.count).max() ?? 0, 3)
@@ -561,7 +561,7 @@ private struct HabitsTrendCard: View {
                     }
                     Text("of days completed")
                         .font(.system(size: 13))
-                        .foregroundColor(.gray)
+                        .foregroundStyle(Aurora.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -622,7 +622,7 @@ private struct SupplementsTrendCard: View {
                     }
                     Text("of days completed")
                         .font(.system(size: 13))
-                        .foregroundColor(.gray)
+                        .foregroundStyle(Aurora.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
             }

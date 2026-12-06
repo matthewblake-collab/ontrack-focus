@@ -81,7 +81,7 @@ struct ProtocolDetailFormView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .navigationTitle("New Protocol")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

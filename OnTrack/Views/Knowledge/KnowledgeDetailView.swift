@@ -168,7 +168,7 @@ struct KnowledgeDetailView: View {
             .padding(.horizontal, 16)
             .padding(.top, 16)
         }
-        .background(themeManager.backgroundColour())
+        .background(AuroraBackground())
         .navigationTitle(item.title)
         .navigationBarTitleDisplayMode(.inline)
         .task {

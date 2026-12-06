@@ -242,7 +242,7 @@ struct CreateSessionView: View {
                 }
                 .padding(.vertical)
             }
-            .background(themeManager.backgroundColour())
+            .background(AuroraBackground())
             .onAppear { viewModel.newVisibility = "friends" }
             .navigationTitle("New Session")
             .navigationBarTitleDisplayMode(.inline)

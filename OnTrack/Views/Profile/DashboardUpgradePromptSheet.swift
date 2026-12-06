@@ -21,7 +21,7 @@ struct DashboardUpgradePromptSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                themeManager.backgroundColour().ignoresSafeArea()
+                AuroraBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         VStack(alignment: .leading, spacing: 6) {
