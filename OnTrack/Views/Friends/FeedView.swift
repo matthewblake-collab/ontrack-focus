@@ -105,15 +105,15 @@ struct FeedView: View {
                         .font(.caption)
                         .foregroundColor(.white.opacity(0.7))
                 case .streak:
-                    Text("🔥 \(item.streakCount ?? 0) day streak")
+                    Label { Text("\(item.streakCount ?? 0) day streak") } icon: { Image(systemName: "flame.fill").foregroundStyle(Aurora.accent) }
                         .font(.caption)
                         .foregroundColor(.white.opacity(0.7))
                 case .habitLog:
-                    Text("✅ Completed \(item.habitName ?? "a habit")")
+                    Label { Text("Completed \(item.habitName ?? "a habit")") } icon: { Image(systemName: "checkmark.circle.fill").foregroundStyle(Aurora.accent) }
                         .font(.caption)
                         .foregroundColor(.white.opacity(0.7))
                 case .personalBest:
-                    Text("🏆 New PB: \(item.pbEventName ?? "Personal Best") · \(formattedPBValue(item))")
+                    Label { Text("New PB: \(item.pbEventName ?? "Personal Best") · \(formattedPBValue(item))") } icon: { Image(systemName: "trophy.fill").foregroundStyle(Aurora.accent) }
                         .font(.caption)
                         .foregroundColor(.white.opacity(0.7))
                 }

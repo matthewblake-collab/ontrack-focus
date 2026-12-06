@@ -162,7 +162,7 @@ struct HabitDetailView: View {
             .padding(.horizontal)
 
             if acceptedMembers.isEmpty && pendingMembers.isEmpty {
-                Text("Invite friends to do this habit together 💪")
+                Text("Invite friends to do this habit together")
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                     .padding(.horizontal)

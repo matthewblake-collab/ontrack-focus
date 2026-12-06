@@ -170,7 +170,7 @@ struct TrophyRoomView: View {
         ZStack {
             bg.ignoresSafeArea()
             VStack(spacing: 0) {
-                Text("🏆 Trophy Room")
+                Text("Trophy room")
                     .font(.largeTitle).fontWeight(.bold).foregroundStyle(.white)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 12)
@@ -191,7 +191,7 @@ struct TrophyRoomView: View {
                         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                         .listRowSeparator(.hidden)
                     } header: {
-                        Text("🏃 Running").font(.headline).foregroundStyle(.white).textCase(nil)
+                        Label("Running", systemImage: "figure.run").font(.headline).foregroundStyle(.white).textCase(nil)
                     }
 
                     // PERSONAL BESTS
@@ -225,7 +225,7 @@ struct TrophyRoomView: View {
                         }
                     } header: {
                         HStack {
-                            Text("🏆 Personal Bests").font(.headline).foregroundStyle(.white).textCase(nil)
+                            Label("Personal bests", systemImage: "trophy.fill").font(.headline).foregroundStyle(.white).textCase(nil)
                             Spacer()
                             Button { showAddPB = true } label: {
                                 Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(Aurora.accent)
@@ -883,7 +883,7 @@ struct PersonalProgressSheet: View {
                         // Personal Bests section
                         VStack(alignment: .leading, spacing: 12) {
                             HStack {
-                                Text("🏆 Personal Bests")
+                                Label("Personal bests", systemImage: "trophy.fill")
                                     .font(.headline.bold())
                                     .foregroundStyle(.white)
                                 Spacer()

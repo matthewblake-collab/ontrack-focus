@@ -143,7 +143,7 @@ struct GroupStatusCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("👥")
+                Image(systemName: "person.3.fill").foregroundStyle(Aurora.accent)
                 Text(groupName)
                     .font(.headline)
                     .fontWeight(.semibold)
@@ -163,7 +163,7 @@ struct GroupStatusCardView: View {
                 } else {
                     let checkedIn = vm.isCheckedIn(userId: currentUserId)
                     if checkedIn {
-                        Text("✅ All sessions completed today")
+                        Label { Text("All sessions completed today") } icon: { Image(systemName: "checkmark.circle.fill").foregroundStyle(Aurora.accent) }
                             .font(.caption)
                             .foregroundColor(.white.opacity(0.8))
                     } else {
@@ -175,7 +175,7 @@ struct GroupStatusCardView: View {
 
                 // Signal 3: streak leaderboard leader
                 if let leader = vm.leaderName {
-                    Text("🏆 \(leader) leading this week")
+                    Label { Text("\(leader) leading this week") } icon: { Image(systemName: "trophy.fill").foregroundStyle(Aurora.accent) }
                         .font(.caption)
                         .foregroundColor(.white.opacity(0.7))
                 }

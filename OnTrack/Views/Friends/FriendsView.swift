@@ -559,7 +559,7 @@ struct FriendsFeedView: View {
                     Image(systemName: "trophy.fill")
                         .font(.system(size: 40))
                         .foregroundColor(.white.opacity(0.3))
-                    Text("No milestones yet\nKeep going — streaks incoming! 🔥")
+                    Text("No milestones yet\nKeep going, streaks are coming")
                         .font(.subheadline)
                         .foregroundColor(.white.opacity(0.5))
                         .multilineTextAlignment(.center)
@@ -592,8 +592,9 @@ struct MilestoneCard: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text("🔥")
+            Image(systemName: "flame.fill")
                 .font(.title2)
+                .foregroundStyle(Aurora.warn)
                 .padding(10)
                 .background(Color.orange.opacity(0.15))
                 .clipShape(Circle())

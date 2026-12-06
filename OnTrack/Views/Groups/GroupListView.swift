@@ -47,9 +47,9 @@ struct GroupListView: View {
         let now = Date()
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
         switch days {
-        case 0: return "📅 Session today"
-        case 1: return "📅 Session tomorrow"
-        default: return "📅 Next session in \(days) days"
+        case 0: return "Session today"
+        case 1: return "Session tomorrow"
+        default: return "Next session in \(days) days"
         }
     }
 

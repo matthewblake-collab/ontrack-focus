@@ -18,8 +18,9 @@ struct WhatsNewView: View {
 
                 // Icon + Title
                 VStack(spacing: 8) {
-                    Text("✨")
+                    Image(systemName: "sparkles")
                         .font(.system(size: 40))
+                        .foregroundStyle(Aurora.accent)
                     Text("What's New in \(vm.currentVersion)")
                         .font(.title2)
                         .fontWeight(.bold)
