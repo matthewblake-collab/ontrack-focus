@@ -169,7 +169,7 @@ struct EditSupplementView: View {
                         }
                     } label: {
                         if viewModel.isLoading {
-                            ProgressView().tint(.white).frame(maxWidth: .infinity).padding()
+                            ProgressView().tint(Aurora.accentInk).frame(maxWidth: .infinity).padding()
                         } else {
                             Text("Save Changes")
                                 .fontWeight(.semibold)

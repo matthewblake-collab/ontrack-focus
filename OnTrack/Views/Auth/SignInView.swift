@@ -7,7 +7,7 @@ struct SignInView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @State private var showSignUp = false
 
-    private let gradientStart = Color(red: 0.08, green: 0.35, blue: 0.45)
+    private let gradientStart = Aurora.glowGreen
     private let gradientEnd   = Color(red: 0.15, green: 0.55, blue: 0.38)
     private let background    = Color(red: 0.06, green: 0.12, blue: 0.15)
     private let fieldFill     = Color(red: 0.1, green: 0.18, blue: 0.22)

@@ -76,7 +76,7 @@ struct ShareStackView: View {
                 OnTrackTextField(placeholder: "e.g. My Supplement Stack", text: $stackName)
             }
             .padding()
-            .background(Color(.systemBackground))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .padding(.horizontal)
         }
@@ -143,7 +143,7 @@ struct ShareStackView: View {
                     }
                 }
             }
-            .background(Color(.systemBackground))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .padding(.horizontal)
 
@@ -159,7 +159,7 @@ struct ShareStackView: View {
             Task { await createSharedStack() }
         } label: {
             if isSharing {
-                ProgressView().tint(.white).frame(maxWidth: .infinity).padding()
+                ProgressView().tint(Aurora.accentInk).frame(maxWidth: .infinity).padding()
             } else {
                 HStack {
                     Image(systemName: "square.and.arrow.up")
@@ -192,7 +192,7 @@ struct ShareStackView: View {
             }
             .padding()
             .frame(maxWidth: .infinity)
-            .background(Color(.systemBackground))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .padding(.horizontal)
 
@@ -209,7 +209,7 @@ struct ShareStackView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
             .padding()
-            .background(Color(.systemBackground))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .padding(.horizontal)
 

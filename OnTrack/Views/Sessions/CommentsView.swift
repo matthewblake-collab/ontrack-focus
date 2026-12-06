@@ -80,13 +80,13 @@ struct CommentsView: View {
                         .foregroundStyle(
                             viewModel.newComment.trimmingCharacters(in: .whitespaces).isEmpty
                             ? Color.secondary
-                            : Color(red: 0.08, green: 0.35, blue: 0.45)
+                            : Aurora.glowGreen
                         )
                 }
                 .disabled(viewModel.newComment.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             .padding()
-            .background(Color(.systemBackground))
+            .background(Aurora.glassFill)
         }
         .navigationTitle("Comments")
         .navigationBarTitleDisplayMode(.inline)
@@ -119,7 +119,7 @@ struct CommentBubble: View {
                     .padding(.vertical, 8)
                     .background(
                         isCurrentUser
-                        ? Color(red: 0.08, green: 0.35, blue: 0.45)
+                        ? Aurora.glowGreen
                         : Color(.systemGray5)
                     )
                     .foregroundStyle(isCurrentUser ? .white : .primary)

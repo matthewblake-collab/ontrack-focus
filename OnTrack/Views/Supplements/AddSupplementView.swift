@@ -154,7 +154,7 @@ struct AddSupplementView: View {
                                 }
                             }
                         }
-                        .background(Color(.systemBackground))
+                        .background(Aurora.glassFill)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                         .shadow(color: .black.opacity(0.1), radius: 4, y: 2)
                     }
@@ -319,7 +319,7 @@ struct AddSupplementView: View {
             }
         } label: {
             if viewModel.isLoading {
-                ProgressView().tint(.white).frame(maxWidth: .infinity).padding()
+                ProgressView().tint(Aurora.accentInk).frame(maxWidth: .infinity).padding()
             } else {
                 Text("Add Supplement")
                     .fontWeight(.semibold)
@@ -489,7 +489,7 @@ struct AddSupplementView: View {
                 content()
                     .padding()
             }
-            .background(Color(.systemBackground))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .padding(.horizontal)
         }

@@ -9,7 +9,7 @@ struct FriendProfileView: View {
     @State private var vm = FriendProfileViewModel()
     @Environment(\.dismiss) private var dismiss
 
-    private let teal = Color(red: 0.08, green: 0.35, blue: 0.45)
+    private let teal = Aurora.glowGreen
     private let cardBG = Aurora.glassFill
 
     var body: some View {

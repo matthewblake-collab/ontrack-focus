@@ -84,7 +84,7 @@ struct CoachDashboardView: View {
                         }
                     }
                     .padding()
-                    .background(Color(.secondarySystemBackground))
+                    .background(Aurora.glassFill)
                     .cornerRadius(16)
                     .padding(.horizontal)
                 }
@@ -144,7 +144,7 @@ struct MemberWellnessCard: View {
             }
         }
         .padding()
-        .background(Color(.secondarySystemBackground))
+        .background(Aurora.glassFill)
         .cornerRadius(16)
         .padding(.horizontal)
     }

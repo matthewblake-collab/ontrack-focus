@@ -68,7 +68,7 @@ struct OnboardingView: View {
                     }
                 } label: {
                     if isLoading {
-                        ProgressView().tint(.white).frame(maxWidth: .infinity).padding()
+                        ProgressView().tint(Aurora.accentInk).frame(maxWidth: .infinity).padding()
                     } else {
                         Text(currentPage == 3 ? "Let's Go!" : "Next")
                             .fontWeight(.semibold)

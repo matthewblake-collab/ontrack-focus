@@ -71,7 +71,7 @@ struct ImportStackView: View {
             }
             .frame(maxWidth: .infinity)
             .padding()
-            .background(Color(.systemBackground))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .padding(.horizontal)
 
@@ -85,7 +85,7 @@ struct ImportStackView: View {
                     .font(.system(size: 28, weight: .bold, design: .monospaced))
                     .multilineTextAlignment(.center)
                     .padding()
-                    .background(Color(.systemBackground))
+                    .background(Aurora.glassFill)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(themeManager.currentTheme.primary.opacity(0.4), lineWidth: 1))
                     .padding(.horizontal)
@@ -101,7 +101,7 @@ struct ImportStackView: View {
             Task { await lookupStack() }
         } label: {
             if isLoading {
-                ProgressView().tint(.white).frame(maxWidth: .infinity).padding()
+                ProgressView().tint(Aurora.accentInk).frame(maxWidth: .infinity).padding()
             } else {
                 HStack {
                     Image(systemName: "magnifyingglass")
@@ -132,7 +132,7 @@ struct ImportStackView: View {
             }
             .frame(maxWidth: .infinity)
             .padding()
-            .background(Color(.systemBackground))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .padding(.horizontal)
 
@@ -199,7 +199,7 @@ struct ImportStackView: View {
                         }
                     }
                 }
-                .background(Color(.systemBackground))
+                .background(Aurora.glassFill)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .padding(.horizontal)
 
@@ -213,7 +213,7 @@ struct ImportStackView: View {
                 Task { await importStack(stack: stack) }
             } label: {
                 if isImporting {
-                    ProgressView().tint(.white).frame(maxWidth: .infinity).padding()
+                    ProgressView().tint(Aurora.accentInk).frame(maxWidth: .infinity).padding()
                 } else {
                     HStack {
                         Image(systemName: "square.and.arrow.down")
@@ -257,7 +257,7 @@ struct ImportStackView: View {
             }
             .padding()
             .frame(maxWidth: .infinity)
-            .background(Color(.systemBackground))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .padding(.horizontal)
 

@@ -9,8 +9,7 @@ struct SignUpView: View {
 
     var body: some View {
         ZStack {
-            themeManager.currentTheme.gradient
-                .ignoresSafeArea()
+            AuroraBackground()
 
             VStack(spacing: 32) {
                 Spacer()
@@ -67,10 +66,10 @@ struct SignUpView: View {
                                 .fontWeight(.semibold)
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .foregroundStyle(themeManager.currentTheme.primary)
+                                .foregroundStyle(Aurora.accentInk)
                         }
                     }
-                    .background(.white)
+                    .background(Aurora.accent)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .disabled(viewModel.isLoading)
 

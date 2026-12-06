@@ -32,10 +32,12 @@ struct AddHabitView: View {
             VStack(alignment: .leading, spacing: 0) {
                 content().padding()
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(Aurora.glassFill)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: Aurora.radiusTile, style: .continuous))
             .padding(.horizontal)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     var body: some View {
@@ -219,14 +221,15 @@ struct AddHabitView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") { dismiss() }
-                        .foregroundColor(themeManager.currentTheme.primary)
+                        .foregroundColor(Aurora.textSecondary)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Save") {
                         AnalyticsManager.shared.track(.buttonTapped, properties: ["button_name": "add_habit_save", "screen": "AddHabit"])
                         showVisibilityPrompt = true
                     }
-                    .foregroundColor(name.isEmpty ? .secondary : themeManager.currentTheme.primary)
+                    .fontWeight(.semibold)
+                    .foregroundColor(name.isEmpty ? Aurora.textTertiary : Aurora.accent)
                     .disabled(name.isEmpty)
                 }
             }

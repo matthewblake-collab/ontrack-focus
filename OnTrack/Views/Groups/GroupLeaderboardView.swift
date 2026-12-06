@@ -273,7 +273,7 @@ struct GroupLeaderboardView: View {
     let group: AppGroup
     @State private var vm = GroupLeaderboardViewModel()
 
-    private let gradientStart = Color(red: 0.08, green: 0.35, blue: 0.45)
+    private let gradientStart = Aurora.glowGreen
     private let gradientEnd   = Color(red: 0.15, green: 0.55, blue: 0.38)
 
     var body: some View {

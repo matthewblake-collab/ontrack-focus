@@ -419,7 +419,7 @@ struct SearchResultRow: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .background(
-                            LinearGradient(colors: [Color(red: 0.08, green: 0.35, blue: 0.45), Color(red: 0.15, green: 0.55, blue: 0.38)], startPoint: .leading, endPoint: .trailing)
+                            LinearGradient(colors: [Aurora.glowGreen, Color(red: 0.15, green: 0.55, blue: 0.38)], startPoint: .leading, endPoint: .trailing)
                         )
                         .cornerRadius(8)
                 }
@@ -450,7 +450,7 @@ struct FriendCodeSheet: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.08, green: 0.35, blue: 0.45).ignoresSafeArea()
+            AuroraBackground()
             VStack(spacing: 24) {
                 Text("Your Friend Code")
                     .font(.title2).bold()

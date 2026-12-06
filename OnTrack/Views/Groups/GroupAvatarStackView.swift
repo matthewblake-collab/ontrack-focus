@@ -7,7 +7,7 @@ struct GroupAvatarStackView: View {
     private var brandGradient: LinearGradient {
         LinearGradient(
             colors: [
-                Color(red: 0.08, green: 0.35, blue: 0.45),
+                Aurora.glowGreen,
                 Color(red: 0.15, green: 0.55, blue: 0.38)
             ],
             startPoint: .topLeading,

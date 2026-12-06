@@ -32,7 +32,7 @@ struct OnboardingOverlay: View {
                     .font(.system(size: 48))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Color(red: 0.08, green: 0.35, blue: 0.45),
+                            colors: [Aurora.glowGreen,
                                      Color(red: 0.15, green: 0.55, blue: 0.38)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
@@ -59,7 +59,7 @@ struct OnboardingOverlay: View {
                         .padding(.vertical, 14)
                         .background(
                             LinearGradient(
-                                colors: [Color(red: 0.08, green: 0.35, blue: 0.45),
+                                colors: [Aurora.glowGreen,
                                          Color(red: 0.15, green: 0.55, blue: 0.38)],
                                 startPoint: .leading,
                                 endPoint: .trailing

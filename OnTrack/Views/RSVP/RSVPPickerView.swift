@@ -175,7 +175,7 @@ struct SessionLifecycleCard: View {
     var onToggle: (() -> Void)? = nil
     var onRSVP: ((String) -> Void)? = nil
 
-    private static let teal    = Color(red: 0.08, green: 0.35, blue: 0.45)
+    private static let teal    = Aurora.glowGreen
     private static let cardBg  = Aurora.glassFill
 
     private var isPast: Bool {

@@ -296,7 +296,7 @@ struct InviteFriendsToHabitView: View {
                     .foregroundColor(.white)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(Color(red: 0.08, green: 0.35, blue: 0.45))
+                    .background(Aurora.glowGreen)
                     .cornerRadius(8)
             }
         }
@@ -334,7 +334,7 @@ struct EditHabitView: View {
             VStack(alignment: .leading, spacing: 0) {
                 content().padding()
             }
-            .background(Color(.systemBackground))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .padding(.horizontal)
         }
