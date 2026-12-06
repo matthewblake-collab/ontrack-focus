@@ -343,6 +343,7 @@ struct GroupChatView: View {
             .background(Aurora.glassFill)
         }
         .navigationTitle("Chat")
+        .auroraNavigationBackground()
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await vm.load(groupId: group.id)

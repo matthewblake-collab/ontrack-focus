@@ -310,6 +310,7 @@ struct GroupLeaderboardView: View {
             .padding(.bottom, 32)
         }
         .navigationTitle("Leaderboard")
+        .auroraNavigationBackground()
         .navigationBarTitleDisplayMode(.inline)
         .task { await vm.fetchLeaderboard(groupId: group.id) }
     }

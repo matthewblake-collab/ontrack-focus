@@ -31,6 +31,7 @@ struct FriendProfileView: View {
         }
         .background(Color.black.opacity(0.85).ignoresSafeArea())
         .navigationTitle(profile.displayName ?? "Friend")
+        .auroraNavigationBackground()
         .navigationBarTitleDisplayMode(.inline)
         .task { await vm.loadAll(friendId: profile.id.uuidString, currentUserId: currentUserId) }
         .overlay {

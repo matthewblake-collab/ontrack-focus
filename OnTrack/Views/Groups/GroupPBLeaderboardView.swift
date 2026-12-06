@@ -98,6 +98,7 @@ struct GroupPBLeaderboardView: View {
             }
         }
         .navigationTitle("PB Leaderboard")
+        .auroraNavigationBackground()
         .navigationBarTitleDisplayMode(.inline)
         .task {
             let ids = memberProfiles.map { $0.id }

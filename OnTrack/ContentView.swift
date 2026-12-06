@@ -84,9 +84,9 @@ struct BiometricEnrollmentSheet: View {
     let onEnable: () -> Void
     let onSkip: () -> Void
 
-    private let background    = Color(red: 0.06, green: 0.12, blue: 0.15)
-    private let gradientStart = Color(red: 0.08, green: 0.35, blue: 0.45)
-    private let gradientEnd   = Color(red: 0.15, green: 0.55, blue: 0.38)
+    private let background    = Aurora.base
+    private let gradientStart = Aurora.accent
+    private let gradientEnd   = Aurora.glowDeep
 
     var body: some View {
         VStack(spacing: 20) {

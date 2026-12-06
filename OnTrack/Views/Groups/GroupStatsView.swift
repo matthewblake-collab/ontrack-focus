@@ -245,6 +245,7 @@ struct GroupStatsView: View {
             }
         }
         .navigationTitle("Group Stats")
+        .auroraNavigationBackground()
         .navigationBarTitleDisplayMode(.inline)
         .task { await vm.fetchStats(groupId: group.id) }
     }

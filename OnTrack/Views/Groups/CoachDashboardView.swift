@@ -91,6 +91,7 @@ struct CoachDashboardView: View {
             }
         }
         .navigationTitle("Coach Dashboard")
+        .auroraNavigationBackground()
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             vm.load(groupId: group.id, memberProfiles: memberProfiles)

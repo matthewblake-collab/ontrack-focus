@@ -91,6 +91,7 @@ struct ChallengeDetailView: View {
             }
         }
         .navigationTitle("Challenge")
+        .auroraNavigationBackground()
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .confirmationDialog("Delete this challenge?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
