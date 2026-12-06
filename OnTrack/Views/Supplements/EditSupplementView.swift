@@ -28,14 +28,14 @@ struct EditSupplementView: View {
                                     Image(systemName: "eyedropper.halffull").font(.subheadline)
                                     Text("Calculate dose").font(.subheadline).fontWeight(.medium)
                                 }
-                                .foregroundStyle(.blue)
+                                .foregroundStyle(Aurora.accent)
                             }
                             .buttonStyle(.pressable)
 
                             HStack(spacing: 12) {
                                 TextField("Amount (e.g. 5)", text: $viewModel.newDoseAmount)
                                     .keyboardType(.decimalPad)
-                                    .textFieldStyle(.roundedBorder)
+                                    .auroraField()
                                 Picker("Unit", selection: $viewModel.newDoseUnits) {
                                     ForEach(unitOptions, id: \.self) { Text($0).tag($0) }
                                 }
@@ -48,7 +48,7 @@ struct EditSupplementView: View {
                             HStack(spacing: 12) {
                                 TextField("Stock quantity", text: $viewModel.newStockQuantity)
                                     .keyboardType(.decimalPad)
-                                    .textFieldStyle(.roundedBorder)
+                                    .auroraField()
                                 Picker("Unit", selection: $viewModel.newStockUnits) {
                                     ForEach(unitOptions, id: \.self) { Text($0).tag($0) }
                                 }
@@ -97,7 +97,7 @@ struct EditSupplementView: View {
                                         }
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 10)
-                                        .background(viewModel.newTiming == timing ? themeManager.currentTheme.primary : Color(.systemGray6))
+                                        .background(viewModel.newTiming == timing ? themeManager.currentTheme.primary : Color.white.opacity(0.08))
                                         .foregroundStyle(viewModel.newTiming == timing ? .white : .secondary)
                                         .clipShape(RoundedRectangle(cornerRadius: 10))
                                     }

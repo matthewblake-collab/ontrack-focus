@@ -340,9 +340,7 @@ struct OnTrackTextField: View {
 
     var body: some View {
         TextField(placeholder, text: $text)
-            .padding(10)
-            .background(Color(.systemGray6))
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .auroraField()
     }
 }
 

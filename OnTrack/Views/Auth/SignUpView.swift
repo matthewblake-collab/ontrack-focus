@@ -34,15 +34,15 @@ struct SignUpView: View {
 
                 VStack(spacing: 16) {
                     TextField("Display Name", text: $viewModel.displayName)
-                        .textFieldStyle(.roundedBorder)
+                        .auroraField()
 
                     TextField("Email", text: $viewModel.email)
-                        .textFieldStyle(.roundedBorder)
+                        .auroraField()
                         .textInputAutocapitalization(.never)
                         .keyboardType(.emailAddress)
 
                     SecureField("Password", text: $viewModel.password)
-                        .textFieldStyle(.roundedBorder)
+                        .auroraField()
 
                     if let error = viewModel.errorMessage {
                         Text(error)

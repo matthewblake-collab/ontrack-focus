@@ -100,7 +100,7 @@ struct RSVPButton: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .background(isSelected ? color.opacity(0.15) : Color(.systemGray6))
+            .background(isSelected ? color.opacity(0.15) : Color.white.opacity(0.08))
             .foregroundStyle(isSelected ? color : .secondary)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(

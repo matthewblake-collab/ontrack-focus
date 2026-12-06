@@ -95,7 +95,7 @@ struct AddHabitView: View {
                                             Text(day)
                                                 .font(.caption)
                                                 .frame(width: 36, height: 36)
-                                                .background(selectedDays.contains(day) ? themeManager.currentTheme.primary : Color(.systemGray5))
+                                                .background(selectedDays.contains(day) ? themeManager.currentTheme.primary : Color.white.opacity(0.08))
                                                 .foregroundColor(selectedDays.contains(day) ? .white : .primary)
                                                 .clipShape(Circle())
                                         }

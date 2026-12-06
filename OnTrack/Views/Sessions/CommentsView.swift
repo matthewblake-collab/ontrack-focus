@@ -65,7 +65,7 @@ struct CommentsView: View {
 
             HStack(spacing: 12) {
                 TextField("Add a comment...", text: $viewModel.newComment, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
+                    .auroraField()
                     .lineLimit(1...4)
                     .focused($inputFocused)
 
@@ -120,7 +120,7 @@ struct CommentBubble: View {
                     .background(
                         isCurrentUser
                         ? Aurora.glowGreen
-                        : Color(.systemGray5)
+                        : Color.white.opacity(0.08)
                     )
                     .foregroundStyle(isCurrentUser ? .white : .primary)
                     .clipShape(RoundedRectangle(cornerRadius: 16))

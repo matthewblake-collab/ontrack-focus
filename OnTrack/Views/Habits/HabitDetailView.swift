@@ -497,7 +497,7 @@ struct HabitCalendarGrid: View {
                     let isToday = calendar.isDateInToday(date)
                     ZStack {
                         RoundedRectangle(cornerRadius: 4)
-                            .fill(completed ? themeManager.currentTheme.primary : Color(.systemGray5))
+                            .fill(completed ? themeManager.currentTheme.primary : Color.white.opacity(0.08))
                             .frame(height: 32)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 4)

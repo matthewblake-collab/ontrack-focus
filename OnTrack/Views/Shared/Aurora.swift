@@ -408,3 +408,21 @@ struct AuroraNavRow: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+
+/// Text input on glass: faint fill, hairline edge, 44pt tall. Replaces systemGray6 boxes and
+/// `.roundedBorder`, which render black in dark mode.
+struct AuroraFieldStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, 12)
+            .frame(minHeight: Aurora.tapTarget)
+            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Aurora.glassStroke, lineWidth: 1))
+            .tint(Aurora.accent)
+    }
+}
+
+extension View {
+    func auroraField() -> some View { modifier(AuroraFieldStyle()) }
+}
