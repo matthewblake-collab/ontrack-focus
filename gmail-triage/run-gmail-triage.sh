@@ -38,8 +38,8 @@ cd "$HOME/Desktop/OnTrack/OnTrack/gmail-triage"
 
 LOG="/tmp/gmail-triage-$(date +%Y%m%d).log"
 
-# Least privilege: Gmail read + label/unlabel + create_label + create_draft only.
+# Least privilege: Gmail read, label and create_label only, no drafts.
 # NO send, NO trash/delete tools.
 /Users/matthewblake/.local/bin/claude --print "/gmail-triage" \
-  --allowedTools "Bash,Read,Write,mcp__claude_ai_Gmail__search_threads,mcp__claude_ai_Gmail__get_thread,mcp__claude_ai_Gmail__list_labels,mcp__claude_ai_Gmail__create_label,mcp__claude_ai_Gmail__label_thread,mcp__claude_ai_Gmail__unlabel_thread,mcp__claude_ai_Gmail__create_draft" \
+  --allowedTools "Bash,Read,Write,mcp__claude_ai_Gmail__search_threads,mcp__claude_ai_Gmail__get_thread,mcp__claude_ai_Gmail__list_labels,mcp__claude_ai_Gmail__create_label,mcp__claude_ai_Gmail__label_thread,mcp__claude_ai_Gmail__unlabel_thread" \
   2>&1 | tee "$LOG"
