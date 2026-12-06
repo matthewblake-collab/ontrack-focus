@@ -47,12 +47,12 @@ struct CheckInInsightsView: View {
                                     Text(labels[i])
                                         .font(.subheadline)
                                         .fontWeight(selectedTab == i ? .semibold : .regular)
-                                        .foregroundColor(selectedTab == i ? .white : .white.opacity(0.6))
+                                        .foregroundColor(selectedTab == i ? Aurora.accentInk : .white.opacity(0.6))
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 8)
                                         .background(
                                             selectedTab == i
-                                                ? Color(red: 0.08, green: 0.45, blue: 0.25)
+                                                ? Aurora.accent
                                                 : Aurora.glassFill
                                         )
                                         .clipShape(Capsule())
@@ -213,7 +213,7 @@ struct CheckInInsightsView: View {
                     }
                 }
                 .chartXAxis {
-                    AxisMarks(values: .stride(by: .day, count: checkIns.count > 14 ? 7 : 3)) {
+                    AxisMarks(values: .automatic(desiredCount: 5)) {
                         AxisGridLine()
                         AxisValueLabel(format: .dateTime.month(.abbreviated).day())
                     }
@@ -233,7 +233,8 @@ struct CheckInInsightsView: View {
         statCard(
             title: "Best Day",
             icon: "arrow.up.circle.fill",
-            iconColor: .green,
+            iconColor: Aurora.accent,
+            valueColor: Aurora.accent,
             record: checkIns.max(by: { metricValue(for: $0) < metricValue(for: $1) })
         )
     }
@@ -242,12 +243,13 @@ struct CheckInInsightsView: View {
         statCard(
             title: "Worst Day",
             icon: "arrow.down.circle.fill",
-            iconColor: .orange,
+            iconColor: Aurora.warn,
+            valueColor: Aurora.warn,
             record: checkIns.min(by: { metricValue(for: $0) < metricValue(for: $1) })
         )
     }
 
-    private func statCard(title: String, icon: String, iconColor: Color, record: CheckInRecord?) -> some View {
+    private func statCard(title: String, icon: String, iconColor: Color, valueColor: Color, record: CheckInRecord?) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.title2)
@@ -265,12 +267,11 @@ struct CheckInInsightsView: View {
                 Text("\(metricValue(for: record))/10")
                     .font(.title3)
                     .fontWeight(.bold)
-                    .foregroundStyle(themeManager.currentTheme.gradient)
+                    .foregroundStyle(valueColor)
             }
         }
         .padding()
-        .background(Aurora.glassFill)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .glass(radius: Aurora.radiusTile)
         .padding(.horizontal)
     }
 
