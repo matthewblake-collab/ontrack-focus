@@ -72,7 +72,7 @@ struct OnboardingOverlay: View {
             .padding(28)
             .background(
                 RoundedRectangle(cornerRadius: 20)
-                    .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.97))
+                    .fill(Aurora.glassFill)
             )
             .padding(.horizontal, 32)
             .transition(.opacity.combined(with: .scale(scale: 0.92)))

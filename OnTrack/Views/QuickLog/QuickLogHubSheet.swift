@@ -15,7 +15,7 @@ struct QuickLogHubSheet: View {
     @State private var showSupplementSheet = false
     @State private var showSessionSheet = false
 
-    private let cardColor = Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)
+    private let cardColor = Aurora.glassFill
 
     var body: some View {
         ZStack {

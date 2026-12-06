@@ -19,7 +19,7 @@ struct QuickLogSupplementSheet: View {
     @State private var loggedIds: Set<UUID> = []
     @State private var statusMessage: String?
 
-    private let cardColor = Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)
+    private let cardColor = Aurora.glassFill
 
     private var todayStr: String {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; return f.string(from: Date())

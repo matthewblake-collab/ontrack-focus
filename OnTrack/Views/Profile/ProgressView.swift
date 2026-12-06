@@ -75,7 +75,7 @@ struct UserProgressView: View {
     let vm: ProgressViewModel
     @State private var selectedTab: ProgressTab = .habits
 
-    private let bg = Color(red: 0.08, green: 0.12, blue: 0.15)
+    private let bg = Aurora.glassFill
     private let accent = Color(red: 0.2, green: 0.8, blue: 0.4)
 
     var body: some View {
@@ -152,7 +152,7 @@ struct UserProgressView: View {
         .frame(maxWidth: .infinity).padding(32)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.green.opacity(0.6), lineWidth: 1.5))
         )
     }
@@ -164,7 +164,7 @@ struct TrophyRoomView: View {
     let vm: ProgressViewModel
     @State private var showAddPB = false
 
-    private let bg = Color(red: 0.08, green: 0.12, blue: 0.15)
+    private let bg = Aurora.glassFill
 
     var body: some View {
         ZStack {
@@ -276,7 +276,7 @@ private struct PBCard: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.green.opacity(0.6), lineWidth: 1.5))
         )
     }
@@ -327,7 +327,7 @@ struct AddPBView: View {
     @State private var isUploadingProof: Bool = false
     @State private var isSaving: Bool = false
 
-    private let bg = Color(red: 0.08, green: 0.12, blue: 0.15)
+    private let bg = Aurora.glassFill
 
     private var inputType: PBInputType {
         guard let cat = selectedCategory, !selectedEvent.isEmpty else { return .weight }
@@ -652,7 +652,7 @@ struct StatCard: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.green.opacity(0.6), lineWidth: 1.5))
         )
     }
@@ -684,12 +684,12 @@ struct PersonalProgressSheet: View {
 
     private let gold = Color(red: 1.0, green: 0.84, blue: 0.0)
     private let goldDark = Color(red: 0.10, green: 0.07, blue: 0.0)
-    private let cardBg = Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)
+    private let cardBg = Aurora.glassFill
 
     var body: some View {
         NavigationStack {
             ZStack {
-                Color(red: 0.05, green: 0.08, blue: 0.10).ignoresSafeArea()
+                AuroraBackground()
 
                 ScrollView {
                     VStack(spacing: 16) {
@@ -798,7 +798,7 @@ struct PersonalProgressSheet: View {
                                     .padding(12)
                                     .background(
                                         RoundedRectangle(cornerRadius: 12)
-                                            .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                                            .fill(Aurora.glassFill)
                                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.red.opacity(0.3), lineWidth: 1))
                                     )
                                 }
@@ -837,7 +837,7 @@ struct PersonalProgressSheet: View {
                             .padding(14)
                             .background(
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                                    .fill(Aurora.glassFill)
                                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.red.opacity(0.25), lineWidth: 1))
                             )
                             .padding(.horizontal)
@@ -924,7 +924,7 @@ struct PersonalProgressSheet: View {
                                 .padding(14)
                                 .background(
                                     RoundedRectangle(cornerRadius: 14)
-                                        .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                                        .fill(Aurora.glassFill)
                                         .overlay(RoundedRectangle(cornerRadius: 14).stroke(gold.opacity(0.5), lineWidth: 1.5))
                                 )
                                 .padding(.horizontal)
@@ -952,7 +952,7 @@ struct PersonalProgressSheet: View {
                                 .padding(14)
                                 .background(
                                     RoundedRectangle(cornerRadius: 14)
-                                        .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                                        .fill(Aurora.glassFill)
                                         .overlay(RoundedRectangle(cornerRadius: 14).stroke(gold.opacity(0.25), lineWidth: 1))
                                 )
                                 .padding(.horizontal)
@@ -993,7 +993,7 @@ struct PersonalProgressSheet: View {
                                     .padding(14)
                                     .background(
                                         RoundedRectangle(cornerRadius: 14)
-                                            .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                                            .fill(Aurora.glassFill)
                                             .overlay(RoundedRectangle(cornerRadius: 14).stroke(gold.opacity(0.25), lineWidth: 1))
                                     )
                                     .padding(.horizontal)
@@ -1046,7 +1046,7 @@ struct PersonalProgressSheet: View {
         .padding(.vertical, 16)
         .background(
             RoundedRectangle(cornerRadius: 14)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(color.opacity(0.35), lineWidth: 1))
         )
     }
@@ -1068,7 +1068,7 @@ struct PersonalProgressSheet: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 14)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(accentColor.opacity(0.2), lineWidth: 1))
         )
         .padding(.horizontal)

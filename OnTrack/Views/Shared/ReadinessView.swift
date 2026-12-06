@@ -39,17 +39,7 @@ struct ReadinessView: View {
 
     var body: some View {
         ZStack {
-            Image(themeManager.currentBackgroundImage)
-                .resizable()
-                .scaledToFill()
-                .grayscale(1.0)
-                .ignoresSafeArea()
-            LinearGradient(
-                colors: [Color.black.opacity(0.85), Color.black.opacity(0.6)],
-                startPoint: .bottom,
-                endPoint: .top
-            )
-            .ignoresSafeArea()
+            AuroraBackground()
 
             ScrollView {
                 VStack(spacing: 24) {
@@ -180,7 +170,7 @@ struct ReadinessView: View {
             .frame(height: 8)
         }
         .padding(14)
-        .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+        .background(Aurora.glassFill)
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .padding(.horizontal, 16)
     }

@@ -102,14 +102,7 @@ struct NotificationsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Image(themeManager.currentBackgroundImage)
-                    .resizable()
-                    .scaledToFill()
-                    .grayscale(1.0)
-                    .ignoresSafeArea()
-
-                Color.black.opacity(0.72)
-                    .ignoresSafeArea()
+                AuroraBackground()
 
                 if isLoading {
                     ProgressView()
@@ -198,7 +191,7 @@ struct NotificationsView: View {
                                             }
                                         }
                                         .padding()
-                                        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                                        .background(Aurora.glassFill)
                                         .clipShape(RoundedRectangle(cornerRadius: 14))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 14)
@@ -275,7 +268,7 @@ struct NotificationsView: View {
                                             }
                                         }
                                         .padding()
-                                        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                                        .background(Aurora.glassFill)
                                         .clipShape(RoundedRectangle(cornerRadius: 14))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 14)
@@ -351,7 +344,7 @@ struct NotificationsView: View {
                                             }
                                         }
                                         .padding()
-                                        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                                        .background(Aurora.glassFill)
                                         .clipShape(RoundedRectangle(cornerRadius: 14))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 14)
@@ -395,7 +388,7 @@ struct NotificationsView: View {
                                             Spacer()
                                         }
                                         .padding()
-                                        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                                        .background(Aurora.glassFill)
                                         .clipShape(RoundedRectangle(cornerRadius: 14))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 14)
@@ -437,7 +430,7 @@ struct NotificationsView: View {
                                             Spacer()
                                         }
                                         .padding()
-                                        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                                        .background(Aurora.glassFill)
                                         .clipShape(RoundedRectangle(cornerRadius: 14))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 14)
@@ -484,7 +477,7 @@ struct NotificationsView: View {
                                             Spacer()
                                         }
                                         .padding()
-                                        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                                        .background(Aurora.glassFill)
                                         .clipShape(RoundedRectangle(cornerRadius: 14))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 14)

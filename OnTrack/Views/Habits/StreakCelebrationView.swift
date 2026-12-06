@@ -70,7 +70,7 @@ struct StreakCelebrationView: View {
             } label: {
                 Text("Keep Going")
                     .font(.headline)
-                    .foregroundColor(.white)
+                    .foregroundStyle(Aurora.accentInk)
                     .frame(maxWidth: .infinity)
                     .frame(height: 52)
                     .background(themeManager.currentTheme.gradient)
@@ -83,11 +83,10 @@ struct StreakCelebrationView: View {
         .opacity(contentOpacity)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
-            Color(red: 0.06, green: 0.09, blue: 0.12)
-                .ignoresSafeArea()
+            AuroraBackground()
         )
         .presentationDetents([.fraction(0.65)])
-        .presentationBackground(Color(red: 0.06, green: 0.09, blue: 0.12))
+        .presentationBackground(Aurora.glassFill)
         .presentationDragIndicator(.visible)
         .onAppear {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) {

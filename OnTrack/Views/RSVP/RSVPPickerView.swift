@@ -176,7 +176,7 @@ struct SessionLifecycleCard: View {
     var onRSVP: ((String) -> Void)? = nil
 
     private static let teal    = Color(red: 0.08, green: 0.35, blue: 0.45)
-    private static let cardBg  = Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)
+    private static let cardBg  = Aurora.glassFill
 
     private var isPast: Bool {
         (session.proposedAt.map { $0 < Date() } ?? false) || session.status == "completed"
@@ -325,7 +325,7 @@ struct SessionLifecycleCard: View {
         .padding(.vertical, 12)
         .background(
             ZStack {
-                Color(red: 0.05, green: 0.08, blue: 0.10)
+                Aurora.glassFill
                 let stateColor: Color = {
                     if showToggle { return attended == true ? .green : Color(red: 0.08, green: 0.55, blue: 0.65) }
                     return s.borderColor

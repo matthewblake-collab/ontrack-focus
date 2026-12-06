@@ -12,8 +12,7 @@ struct ActivitySummaryView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.06, green: 0.09, blue: 0.12)
-                .ignoresSafeArea()
+            AuroraBackground()
 
             VStack(spacing: 0) {
                 // Handle
@@ -67,7 +66,7 @@ struct ActivitySummaryView: View {
                             .padding(.vertical, 10)
                             .background(
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                                    .fill(Aurora.glassFill)
                             )
                             .padding(.horizontal, 16)
                         }

@@ -6,8 +6,7 @@ struct WhatsNewView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.06, green: 0.09, blue: 0.12)
-                .ignoresSafeArea()
+            AuroraBackground()
 
             VStack(spacing: 0) {
                 // Handle

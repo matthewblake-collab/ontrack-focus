@@ -51,7 +51,7 @@ struct ButtonTooltipOverlay: View {
     @Binding var isVisible: Bool
     let key: String
 
-    private let cardBg = Color(red: 0.08, green: 0.12, blue: 0.15)
+    private let cardBg = Aurora.glassFill
     private let arrowW: CGFloat = 12
     private let arrowH: CGFloat = 8
     private let cardMaxW: CGFloat = 210

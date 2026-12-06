@@ -197,7 +197,7 @@ struct GroupStatusCardView: View {
             }
         }
         .padding(14)
-        .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+        .background(Aurora.glassFill)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .task {
             await vm.load(groupId: groupId, userId: currentUserId)

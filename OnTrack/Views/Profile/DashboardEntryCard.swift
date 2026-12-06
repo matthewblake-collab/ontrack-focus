@@ -66,7 +66,7 @@ struct DashboardEntryCard: View {
             .padding(16)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                    .fill(Aurora.glassFill)
                     .overlay(
                         RoundedRectangle(cornerRadius: 12)
                             .stroke(themeManager.currentTheme.primary.opacity(isPremium ? 0.7 : 0.35), lineWidth: 1.5)

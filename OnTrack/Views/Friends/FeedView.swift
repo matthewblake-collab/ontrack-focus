@@ -61,7 +61,7 @@ struct FeedView: View {
                                 .fontWeight(.semibold)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
-                                .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                                .background(Aurora.glassFill)
                                 .foregroundStyle(.white)
                                 .clipShape(RoundedRectangle(cornerRadius: 14))
                         }
@@ -159,7 +159,7 @@ struct FeedView: View {
         }
         .padding(12)
         .background(
-            Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)
+            Aurora.glassFill
                 .cornerRadius(12)
         )
     }

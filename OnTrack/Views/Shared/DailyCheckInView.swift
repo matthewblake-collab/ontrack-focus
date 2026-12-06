@@ -170,23 +170,7 @@ struct DailyCheckInView: View {
         ZStack {
             // Background
             GeometryReader { geo in
-                Image(themeManager.currentBackgroundImage)
-                    .resizable()
-                    .scaledToFill()
-                    .grayscale(1.0)
-                    .frame(width: geo.size.width, height: geo.size.height)
-                    .clipped()
-                    .ignoresSafeArea()
-
-                LinearGradient(
-                    gradient: Gradient(colors: [
-                        Color.black.opacity(0.70),
-                        Color.black.opacity(0.45)
-                    ]),
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .ignoresSafeArea()
+                AuroraBackground()
             }
 
             ScrollView {
@@ -366,7 +350,7 @@ private struct CheckInRatingRow: View {
             .frame(maxWidth: .infinity)
         }
         .padding(16)
-        .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+        .background(Aurora.glassFill)
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 }

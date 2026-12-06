@@ -64,17 +64,7 @@ struct LaunchScreenView: View {
         GeometryReader { geo in
             ZStack {
                 // Background image
-                Image(themeManager.currentBackgroundImage)
-                    .resizable()
-                    .scaledToFill()
-                    .grayscale(1.0)
-                    .frame(width: geo.size.width, height: geo.size.height)
-                    .clipped()
-                    .ignoresSafeArea()
-
-                // Dark overlay
-                Color.black.opacity(0.55)
-                    .ignoresSafeArea()
+                AuroraBackground()
 
                 VStack(spacing: 0) {
                     // Brand mark at top

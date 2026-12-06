@@ -53,7 +53,7 @@ struct CheckInInsightsView: View {
                                         .background(
                                             selectedTab == i
                                                 ? Color(red: 0.08, green: 0.45, blue: 0.25)
-                                                : Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)
+                                                : Aurora.glassFill
                                         )
                                         .clipShape(Capsule())
                                 }

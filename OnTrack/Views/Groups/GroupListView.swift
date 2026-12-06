@@ -59,22 +59,7 @@ struct GroupListView: View {
                 // BACKGROUND
                 GeometryReader { geo in
                     ZStack {
-                        Image(themeManager.currentBackgroundImage)
-                            .resizable()
-                            .scaledToFill()
-                            .grayscale(1.0)
-                            .frame(width: geo.size.width, height: geo.size.height)
-                            .clipped()
-
-                        LinearGradient(
-                            colors: [
-                                Color.black.opacity(0.67),
-                                Color.black.opacity(0.47),
-                                Color.black.opacity(0.72)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
+                        AuroraBackground()
                     }
                 }
                 .ignoresSafeArea()
@@ -165,7 +150,7 @@ struct GroupListView: View {
                                         .frame(maxWidth: .infinity)
                                         .padding()
                                         .background(themeManager.currentTheme.gradient)
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(Aurora.accentInk)
                                         .clipShape(RoundedRectangle(cornerRadius: 12))
                                 }
                                 Button {
@@ -175,7 +160,7 @@ struct GroupListView: View {
                                         .fontWeight(.semibold)
                                         .frame(maxWidth: .infinity)
                                         .padding()
-                                        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                                        .background(Aurora.glassFill)
                                         .clipShape(RoundedRectangle(cornerRadius: 12))
                                         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
                                         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
@@ -218,7 +203,7 @@ struct GroupListView: View {
                                                 .foregroundStyle(.white.opacity(0.5))
                                         }
                                         .padding(16)
-                                        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                                        .background(Aurora.glassFill)
                                         .clipShape(RoundedRectangle(cornerRadius: 16))
                                         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
                                         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(themeManager.currentTheme.primary.opacity(0.80), lineWidth: 1.5))

@@ -24,7 +24,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     var primary: Color {
         switch self {
-        case .teal: return Color(red: 0.08, green: 0.35, blue: 0.45)
+        case .teal: return Aurora.accent
         case .blue: return Color(red: 0.0, green: 0.32, blue: 0.75)
         case .green: return Color(red: 0.1, green: 0.5, blue: 0.2)
         case .orange: return Color(red: 0.8, green: 0.4, blue: 0.0)
@@ -35,7 +35,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     var secondary: Color {
         switch self {
-        case .teal: return Color(red: 0.15, green: 0.55, blue: 0.38)
+        case .teal: return Color(red: 0.17, green: 0.85, blue: 0.62)
         case .blue: return Color(red: 0.1, green: 0.55, blue: 0.85)
         case .green: return Color(red: 0.2, green: 0.7, blue: 0.3)
         case .orange: return Color(red: 0.9, green: 0.6, blue: 0.1)
@@ -168,7 +168,7 @@ final class ThemeManager: ObservableObject {
     }
 
     func cardColour() -> Color {
-        Color(red: 0.06, green: 0.09, blue: 0.12).opacity(0.88)
+        Aurora.glassFill
     }
 
     // MARK: - Cycling Background Image

@@ -16,22 +16,7 @@ struct SupplementsView: View {
         NavigationStack {
             ZStack(alignment: .top) {
                 GeometryReader { geo in
-                    Image(themeManager.currentBackgroundImage)
-                        .resizable()
-                        .scaledToFill()
-                        .grayscale(1.0)
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .clipped()
-                        .ignoresSafeArea()
-                    LinearGradient(
-                        gradient: Gradient(colors: [
-                            Color.black.opacity(0.84),
-                            Color.black.opacity(0.67)
-                        ]),
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .ignoresSafeArea()
+                    AuroraBackground()
                 }
 
                 VStack(spacing: 0) {
@@ -83,7 +68,7 @@ struct SupplementsView: View {
                                 .foregroundStyle(themeManager.currentTheme.primary)
                         }
                         .padding(12)
-                        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                        .background(Aurora.glassFill)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 0.5, green: 0.3, blue: 0.9).opacity(0.25), lineWidth: 7))
                         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 0.5, green: 0.3, blue: 0.9).opacity(0.80), lineWidth: 1.5))
@@ -174,7 +159,7 @@ struct SupplementsView: View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Aurora.accentInk)
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(themeManager.currentTheme.gradient))
         }
@@ -401,7 +386,7 @@ struct ProtocolView: View {
                     .frame(maxWidth: .infinity)
                     .padding()
                     .background(themeManager.currentTheme.gradient)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Aurora.accentInk)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
             .buttonStyle(.pressable)
@@ -531,7 +516,7 @@ struct ProtocolRowView: View {
             Spacer()
         }
         .padding()
-        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+        .background(Aurora.glassFill)
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
@@ -699,7 +684,7 @@ struct MyStackView: View {
                             .frame(maxWidth: .infinity)
                             .padding()
                             .background(themeManager.currentTheme.gradient)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Aurora.accentInk)
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
                     .padding(.horizontal)
@@ -766,7 +751,7 @@ struct MyStackView: View {
                             }
                         }
                     }
-                    .listRowBackground(Color(red: 0.05, green: 0.08, blue: 0.10))
+                    .listRowBackground(Aurora.glassFill)
                     .listRowSeparatorTint(Color.white.opacity(0.1))
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button(role: .destructive) {
@@ -799,7 +784,7 @@ struct StackAnalysisCard: View {
     let onAnalyse: () -> Void
     let onOpenKnowledge: (KnowledgeItem) -> Void
 
-    private let cardBg = Color(red: 0.05, green: 0.08, blue: 0.10)
+    private let cardBg = Aurora.glassFill
     private let purple = Color(red: 0.5, green: 0.3, blue: 0.9)
 
     var body: some View {

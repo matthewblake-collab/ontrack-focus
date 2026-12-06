@@ -5,7 +5,7 @@ struct KnowledgeCardView: View {
     let isSaved: Bool
     let onToggleSave: () -> Void
 
-    private static let cardBg = Color(red: 0.05, green: 0.08, blue: 0.10)
+    private static let cardBg = Aurora.glassFill
 
     private var categoryColor: Color {
         switch item.category {

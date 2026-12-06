@@ -6,7 +6,7 @@ struct FoundationMemberCardView: View {
     @State private var appeared = false
 
     private let greenAccent = Color(red: 0.102, green: 0.620, blue: 0.459) // #1A9E75
-    private let iconBackground = Color(red: 0.08, green: 0.12, blue: 0.15)
+    private let iconBackground = Aurora.glassFill
 
     var body: some View {
         ZStack {

@@ -19,7 +19,7 @@ struct QuickLogSessionSheet: View {
     @State private var durationText = ""
     @State private var statusMessage: String?
 
-    private let cardColor = Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)
+    private let cardColor = Aurora.glassFill
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 3)
 
     private var todaySession: AppSession? {

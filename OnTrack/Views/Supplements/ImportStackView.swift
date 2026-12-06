@@ -109,7 +109,7 @@ struct ImportStackView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding()
-                .foregroundStyle(.white)
+                .foregroundStyle(Aurora.accentInk)
             }
         }
         .background(code.count == 6 ? AnyShapeStyle(themeManager.currentTheme.gradient) : AnyShapeStyle(Color.gray.opacity(0.3)))
@@ -222,7 +222,7 @@ struct ImportStackView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Aurora.accentInk)
                 }
             }
             .background(selectedIds.isEmpty ? AnyShapeStyle(Color.gray.opacity(0.3)) : AnyShapeStyle(themeManager.currentTheme.gradient))
@@ -264,7 +264,7 @@ struct ImportStackView: View {
             Button("Done") { dismiss() }
                 .frame(maxWidth: .infinity)
                 .padding()
-                .foregroundStyle(.white)
+                .foregroundStyle(Aurora.accentInk)
                 .background(themeManager.currentTheme.gradient)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .padding(.horizontal)

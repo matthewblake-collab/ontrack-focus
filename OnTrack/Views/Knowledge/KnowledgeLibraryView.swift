@@ -18,21 +18,7 @@ struct KnowledgeLibraryView: View {
                 // Background
                 GeometryReader { geo in
                     ZStack {
-                        Image(themeManager.currentBackgroundImage)
-                            .resizable()
-                            .scaledToFill()
-                            .grayscale(1.0)
-                            .frame(width: geo.size.width, height: geo.size.height)
-                            .clipped()
-                        LinearGradient(
-                            colors: [
-                                Color.black.opacity(0.67),
-                                Color.black.opacity(0.47),
-                                Color.black.opacity(0.72)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
+                        AuroraBackground()
                     }
                 }
                 .ignoresSafeArea()
@@ -64,7 +50,7 @@ struct KnowledgeLibraryView: View {
                             .autocorrectionDisabled()
                     }
                     .padding(10)
-                    .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                    .background(Aurora.glassFill)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .padding(.horizontal)
                     .padding(.bottom, 8)
@@ -264,8 +250,7 @@ struct KnowledgeDisclaimerView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.06, green: 0.09, blue: 0.12)
-                .ignoresSafeArea()
+            AuroraBackground()
 
             VStack(spacing: 24) {
                 Spacer()

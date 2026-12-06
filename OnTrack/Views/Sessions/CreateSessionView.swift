@@ -232,7 +232,7 @@ struct CreateSessionView: View {
                                 .fontWeight(.semibold)
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Aurora.accentInk)
                         }
                     }
                     .background(themeManager.currentTheme.gradient)

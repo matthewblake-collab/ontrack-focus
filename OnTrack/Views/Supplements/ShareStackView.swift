@@ -168,7 +168,7 @@ struct ShareStackView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding()
-                .foregroundStyle(.white)
+                .foregroundStyle(Aurora.accentInk)
             }
         }
         .background(selectedIds.isEmpty || stackName.isEmpty ? AnyShapeStyle(Color.gray.opacity(0.3)) : AnyShapeStyle(themeManager.currentTheme.gradient))
@@ -223,7 +223,7 @@ struct ShareStackView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Aurora.accentInk)
                     .background(themeManager.currentTheme.gradient)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct KnowledgeProtocolCardView: View {
     let proto: KnowledgeProtocol
-    private static let cardBg = Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)
+    private static let cardBg = Aurora.glassFill
 
     private var categoryColor: Color {
         switch proto.category {
@@ -151,11 +151,11 @@ struct KnowledgeProtocolDetailView: View {
                                     }
                                 }
                                 .padding(12)
-                                .background(Color(red: 0.06, green: 0.09, blue: 0.12).opacity(0.8))
+                                .background(Aurora.glassFill)
                                 .clipShape(RoundedRectangle(cornerRadius: 10))
                             }
                             .padding(12)
-                            .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                            .background(Aurora.glassFill)
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 12)
@@ -184,7 +184,7 @@ struct KnowledgeProtocolDetailView: View {
                         }
                     }
                     .padding(14)
-                    .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                    .background(Aurora.glassFill)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
 
@@ -268,7 +268,7 @@ struct KnowledgeProtocolDetailView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 12))
         }
     }

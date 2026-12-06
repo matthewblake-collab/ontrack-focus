@@ -32,15 +32,7 @@ struct FriendsTabView: View {
         ZStack(alignment: .top) {
             // Background
             GeometryReader { geo in
-                Image(themeManager.currentBackgroundImage)
-                    .resizable()
-                    .scaledToFill()
-                    .grayscale(1.0)
-                    .frame(width: geo.size.width, height: geo.size.height)
-                    .clipped()
-                    .ignoresSafeArea()
-                Color.black.opacity(0.55)
-                    .ignoresSafeArea()
+                AuroraBackground()
             }
 
             VStack(spacing: 0) {
@@ -163,7 +155,7 @@ struct FriendsTabView: View {
                 }
             }
             .padding(10)
-            .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.white.opacity(0.15), lineWidth: 1.5))
             .padding(.horizontal)
@@ -199,7 +191,7 @@ struct FriendsTabView: View {
 
                     FriendsPBView(friendsVM: friendsVM)
                         .padding(.vertical, 8)
-                        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                        .background(Aurora.glassFill)
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(red: 1.0, green: 0.78, blue: 0.1).opacity(0.25), lineWidth: 7))
                         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(red: 1.0, green: 0.78, blue: 0.1).opacity(0.70), lineWidth: 1.5))
@@ -252,7 +244,7 @@ struct FriendsTabView: View {
                         .foregroundColor(.white.opacity(0.45))
                 }
                 .padding(14)
-                .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                .background(Aurora.glassFill)
             }
             .buttonStyle(.pressable)
 
@@ -278,7 +270,7 @@ struct FriendsTabView: View {
                         }
                     }
                 }
-                .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                .background(Aurora.glassFill)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -317,7 +309,7 @@ struct FriendsTabView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+        .background(Aurora.glassFill)
     }
 
     // MARK: - Requests content

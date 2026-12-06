@@ -9,21 +9,7 @@ struct SocialView: View {
             // Background
             GeometryReader { geo in
                 ZStack {
-                    Image(themeManager.currentBackgroundImage)
-                        .resizable()
-                        .scaledToFill()
-                        .grayscale(1.0)
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .clipped()
-                    LinearGradient(
-                        colors: [
-                            Color.black.opacity(0.67),
-                            Color.black.opacity(0.47),
-                            Color.black.opacity(0.72)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
+                    AuroraBackground()
                 }
             }
             .ignoresSafeArea()

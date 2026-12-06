@@ -50,7 +50,7 @@ struct KnowledgeDetailView: View {
                         .foregroundStyle(isSaved ? .pink : .white)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
-                        .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                        .background(Aurora.glassFill)
                         .clipShape(Capsule())
                         .overlay(Capsule().strokeBorder(isSaved ? Color.pink.opacity(0.4) : Color.white.opacity(0.2), lineWidth: 1))
                     }
@@ -69,7 +69,7 @@ struct KnowledgeDetailView: View {
                         .foregroundStyle(.green)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
-                        .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                        .background(Aurora.glassFill)
                         .clipShape(Capsule())
                         .overlay(Capsule().strokeBorder(Color.green.opacity(0.4), lineWidth: 1))
                     }
@@ -229,7 +229,7 @@ struct KnowledgeDetailView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 12))
         }
     }

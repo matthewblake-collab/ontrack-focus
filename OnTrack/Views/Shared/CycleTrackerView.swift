@@ -119,7 +119,7 @@ struct CycleTrackerView: View {
         .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.green.opacity(0.3), lineWidth: 1))
         )
     }
@@ -150,7 +150,7 @@ struct CycleTrackerView: View {
                 .frame(maxWidth: .infinity)
                 .background(
                     RoundedRectangle(cornerRadius: showLogForm ? 16 : 16)
-                        .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                        .fill(Aurora.glassFill)
                         .overlay(RoundedRectangle(cornerRadius: 16).stroke(
                             showLogForm ? Color.green.opacity(0.4) : Color.white.opacity(0.12), lineWidth: 1
                         ))
@@ -281,7 +281,7 @@ struct CycleTrackerView: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.green.opacity(0.3), lineWidth: 1))
         )
     }
@@ -338,7 +338,7 @@ struct CycleTrackerView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.12), lineWidth: 1))
         )
     }
@@ -441,7 +441,7 @@ struct CycleTrackerView: View {
         .padding(12)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.08), lineWidth: 1))
         )
     }

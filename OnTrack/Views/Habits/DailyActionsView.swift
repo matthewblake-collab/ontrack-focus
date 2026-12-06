@@ -233,95 +233,47 @@ struct DailyActionsView: View {
     var priorityCard: some View {
         Group {
             if !allSortedItems.isEmpty {
+                let total = allSortedItems.count
+                let done = completedItemCount
                 let allDone = firstIncompleteItem == nil
-                let accent: Color = allDone ? .green : themeManager.currentTheme.primary
-
-                VStack(alignment: .leading, spacing: 6) {
-                    if let incomplete = firstIncompleteItem {
-                        HStack(spacing: 8) {
-                            Text("TODAY")
-                                .font(.system(size: 9, weight: .heavy))
-                                .tracking(1.6)
-                                .foregroundStyle(accent.opacity(0.8))
-                            Text("·").foregroundStyle(.white.opacity(0.3))
-                            Text("\(completedItemCount)/\(allSortedItems.count) complete")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(.white.opacity(0.6))
-                            Spacer()
-                            HStack(spacing: 3) {
-                                ForEach(0..<min(allSortedItems.count, 8), id: \.self) { i in
-                                    RoundedRectangle(cornerRadius: 2)
-                                        .fill(i < completedItemCount ? Color.green : Color.white.opacity(0.15))
-                                        .frame(width: 14, height: 4)
-                                }
-                                if allSortedItems.count > 8 {
-                                    Text("+\(allSortedItems.count - 8)")
-                                        .font(.system(size: 8, weight: .bold))
-                                        .foregroundStyle(.white.opacity(0.3))
-                                }
+                Button {
+                    if let incomplete = firstIncompleteItem { scrollToItemId = incomplete.id }
+                } label: {
+                    HStack(spacing: 18) {
+                        ZStack {
+                            AuroraRing(progress: Double(done) / Double(max(total, 1)))
+                            if allDone {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 26, weight: .heavy))
+                                    .foregroundStyle(Aurora.accent)
                             }
                         }
-                        Text(firstIncompleteItemName)
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                        Button { scrollToItemId = incomplete.id } label: {
-                            HStack {
-                                Spacer()
-                                Text("Complete Now")
-                                    .font(.system(size: 14, weight: .bold))
-                                    .foregroundColor(.white)
-                                Spacer()
+                        .frame(width: 76, height: 76)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(allDone ? "All done" : "\(done) of \(total) done")
+                                .font(.system(size: 28, weight: .bold))
+                                .tracking(-0.4)
+                                .foregroundStyle(Aurora.text)
+                                .contentTransition(.numericText())
+                            Text(allDone ? "Every action ticked off. Nice work." : "Next up: \(firstIncompleteItemName)")
+                                .font(.system(size: 15))
+                                .foregroundStyle(Aurora.textSecondary)
+                                .lineLimit(2)
+                            if viewModel.consistencyStreak > 0 {
+                                Text("\(viewModel.consistencyStreak) day streak")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundStyle(Aurora.accent)
                             }
-                            .padding(.vertical, 11)
-                            .background(
-                                ZStack {
-                                    Color(red: 0.04, green: 0.06, blue: 0.08)
-                                    RadialGradient(colors: [accent.opacity(0.4), Color.clear], center: .leading, startRadius: 0, endRadius: 120)
-                                    RoundedRectangle(cornerRadius: 10).strokeBorder(accent.opacity(0.3), lineWidth: 6)
-                                    RoundedRectangle(cornerRadius: 10).strokeBorder(accent, lineWidth: 1.5)
-                                }
-                            )
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
                         }
-                        .buttonStyle(.pressable)
-                    } else {
-                        HStack(spacing: 14) {
-                            ZStack {
-                                Circle().fill(Color.green.opacity(0.15)).frame(width: 48, height: 48)
-                                Circle().strokeBorder(Color.green.opacity(0.25), lineWidth: 5).frame(width: 40, height: 40)
-                                Circle().strokeBorder(Color.green, lineWidth: 1.5).frame(width: 40, height: 40)
-                                Image(systemName: "checkmark").font(.system(size: 16, weight: .bold)).foregroundStyle(.green)
-                            }
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text("DAY COMPLETE")
-                                    .font(.system(size: 9, weight: .heavy))
-                                    .tracking(1.6)
-                                    .foregroundStyle(Color.green.opacity(0.8))
-                                Text("All \(allSortedItems.count) actions done")
-                                    .font(.system(size: 15, weight: .bold))
-                                    .foregroundStyle(.white)
-                                Text("Consistency builds results")
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(.white.opacity(0.45))
-                            }
-                            Spacer()
-                        }
+                        Spacer(minLength: 0)
                     }
+                    .padding(20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .glass(radius: Aurora.radiusHero)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(
-                    ZStack {
-                        Color(red: 0.05, green: 0.08, blue: 0.10)
-                        RadialGradient(colors: [accent.opacity(0.15), Color.clear], center: allDone ? .trailing : .leading, startRadius: 0, endRadius: 150)
-                        RoundedRectangle(cornerRadius: 16).strokeBorder(accent.opacity(0.25), lineWidth: 7)
-                        RoundedRectangle(cornerRadius: 16).strokeBorder(accent.opacity(allDone ? 0.85 : 0.6), lineWidth: 1.5)
-                    }
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-                .padding(.horizontal)
+                .buttonStyle(.pressable)
+                .accessibilityLabel(allDone ? "All \(total) actions done" : "\(done) of \(total) done. Next up \(firstIncompleteItemName)")
+                .padding(.horizontal, 20)
             }
         }
     }
@@ -404,7 +356,7 @@ struct DailyActionsView: View {
                     .padding()
                     .background(
                         RoundedRectangle(cornerRadius: 12)
-                            .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                            .fill(Aurora.glassFill)
                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(red: 1.0, green: 0.84, blue: 0.0).opacity(0.3), lineWidth: 1))
                     )
 
@@ -445,7 +397,7 @@ struct DailyActionsView: View {
                 .padding(24)
                 .background(
                     RoundedRectangle(cornerRadius: 24)
-                        .fill(Color(red: 0.08, green: 0.12, blue: 0.15))
+                        .fill(Aurora.glassFill)
                         .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color(red: 1.0, green: 0.84, blue: 0.0).opacity(0.4), lineWidth: 1.5))
                 )
                 .padding(.horizontal, 24)
@@ -459,42 +411,43 @@ struct DailyActionsView: View {
     @ViewBuilder
     private var listContent: some View {
         let userId = appState.currentUser?.id ?? UUID()
-        LazyVStack(spacing: 8) {
+        LazyVStack(spacing: 10) {
             // Active challenges — shown above habits
             if !challengeVM.challenges.isEmpty {
                 ForEach(challengeVM.challenges) { challenge in
-                    ChallengeRowView(challenge: challenge)
-                        .onTapGesture { selectedChallenge = challenge }
+                    Button { selectedChallenge = challenge } label: {
+                        ChallengeRowView(challenge: challenge)
+                    }
+                    .buttonStyle(.pressable)
                 }
             }
             if allSortedItems.isEmpty {
-                VStack(spacing: 12) {
-                    Image(systemName: "checkmark.circle")
-                        .font(.system(size: 40))
-                        .foregroundColor(.white.opacity(0.7))
-                    Text("Nothing scheduled for this day")
-                        .foregroundColor(.white.opacity(0.7))
-                    Text("Tap + to add a habit")
-                        .font(.caption)
-                        .foregroundColor(.white.opacity(0.5))
+                VStack(spacing: 14) {
+                    AuroraIconTile(systemName: "sparkles")
+                    VStack(spacing: 4) {
+                        Text("A clear day")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(Aurora.text)
+                        Text("Nothing scheduled. Add a habit to build on.")
+                            .font(.system(size: 15))
+                            .foregroundStyle(Aurora.textSecondary)
+                            .multilineTextAlignment(.center)
+                    }
                     Button {
                         showingAddHabit = true
                     } label: {
-                        Label("Add Habit", systemImage: "plus.circle.fill")
-                            .fontWeight(.semibold)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(themeManager.currentTheme.gradient)
-                            .foregroundStyle(.white)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        Text("Add a habit")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Aurora.accentInk)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .background(Capsule().fill(Aurora.accent))
                     }
                     .buttonStyle(.pressable)
                     .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(24)
-                .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .glass(radius: Aurora.radiusHero)
             } else {
                 ForEach(visibleItems) { item in
                     switch item {
@@ -562,18 +515,18 @@ struct DailyActionsView: View {
                         withAnimation { showCompleted.toggle() }
                     } label: {
                         Text(showCompleted ? "Hide Completed (\(completedItemCount))" : "Show Completed (\(completedItemCount))")
-                            .font(.caption)
-                            .foregroundColor(.white.opacity(0.5))
-                            .frame(maxWidth: .infinity)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Aurora.textSecondary)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                             .padding(.vertical, 10)
                     }
                 }
             }
             AppleHealthCard()
-                .padding(.horizontal, -16)
+                .padding(.horizontal, -20)
         }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 100)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 120)
     }
 
     // MARK: - Body
@@ -582,93 +535,30 @@ struct DailyActionsView: View {
         NavigationStack {
             ZStack(alignment: .top) {
                 GeometryReader { geo in
-                    Image(themeManager.currentBackgroundImage)
-                        .resizable()
-                        .scaledToFill()
-                        .grayscale(1.0)
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .clipped()
-                        .ignoresSafeArea()
-
-                    LinearGradient(
-                        gradient: Gradient(colors: [
-                            Color.black.opacity(0.67),
-                            Color.black.opacity(0.37),
-                            Color.clear
-                        ]),
-                        startPoint: .top,
-                        endPoint: .center
-                    )
-                    .ignoresSafeArea()
+                    AuroraBackground()
                 }
 
-                VStack(spacing: 0) {
-                    HStack {
-                        Text("Daily Actions")
-                            .font(.largeTitle)
-                            .fontWeight(.bold)
-                            .foregroundColor(.white)
-                        if viewModel.consistencyStreak > 0 {
-                            Text("🔥 \(viewModel.consistencyStreak)")
-                                .font(.headline)
-                                .fontWeight(.bold)
-                                .foregroundColor(.white)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(Color(red: 0.08, green: 0.35, blue: 0.45).opacity(0.85))
-                                .cornerRadius(12)
-                        }
-                        Spacer()
-                        HStack(spacing: 16) {
-                            Button { showNotifications = true } label: {
-                                Image(systemName: "bell")
-                                    .foregroundColor(.white)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            homeHeader
+                            dateBrowser
+                            priorityCard
+                            ReadinessCardView(vm: readinessVM) { showReadiness = true }
+                            if !allSortedItems.isEmpty {
+                                AuroraSectionLabel(text: firstIncompleteItem == nil ? "Done today" : "Still to do",
+                                                   trailing: "\(completedItemCount) of \(allSortedItems.count)")
+                                    .padding(.horizontal, 24)
+                                    .padding(.top, 4)
                             }
-                            Button { showProfile = true } label: {
-                                Image(systemName: "person.circle.fill")
-                                    .font(.system(size: 26))
-                                    .foregroundColor(.white)
-                            }
-                            Menu {
-                                Button {
-                                    showingAddHabit = true
-                                } label: {
-                                    Label("Add Habit", systemImage: "plus.circle.fill")
-                                }
-                                Button {
-                                    showCreateChallenge = true
-                                } label: {
-                                    Label("Challenge", systemImage: "trophy.fill")
-                                }
-                            } label: {
-                                Image(systemName: "plus.circle.fill")
-                                    .font(.title2)
-                                    .foregroundColor(.white)
-                            }
-                        }
-                    }
-                    .padding(.horizontal)
-                    .padding(.top, 60)
-                    .padding(.bottom, 12)
-
-                    dateBrowser
-                        .padding(.bottom, 8)
-
-                    ReadinessCardView(vm: readinessVM) { showReadiness = true }
-                        .padding(.bottom, 8)
-
-                    priorityCard
-                        .padding(.bottom, 8)
-
-                    ScrollViewReader { proxy in
-                        ScrollView {
                             listContent
                         }
-                        .onChange(of: scrollToItemId) { _, id in
-                            if let id {
-                                withAnimation { proxy.scrollTo(id, anchor: .top) }
-                                scrollToItemId = nil
-                            }
+                    }
+                    .scrollIndicators(.hidden)
+                    .onChange(of: scrollToItemId) { _, id in
+                        if let id {
+                            withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.4)) { proxy.scrollTo(id, anchor: .center) }
+                            scrollToItemId = nil
                         }
                     }
                 }
@@ -798,98 +688,105 @@ struct DailyActionsView: View {
 
     // MARK: - Date Browser
 
-    var dateBrowser: some View {
-        VStack(spacing: 10) {
-            HStack {
-                Button {
-                    selectedDate = calendar.date(byAdding: .day, value: -1, to: selectedDate) ?? selectedDate
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.6))
-                        .frame(width: 32, height: 32)
-                        .background(Color.white.opacity(0.08))
-                        .clipShape(Circle())
-                }
-                Spacer()
-                VStack(spacing: 2) {
-                    Text((isToday(selectedDate) ? "TODAY" : isYesterday(selectedDate) ? "YESTERDAY" : dayLabel(selectedDate).uppercased()))
-                        .font(.system(size: 10, weight: .heavy))
-                        .tracking(1.6)
-                        .foregroundColor(themeManager.currentTheme.primary.opacity(0.85))
-                    Text(dateLabel(selectedDate))
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.75))
-                }
-                Spacer()
-                Button {
-                    selectedDate = calendar.date(byAdding: .day, value: 1, to: selectedDate) ?? selectedDate
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.6))
-                        .frame(width: 32, height: 32)
-                        .background(Color.white.opacity(0.08))
-                        .clipShape(Circle())
-                }
-            }
-            .padding(.horizontal, 4)
+    // MARK: - Header
 
-            HStack(spacing: 5) {
-                ForEach(-3..<4, id: \.self) { offset in
-                    let date = calendar.date(byAdding: .day, value: offset, to: selectedDate) ?? Date()
-                    let isSelected = calendar.isDate(date, inSameDayAs: selectedDate)
-                    let isToday = calendar.isDateInToday(date)
-                    Button {
-                        selectedDate = date
-                    } label: {
-                        VStack(spacing: 3) {
-                            Text(shortWeekday(date))
-                                .font(.system(size: 9, weight: .semibold))
-                                .tracking(0.5)
-                                .foregroundColor(isSelected ? .white : .white.opacity(0.45))
-                            Text(dayNumber(date))
-                                .font(.system(size: 15, weight: isSelected ? .bold : .medium))
-                                .foregroundColor(isSelected ? .white : .white.opacity(0.7))
-                            Circle()
-                                .fill(isToday && !isSelected ? themeManager.currentTheme.primary.opacity(0.6) : Color.clear)
-                                .frame(width: 4, height: 4)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(
-                            ZStack {
-                                if isSelected {
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .fill(Color(red: 0.05, green: 0.08, blue: 0.10))
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .strokeBorder(themeManager.currentTheme.primary.opacity(0.3), lineWidth: 6)
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .strokeBorder(themeManager.currentTheme.primary, lineWidth: 1.5)
-                                } else {
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .fill(Color.white.opacity(0.08))
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-                                }
-                            }
-                        )
-                    }
+    var homeHeader: some View {
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(fullDateLabel(selectedDate))
+                    .font(Aurora.eyebrow())
+                    .tracking(0.4)
+                    .foregroundStyle(Aurora.textSecondary)
+                Text(isToday(selectedDate) ? "Today" : isYesterday(selectedDate) ? "Yesterday" : dayLabel(selectedDate))
+                    .font(Aurora.title())
+                    .tracking(-0.5)
+                    .foregroundStyle(Aurora.text)
+                    .contentTransition(.opacity)
+            }
+            Spacer()
+            HStack(spacing: 10) {
+                Button { showNotifications = true } label: {
+                    Image(systemName: "bell")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Aurora.text)
+                        .glassCircle()
                 }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Notifications")
+                Button { showProfile = true } label: {
+                    Image(systemName: "person")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Aurora.text)
+                        .glassCircle()
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Profile")
+                Menu {
+                    Button { showingAddHabit = true } label: { Label("Add Habit", systemImage: "plus.circle.fill") }
+                    Button { showCreateChallenge = true } label: { Label("Challenge", systemImage: "trophy.fill") }
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(Aurora.accentInk)
+                        .frame(width: Aurora.tapTarget, height: Aurora.tapTarget)
+                        .background(Circle().fill(Aurora.accent))
+                }
+                .accessibilityLabel("Add habit or challenge")
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 14)
-        .background(
-            ZStack {
-                Color(red: 0.12, green: 0.15, blue: 0.18)
-                RoundedRectangle(cornerRadius: 18).strokeBorder(Color.white.opacity(0.12), lineWidth: 8)
-                RoundedRectangle(cornerRadius: 18).strokeBorder(Color.white.opacity(0.35), lineWidth: 1.5)
-            }
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .padding(.horizontal)
+        .padding(.horizontal, 20)
+        .padding(.top, 62)
     }
 
+    // MARK: - Date Browser (week strip)
+
+    var dateBrowser: some View {
+        HStack(spacing: 6) {
+            ForEach(-3..<4, id: \.self) { offset in
+                let date = calendar.date(byAdding: .day, value: offset, to: selectedDate) ?? Date()
+                let isSelected = calendar.isDate(date, inSameDayAs: selectedDate)
+                let isTodayDate = calendar.isDateInToday(date)
+                Button {
+                    selectedDate = date
+                } label: {
+                    VStack(spacing: 4) {
+                        Text(shortWeekday(date).prefix(1))
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(isSelected ? Aurora.accentInk.opacity(0.7) : Aurora.textTertiary)
+                        Text(dayNumber(date))
+                            .font(.system(size: 17, weight: .bold))
+                            .foregroundStyle(isSelected ? Aurora.accentInk : Aurora.text)
+                        Circle()
+                            .fill(isTodayDate ? (isSelected ? Aurora.accentInk : Aurora.accent) : .clear)
+                            .frame(width: 4, height: 4)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 58)
+                    .background {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(isSelected ? Aurora.accent : .clear)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel(fullDateLabel(date))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .padding(6)
+        .glass(radius: Aurora.radiusCard)
+        .padding(.horizontal, 20)
+        .sensoryFeedback(.selection, trigger: selectedDate)
+        .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.2), value: selectedDate)
+        .gesture(
+            DragGesture(minimumDistance: 30).onEnded { v in
+                guard abs(v.translation.width) > abs(v.translation.height) else { return }
+                let step = v.translation.width < 0 ? 7 : -7
+                selectedDate = calendar.date(byAdding: .day, value: step, to: selectedDate) ?? selectedDate
+            }
+        )
+    }
+
+    func fullDateLabel(_ date: Date) -> String { let f = DateFormatter(); f.dateFormat = "EEEE d MMMM"; return f.string(from: date) }
     func isToday(_ date: Date) -> Bool { calendar.isDateInToday(date) }
     func isYesterday(_ date: Date) -> Bool { calendar.isDateInYesterday(date) }
     func dayLabel(_ date: Date) -> String { let f = DateFormatter(); f.dateFormat = "EEEE"; return f.string(from: date) }
@@ -902,66 +799,39 @@ struct DailyActionsView: View {
 
 struct ChallengeRowView: View {
     let challenge: Challenge
-    private let gold = Color(red: 1.0, green: 0.84, blue: 0.0)
+    private let gold = Color(red: 1.0, green: 0.82, blue: 0.35)
 
     var body: some View {
         HStack(spacing: 14) {
-            ZStack {
-                Circle()
-                    .fill(gold.opacity(0.12))
-                    .frame(width: 40, height: 40)
-                Circle()
-                    .strokeBorder(gold.opacity(0.25), lineWidth: 5)
-                    .frame(width: 34, height: 34)
-                Circle()
-                    .strokeBorder(gold.opacity(0.8), lineWidth: 1.5)
-                    .frame(width: 34, height: 34)
-                Image(systemName: "trophy.fill")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(gold)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text("CHALLENGE")
-                    .font(.system(size: 8, weight: .heavy))
-                    .tracking(1.2)
-                    .foregroundColor(gold.opacity(0.65))
+            AuroraIconTile(systemName: "trophy.fill", color: gold)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(challenge.title)
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundColor(.white)
-                HStack(spacing: 4) {
-                    Text("Goal: \(Int(challenge.goalTarget)) \(challenge.goalUnit ?? "") \(challenge.frequency ?? "")")
-                        .font(.system(size: 10))
-                        .foregroundColor(.white.opacity(0.45))
-                    if let end = challenge.endDate {
-                        Text("· Ends \(end.formatted(date: .abbreviated, time: .omitted))")
-                            .font(.system(size: 10))
-                            .foregroundColor(.white.opacity(0.3))
-                    }
-                }
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Aurora.text)
+                    .lineLimit(1)
+                Text(goalLine)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Aurora.textSecondary)
+                    .lineLimit(1)
             }
-            Spacer()
+            Spacer(minLength: 0)
             Image(systemName: "chevron.right")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(.white.opacity(0.3))
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Aurora.textTertiary)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(
-            ZStack {
-                Color(red: 0.05, green: 0.08, blue: 0.10)
-                RadialGradient(
-                    colors: [gold.opacity(0.12), Color.clear],
-                    center: .leading,
-                    startRadius: 0,
-                    endRadius: 100
-                )
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(gold.opacity(0.25), lineWidth: 7)
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(gold.opacity(0.75), lineWidth: 1.5)
-            }
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .glass(tint: gold)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var goalLine: String {
+        var s = "Challenge · \(Int(challenge.goalTarget)) \(challenge.goalUnit ?? "") \(challenge.frequency ?? "")"
+            .trimmingCharacters(in: .whitespaces)
+        if let end = challenge.endDate { s += " · ends \(end.formatted(.dateTime.day().month()))" }
+        return s
     }
 }
 
@@ -1035,74 +905,48 @@ struct DailySupplementRowView: View {
     let onTap: () -> Void
     @EnvironmentObject var themeManager: ThemeManager
 
+    private var subtitle: String {
+        var parts = ["Supplement"]
+        if let t = SupplementTiming(rawValue: supplement.timing)?.label, !t.isEmpty { parts.append(t.lowercased()) }
+        if let dose = supplement.dose, !dose.isEmpty { parts.append(dose) }
+        return parts.joined(separator: " · ")
+    }
+
     var body: some View {
         HStack(spacing: 14) {
-            Button {
-                UIImpactFeedbackGenerator(style: isTaken ? .light : .medium).impactOccurred()
-                onToggle()
-            } label: {
-                Image(systemName: isTaken ? "checkmark.circle.fill" : "circle")
-                    .foregroundColor(isTaken ? .green : .white.opacity(0.4))
-                    .contentTransition(.symbolEffect(.replace))
-                    .font(.system(size: 22, weight: .medium))
-                    .frame(width: 44, height: 44)
-            }
-            .buttonStyle(PressableButtonStyle(scale: 0.85))
-            .sensoryFeedback(trigger: isTaken) { _, new in new ? .success : .selection }
-            .accessibilityLabel(isTaken ? "Mark not taken" : "Mark taken")
             Button { onTap() } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 14) {
+                    AuroraIconTile(systemName: "pills.fill")
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(supplement.name)
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(isTaken ? .green : .white)
-                        HStack(spacing: 6) {
-                            Text(SupplementTiming(rawValue: supplement.timing)?.label ?? "")
-                                .font(.system(size: 10, weight: .semibold))
-                                .foregroundColor(isTaken ? Color.green.opacity(0.6) : themeManager.currentTheme.primary.opacity(0.7))
-                            if let dose = supplement.dose, !dose.isEmpty {
-                                Text("·")
-                                    .foregroundColor(.white.opacity(0.2))
-                                Text(dose)
-                                    .font(.system(size: 10))
-                                    .foregroundColor(.white.opacity(0.4))
-                            }
-                        }
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Aurora.text)
+                            .strikethrough(isTaken, color: Aurora.textTertiary)
+                            .opacity(isTaken ? 0.7 : 1)
+                            .lineLimit(1)
+                        Text(subtitle)
+                            .font(.system(size: 13))
+                            .foregroundStyle(Aurora.textSecondary)
+                            .lineLimit(1)
                     }
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.3))
+                    Spacer(minLength: 0)
                 }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
+
+            Button {
+                onToggle()
+            } label: {
+                AuroraTick(isOn: isTaken)
+            }
+            .buttonStyle(PressableButtonStyle(scale: 0.88))
+            .sensoryFeedback(trigger: isTaken) { _, new in new ? .success : .selection }
+            .accessibilityLabel(isTaken ? "Mark \(supplement.name) not taken" : "Mark \(supplement.name) taken")
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(
-            ZStack {
-                Color(red: 0.05, green: 0.08, blue: 0.10)
-                if isTaken {
-                    RadialGradient(
-                        colors: [Color.green.opacity(0.12), Color.clear],
-                        center: .leading,
-                        startRadius: 0,
-                        endRadius: 100
-                    )
-                }
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(
-                        isTaken ? Color.green.opacity(0.3) : themeManager.currentTheme.primary.opacity(0.25),
-                        lineWidth: 7
-                    )
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(
-                        isTaken ? Color.green.opacity(0.8) : themeManager.currentTheme.primary.opacity(0.7),
-                        lineWidth: 1.5
-                    )
-            }
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .padding(.vertical, 12)
+        .glass()
     }
 }
 
@@ -1118,111 +962,83 @@ struct HabitRowView: View {
 
     var body: some View {
         let isCompleted = viewModel.isCompleted(habit, on: date, userId: userId)
+        let streak = viewModel.currentStreak(for: habit, userId: userId)
 
         HStack(spacing: 14) {
-            if let target = habit.targetCount, target > 1 {
-                HStack(spacing: 6) {
-                    Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        Task { await viewModel.decrementHabit(habit, on: date, userId: userId) }
-                    } label: {
-                        Image(systemName: "minus.circle.fill")
-                            .foregroundColor(.white.opacity(0.4))
-                            .font(.system(size: 20))
-                    }
-                    Text("\(viewModel.progressFor(habit, on: date, userId: userId))/\(target)")
-                        .font(.system(size: 13, weight: .bold))
-                        .monospacedDigit()
-                        .foregroundColor(.white)
-                        .frame(minWidth: 36)
-                    Button {
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                        Task { await viewModel.incrementHabit(habit, on: date, userId: userId) }
-                    } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .foregroundColor(themeManager.currentTheme.primary)
-                            .font(.system(size: 20))
-                    }
-                }
-            } else {
-                Button {
-                    let completing = !isCompleted
-                    UIImpactFeedbackGenerator(style: completing ? .medium : .light).impactOccurred()
-                    Task { await viewModel.toggleHabit(habit, on: date, userId: userId) }
-                } label: {
-                    Image(systemName: isCompleted ? "checkmark.circle.fill" : "circle")
-                        .foregroundColor(isCompleted ? .green : .white.opacity(0.4))
-                        .contentTransition(.symbolEffect(.replace))
-                        .font(.system(size: 22, weight: .medium))
-                        .frame(width: 44, height: 44)
-                }
-                .buttonStyle(PressableButtonStyle(scale: 0.85))
-                .sensoryFeedback(trigger: isCompleted) { _, new in new ? .success : .selection }
-                .accessibilityLabel(isCompleted ? "Mark not done" : "Mark done")
-            }
-
             Button { onNavigate?() } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 14) {
+                    AuroraIconTile(systemName: habit.groupId != nil ? "person.2.fill" : "checkmark.seal.fill")
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(habit.name)
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(isCompleted ? .green : .white)
-                        if habit.groupId != nil {
-                            Text("GROUP HABIT")
-                                .font(.system(size: 8, weight: .heavy))
-                                .tracking(1.0)
-                                .foregroundColor(themeManager.currentTheme.primary.opacity(0.55))
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Aurora.text)
+                            .strikethrough(isCompleted, color: Aurora.textTertiary)
+                            .opacity(isCompleted ? 0.7 : 1)
+                            .lineLimit(1)
+                        HStack(spacing: 6) {
+                            Text(habit.groupId != nil ? "Group habit" : "Habit")
+                            if streak > 0 {
+                                Text("·")
+                                Label("\(streak)", systemImage: "flame.fill")
+                                    .labelStyle(.titleAndIcon)
+                                    .foregroundStyle(Aurora.warn)
+                            }
                         }
+                        .font(.system(size: 13))
+                        .foregroundStyle(Aurora.textSecondary)
+                        .lineLimit(1)
                     }
-                    Spacer()
-                    let streak = viewModel.currentStreak(for: habit, userId: userId)
-                    if streak > 0 {
-                        HStack(spacing: 3) {
-                            Image(systemName: "flame.fill")
-                                .foregroundColor(.orange)
-                                .font(.system(size: 11))
-                            Text("\(streak)")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(.orange)
-                        }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.orange.opacity(0.12))
-                        .clipShape(Capsule())
-                    }
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.3))
-                        .padding(.leading, 6)
+                    Spacer(minLength: 0)
                 }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
+
+            if let target = habit.targetCount, target > 1 {
+                let progress = viewModel.progressFor(habit, on: date, userId: userId)
+                HStack(spacing: 4) {
+                    Button {
+                        Task { await viewModel.decrementHabit(habit, on: date, userId: userId) }
+                    } label: {
+                        Image(systemName: "minus")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(Aurora.text)
+                            .glassCircle(size: 36)
+                    }
+                    .buttonStyle(PressableButtonStyle(scale: 0.88))
+                    .accessibilityLabel("Decrease \(habit.name)")
+                    Text("\(progress)/\(target)")
+                        .font(.system(size: 14, weight: .bold))
+                        .monospacedDigit()
+                        .foregroundStyle(progress >= target ? Aurora.accent : Aurora.text)
+                        .frame(minWidth: 38)
+                        .contentTransition(.numericText())
+                    Button {
+                        Task { await viewModel.incrementHabit(habit, on: date, userId: userId) }
+                    } label: {
+                        Image(systemName: "plus")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(Aurora.accentInk)
+                            .frame(width: 36, height: 36)
+                            .background(Circle().fill(Aurora.accent))
+                    }
+                    .buttonStyle(PressableButtonStyle(scale: 0.88))
+                    .accessibilityLabel("Increase \(habit.name)")
+                }
+                .sensoryFeedback(.increase, trigger: progress)
+            } else {
+                Button {
+                    Task { await viewModel.toggleHabit(habit, on: date, userId: userId) }
+                } label: {
+                    AuroraTick(isOn: isCompleted)
+                }
+                .buttonStyle(PressableButtonStyle(scale: 0.88))
+                .sensoryFeedback(trigger: isCompleted) { _, new in new ? .success : .selection }
+                .accessibilityLabel(isCompleted ? "Mark \(habit.name) not done" : "Mark \(habit.name) done")
+            }
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(
-            ZStack {
-                Color(red: 0.05, green: 0.08, blue: 0.10)
-                if isCompleted {
-                    RadialGradient(
-                        colors: [Color.green.opacity(0.12), Color.clear],
-                        center: .leading,
-                        startRadius: 0,
-                        endRadius: 100
-                    )
-                }
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(
-                        isCompleted ? Color.green.opacity(0.3) : themeManager.currentTheme.primary.opacity(0.25),
-                        lineWidth: 7
-                    )
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(
-                        isCompleted ? Color.green.opacity(0.8) : themeManager.currentTheme.primary.opacity(0.7),
-                        lineWidth: 1.5
-                    )
-            }
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .padding(.vertical, 12)
+        .glass()
     }
 }

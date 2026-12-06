@@ -90,7 +90,7 @@ struct ProfileView: View {
                         .padding(16)
                         .background(
                             RoundedRectangle(cornerRadius: 12)
-                                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                                .fill(Aurora.glassFill)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 12)
                                         .stroke(Color(red: 1.0, green: 0.84, blue: 0.0).opacity(0.6), lineWidth: 1.5)
@@ -130,7 +130,7 @@ struct ProfileView: View {
                         .padding(16)
                         .background(
                             RoundedRectangle(cornerRadius: 12)
-                                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                                .fill(Aurora.glassFill)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 12)
                                         .stroke(Color.green.opacity(0.6), lineWidth: 1.5)
@@ -208,7 +208,7 @@ struct ProfileView: View {
                             .padding(16)
                             .background(
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                                    .fill(Aurora.glassFill)
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 12)
                                             .stroke(themeManager.currentTheme.primary.opacity(0.55), lineWidth: 1.5)
@@ -478,7 +478,7 @@ struct InsightCard: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
                         .stroke(Color.green.opacity(0.6), lineWidth: 1.5)

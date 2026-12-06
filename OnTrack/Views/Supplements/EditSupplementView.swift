@@ -175,7 +175,7 @@ struct EditSupplementView: View {
                                 .fontWeight(.semibold)
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Aurora.accentInk)
                         }
                     }
                     .background(themeManager.currentTheme.gradient)
@@ -260,7 +260,7 @@ struct EditSupplementView: View {
             VStack(alignment: .leading, spacing: 0) {
                 content().padding()
             }
-            .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .padding(.horizontal)
         }

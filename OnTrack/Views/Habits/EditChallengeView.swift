@@ -171,7 +171,7 @@ struct EditChallengeView: View {
                 .padding()
                 .background(
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                        .fill(Aurora.glassFill)
                         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.08), lineWidth: 1))
                 )
         }

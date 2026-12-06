@@ -150,7 +150,7 @@ struct BreathworkCoachView: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 14)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.green.opacity(0.4), lineWidth: 1))
         )
     }
@@ -188,7 +188,7 @@ struct BreathworkCoachView: View {
                             RoundedRectangle(cornerRadius: 12)
                                 .fill(selected == technique
                                     ? Color.green
-                                    : Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                                    : Aurora.glassFill)
                                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(
                                     selected == technique ? Color.green : Color.white.opacity(0.12),
                                     lineWidth: 1
@@ -258,7 +258,7 @@ struct BreathworkCoachView: View {
                                 RoundedRectangle(cornerRadius: 10)
                                     .fill(durationMinutes == mins
                                         ? Color.green
-                                        : Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                                        : Aurora.glassFill)
                                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(
                                         durationMinutes == mins ? Color.green : Color.white.opacity(0.12),
                                         lineWidth: 1

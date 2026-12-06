@@ -10,7 +10,7 @@ struct FriendProfileView: View {
     @Environment(\.dismiss) private var dismiss
 
     private let teal = Color(red: 0.08, green: 0.35, blue: 0.45)
-    private let cardBG = Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)
+    private let cardBG = Aurora.glassFill
 
     var body: some View {
         ScrollView {

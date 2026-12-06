@@ -21,7 +21,7 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.04, green: 0.06, blue: 0.08).ignoresSafeArea()
+            AuroraBackground()
 
             VStack(spacing: 0) {
                 // PROGRESS DOTS + SKIP
@@ -74,7 +74,7 @@ struct OnboardingView: View {
                             .fontWeight(.semibold)
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Aurora.accentInk)
                     }
                 }
                 .background(themeManager.currentTheme.gradient)
@@ -201,7 +201,7 @@ struct OnboardingView: View {
 
             TextField("Display name", text: $displayName)
                 .padding(12)
-                .background(Color(red: 0.08, green: 0.12, blue: 0.15))
+                .background(Aurora.glassFill)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.white.opacity(0.2), lineWidth: 1.5))
                 .foregroundStyle(.white)
@@ -367,7 +367,7 @@ struct ChipWrapView: View {
                         .fontWeight(.medium)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
-                        .background(isSelected ? themeManager.currentTheme.primary : Color(red: 0.08, green: 0.12, blue: 0.15))
+                        .background(isSelected ? themeManager.currentTheme.primary : Aurora.glassFill)
                         .foregroundStyle(isSelected ? .white : .white.opacity(0.75))
                         .clipShape(Capsule())
                 }

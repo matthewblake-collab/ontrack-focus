@@ -35,22 +35,7 @@ struct MentalHealthView: View {
         NavigationStack {
             ZStack(alignment: .top) {
                 GeometryReader { geo in
-                    Image(themeManager.currentBackgroundImage)
-                        .resizable()
-                        .scaledToFill()
-                        .grayscale(1.0)
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .clipped()
-                        .ignoresSafeArea()
-                    LinearGradient(
-                        gradient: Gradient(colors: [
-                            Color.black.opacity(0.84),
-                            Color.black.opacity(0.67)
-                        ]),
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .ignoresSafeArea()
+                    AuroraBackground()
                 }
 
                 ScrollView {
@@ -108,7 +93,7 @@ struct MentalHealthView: View {
                             }
                             .foregroundStyle(.white)
                             .padding(14)
-                            .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                            .background(Aurora.glassFill)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
                             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
@@ -263,7 +248,7 @@ struct MentalHealthView: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, minHeight: 72)
-            .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder((isBreathworkDoneToday ? Color.green : themeManager.currentTheme.primary).opacity(0.25), lineWidth: 7))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder((isBreathworkDoneToday ? Color.green : themeManager.currentTheme.primary).opacity(0.75), lineWidth: 1.5))
@@ -301,7 +286,7 @@ struct MentalHealthView: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, minHeight: 72)
-            .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
@@ -330,7 +315,7 @@ struct MentalHealthView: View {
             }
         }
         .padding(4)
-        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+        .background(Aurora.glassFill)
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
@@ -343,7 +328,7 @@ struct MentalHealthView: View {
                 ForEach(cardOrder, id: \.self) { cardId in
                     cardContent(cardId: cardId, userId: userId)
                         .frame(width: 320, height: 260)
-                        .background(Color(red: 0.05, green: 0.08, blue: 0.10))
+                        .background(Aurora.glassFill)
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.green.opacity(0.22), lineWidth: 7))
                         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.green.opacity(0.65), lineWidth: 1.5))
@@ -455,7 +440,7 @@ private struct WellbeingTrendCard: View {
                                 .background(
                                     selectedMetric == label
                                         ? Color(red: 0.08, green: 0.45, blue: 0.25)
-                                        : Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)
+                                        : Aurora.glassFill
                                 )
                                 .clipShape(Capsule())
                         }

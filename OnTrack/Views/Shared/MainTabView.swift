@@ -22,28 +22,11 @@ struct MainTabView: View {
         ZStack {
             // Global background — sits behind every tab's content
             GeometryReader { geo in
-                Image(themeManager.currentBackgroundImage)
-                    .resizable()
-                    .scaledToFill()
-                    .grayscale(1.0)
-                    .frame(width: geo.size.width, height: geo.size.height)
-                    .clipped()
-                    .ignoresSafeArea()
-
-                LinearGradient(
-                    gradient: Gradient(colors: [
-                        Color.black.opacity(0.55),
-                        Color.black.opacity(0.25),
-                        Color.clear
-                    ]),
-                    startPoint: .top,
-                    endPoint: .center
-                )
-                .ignoresSafeArea()
+                AuroraBackground()
             }
 
             tabs
-            .tint(themeManager.currentTheme.primary)
+            .tint(Aurora.accent)
             .onChange(of: selectedTab) { _, newValue in
                 if newValue == 2 {
                     selectedTab = previousTab
@@ -61,14 +44,16 @@ struct MainTabView: View {
                 } label: {
                     ZStack {
                         Circle()
-                            .fill(themeManager.currentTheme.gradient)
+                            .fill(Aurora.accent)
                             .frame(width: 56, height: 56)
-                            .shadow(color: themeManager.currentTheme.primary.opacity(0.55), radius: 12, y: 4)
+                            .shadow(color: Aurora.accent.opacity(0.45), radius: 14, y: 6)
                         Image(systemName: "plus")
-                            .font(.system(size: 24, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .font(.system(size: 24, weight: .bold))
+                            .foregroundStyle(Aurora.accentInk)
                     }
                 }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Quick log")
                 .offset(y: -28)
                 }
             }

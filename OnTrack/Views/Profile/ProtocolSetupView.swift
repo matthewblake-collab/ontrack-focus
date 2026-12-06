@@ -113,7 +113,7 @@ struct ProtocolSetupView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
                         .stroke(themeManager.currentTheme.primary.opacity(0.5), lineWidth: 1.2)
@@ -158,7 +158,7 @@ private struct ProtocolTypeCard: View {
         .frame(maxWidth: .infinity, minHeight: 140, alignment: .topLeading)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
                         .stroke(themeManager.currentTheme.primary.opacity(0.35), lineWidth: 1)

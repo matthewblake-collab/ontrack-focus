@@ -66,7 +66,7 @@ struct ChallengeDetailView: View {
                                     .foregroundColor(.white)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
-                                    .background(RoundedRectangle(cornerRadius: 12).fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)).overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(gold.opacity(0.4), lineWidth: 1)))
+                                    .background(RoundedRectangle(cornerRadius: 12).fill(Aurora.glassFill).overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(gold.opacity(0.4), lineWidth: 1)))
                             }
 
                             Button {
@@ -77,7 +77,7 @@ struct ChallengeDetailView: View {
                                     .foregroundColor(.red)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
-                                    .background(RoundedRectangle(cornerRadius: 12).fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)).overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.red.opacity(0.4), lineWidth: 1)))
+                                    .background(RoundedRectangle(cornerRadius: 12).fill(Aurora.glassFill).overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.red.opacity(0.4), lineWidth: 1)))
                             }
                         }
                         .padding(.horizontal)
@@ -120,7 +120,7 @@ struct ChallengeDetailView: View {
         .padding(.vertical, 14)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                .fill(Aurora.glassFill)
                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(gold.opacity(0.25), lineWidth: 1))
         )
     }

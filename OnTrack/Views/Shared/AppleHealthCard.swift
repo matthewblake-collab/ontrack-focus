@@ -27,11 +27,10 @@ struct AppleHealthCard: View {
                         .fontWeight(.semibold)
                 }
                 .font(.subheadline)
-                .foregroundStyle(.white)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(Color.red.opacity(appState.currentUser == nil ? 0.35 : 1.0))
-                .cornerRadius(20)
+                .foregroundStyle(Aurora.accentInk)
+                .padding(.horizontal, 18)
+                .frame(minHeight: 44)
+                .background(Capsule().fill(Aurora.accent.opacity(appState.currentUser == nil ? 0.4 : 1.0)))
             }
             .buttonStyle(.pressable)
             .disabled(hk.syncStatus.isBusy || appState.currentUser == nil)
@@ -82,10 +81,10 @@ struct AppleHealthCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Image(systemName: "heart.fill")
-                    .foregroundStyle(.red)
+                AuroraIconTile(systemName: "heart.fill", color: Color(red: 1.0, green: 0.36, blue: 0.45))
                 Text("Apple Health")
-                    .font(.headline)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Aurora.text)
                 Spacer()
                 if hk.isAuthorized {
                     Button(action: { Task { await hk.fetchAll() } }) {
@@ -98,21 +97,20 @@ struct AppleHealthCard: View {
 
             if !hk.isAuthorized {
                 VStack(spacing: 10) {
-                    Text("Connect Apple Health to see your stats here and pre-fill your daily check-in.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    Text("See sleep, steps and heart rate here, and pre-fill your daily check-in.")
+                        .font(.system(size: 15))
+                        .foregroundStyle(Aurora.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Button(action: { Task { await hk.requestAuthorization() } }) {
-                        Label("Connect Health", systemImage: "heart.fill")
-                            .font(.subheadline)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                            .background(Color.red)
-                            .cornerRadius(20)
+                        Text("Connect Apple Health")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(Aurora.accentInk)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(Capsule().fill(Aurora.accent))
                     }
+                    .buttonStyle(.pressable)
                 }
             } else {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
@@ -169,21 +167,13 @@ struct AppleHealthCard: View {
                 syncSection
             }
         }
-        .padding()
-        .background(
-            ZStack {
-                Color(red: 0.05, green: 0.08, blue: 0.10)
-                RadialGradient(colors: [Color.red.opacity(0.08), Color.clear], center: .topLeading, startRadius: 0, endRadius: 120)
-                RoundedRectangle(cornerRadius: 18).strokeBorder(Color.red.opacity(0.15), lineWidth: 7)
-                RoundedRectangle(cornerRadius: 18).strokeBorder(Color.red.opacity(0.45), lineWidth: 1.5)
-            }
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .padding(.horizontal)
+        .padding(18)
+        .glass()
+        .padding(.horizontal, 20)
         .sheet(isPresented: $showWorkouts) {
             NavigationStack {
                 ZStack {
-                    Color(red: 0.08, green: 0.12, blue: 0.15).ignoresSafeArea()
+                    AuroraBackground()
                     if hk.recentWorkouts.isEmpty {
                         Text("No recent workouts")
                             .foregroundColor(.gray)
@@ -209,7 +199,7 @@ struct AppleHealthCard: View {
                                         .foregroundColor(.secondary)
                                 }
                             }
-                            .listRowBackground(Color(red: 0.08, green: 0.12, blue: 0.15))
+                            .listRowBackground(Aurora.glassFill)
                         }
                         .listStyle(.plain)
                         .scrollContentBackground(.hidden)
@@ -270,7 +260,7 @@ private struct HealthStatTile: View {
         .padding(10)
         .background(
             ZStack {
-                Color(red: 0.05, green: 0.08, blue: 0.10)
+                Aurora.glassFill
                 RoundedRectangle(cornerRadius: 10).strokeBorder(color.opacity(0.2), lineWidth: 5)
                 RoundedRectangle(cornerRadius: 10).strokeBorder(color.opacity(0.5), lineWidth: 1)
             }

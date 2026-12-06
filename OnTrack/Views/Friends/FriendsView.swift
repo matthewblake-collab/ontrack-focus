@@ -52,7 +52,7 @@ struct FriendsView: View {
                 }
             }
             .padding(10)
-            .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+            .background(Aurora.glassFill)
             .cornerRadius(12)
             .padding(.horizontal)
             .padding(.bottom, 12)
@@ -295,7 +295,7 @@ struct FriendRow: View {
             }
         }
         .padding(12)
-        .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+        .background(Aurora.glassFill)
         .cornerRadius(12)
         .alert("Remove Friend", isPresented: $showRemoveAlert) {
             Button("Remove", role: .destructive) {
@@ -346,7 +346,7 @@ struct FriendRequestRow: View {
             }
         }
         .padding(12)
-        .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+        .background(Aurora.glassFill)
         .cornerRadius(12)
     }
 }
@@ -374,7 +374,7 @@ struct PendingSentRow: View {
             }
         }
         .padding(12)
-        .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+        .background(Aurora.glassFill)
         .cornerRadius(12)
     }
 }
@@ -426,7 +426,7 @@ struct SearchResultRow: View {
             }
         }
         .padding(12)
-        .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+        .background(Aurora.glassFill)
         .cornerRadius(12)
     }
 }
@@ -475,7 +475,7 @@ struct FriendCodeSheet: View {
                     .font(.system(size: 36, weight: .bold, design: .monospaced))
                     .foregroundColor(.white)
                     .padding(24)
-                    .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                    .background(Aurora.glassFill)
                     .cornerRadius(16)
 
                 HStack(spacing: 12) {
@@ -487,7 +487,7 @@ struct FriendCodeSheet: View {
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
-                            .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                            .background(Aurora.glassFill)
                             .cornerRadius(12)
                     }
                     Button {
@@ -498,7 +498,7 @@ struct FriendCodeSheet: View {
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
-                            .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+                            .background(Aurora.glassFill)
                             .cornerRadius(12)
                     }
                 }
@@ -604,7 +604,7 @@ struct MilestoneCard: View {
             Spacer()
         }
         .padding(12)
-        .background(Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92))
+        .background(Aurora.glassFill)
         .cornerRadius(12)
     }
 }
