@@ -109,7 +109,7 @@ struct RSVPButton: View {
             )
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 }
 
@@ -299,7 +299,7 @@ struct SessionLifecycleCard: View {
                             .clipShape(Capsule())
                             .overlay(Capsule().strokeBorder(Color.green.opacity(0.5), lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     Button {
                         onRSVP?("maybe")
                     } label: {
@@ -313,7 +313,7 @@ struct SessionLifecycleCard: View {
                             .clipShape(Capsule())
                             .overlay(Capsule().strokeBorder(Color.orange.opacity(0.4), lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             } else {
                 Image(systemName: "chevron.right")
@@ -380,7 +380,7 @@ struct SessionLifecycleLoader: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .task {
             await rsvpVM.fetchRSVPs(sessionId: session.id, userId: userId)
             do {

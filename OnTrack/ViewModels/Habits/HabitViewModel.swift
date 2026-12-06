@@ -322,23 +322,41 @@ class HabitViewModel: ObservableObject {
 
     // MARK: - Log / Unlog
 
+    /// Habit ids with a toggle still waiting on Supabase. Extra taps on them are ignored
+    /// so a fast double-tap can't race the placeholder row against the real one.
+    private var pendingToggles: Set<UUID> = []
+
+    /// Optimistic: the tick changes on screen straight away, Supabase saves in the
+    /// background, and the change is rolled back if the save fails.
     func toggleHabit(_ habit: Habit, on date: Date, userId: UUID) async {
         let ds = dateString(date)
+        let started: Bool = await MainActor.run {
+            guard !pendingToggles.contains(habit.id) else { return false }
+            pendingToggles.insert(habit.id)
+            return true
+        }
+        guard started else { return }
+        defer { Task { @MainActor in self.pendingToggles.remove(habit.id) } }
+
         if let existing = logForHabit(habit, on: date, userId: userId) {
+            await MainActor.run { self.logs.removeAll { $0.id == existing.id } }
             do {
                 try await supabase
                     .from("habit_logs")
                     .delete()
                     .eq("id", value: existing.id.uuidString)
                     .execute()
-                await MainActor.run {
-                    self.logs.removeAll { $0.id == existing.id }
-                }
             } catch {
-                await MainActor.run { errorMessage = error.localizedDescription }
+                await MainActor.run {
+                    self.logs.append(existing)
+                    errorMessage = error.localizedDescription
+                }
             }
         } else {
             let newLog = NewHabitLog(habitId: habit.id, userId: userId, loggedDate: ds, count: 1)
+            let placeholder = HabitLog(id: UUID(), habitId: habit.id, userId: userId,
+                                       loggedDate: ds, count: 1, createdAt: Date(), habit: nil)
+            await MainActor.run { self.logs.append(placeholder) }
             do {
                 let inserted: HabitLog = try await supabase
                     .from("habit_logs")
@@ -348,12 +366,19 @@ class HabitViewModel: ObservableObject {
                     .execute()
                     .value
                 await MainActor.run {
-                    self.logs.append(inserted)
+                    if let idx = self.logs.firstIndex(where: { $0.id == placeholder.id }) {
+                        self.logs[idx] = inserted
+                    } else {
+                        self.logs.append(inserted)
+                    }
                     AnalyticsManager.shared.track(.habitLogged)
                     NotificationCenter.default.post(name: .readinessShouldRefresh, object: nil, userInfo: ["userId": userId])
                 }
             } catch {
-                await MainActor.run { errorMessage = error.localizedDescription }
+                await MainActor.run {
+                    self.logs.removeAll { $0.id == placeholder.id }
+                    errorMessage = error.localizedDescription
+                }
                 SentrySDK.capture(error: error)
             }
         }

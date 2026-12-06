@@ -202,61 +202,6 @@ final class NotificationManager: NSObject {
 
     // MARK: - Daily Check-In Reminder
 
-    func scheduleDailyCheckInReminderIfNeeded(userId: UUID) async {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        let today = formatter.string(from: Date())
-
-        struct CheckInRecord: Decodable { let id: UUID }
-        do {
-            let records: [CheckInRecord] = try await supabase
-                .from("daily_checkins")
-                .select("id")
-                .eq("user_id", value: userId.uuidString)
-                .eq("checkin_date", value: today)
-                .limit(1)
-                .execute()
-                .value
-
-            if records.isEmpty {
-                print("[Notifications] No check-in today — scheduling 8am reminder")
-                scheduleDailyCheckInReminder()
-            } else {
-                print("[Notifications] Already checked in today — cancelling reminder")
-                cancelDailyCheckInReminder()
-            }
-        } catch {
-            print("[Notifications] Check-in lookup failed: \(error) — scheduling reminder as fallback")
-            scheduleDailyCheckInReminder()
-        }
-    }
-
-    func scheduleDailyCheckInReminder() {
-        let content = UNMutableNotificationContent()
-        content.title = "Daily Check-In"
-        content.body = "How are you feeling today? Log your sleep, energy & wellbeing."
-        content.sound = .default
-
-        var components = DateComponents()
-        components.hour = 8
-        components.minute = 0
-
-        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
-        let request = UNNotificationRequest(
-            identifier: "daily-checkin-reminder",
-            content: content,
-            trigger: trigger
-        )
-
-        UNUserNotificationCenter.current().add(request) { error in
-            if let error {
-                print("[Notifications] Failed to schedule check-in reminder: \(error)")
-            } else {
-                print("[Notifications] Daily check-in reminder scheduled at 8am ✅")
-            }
-        }
-    }
-
     func cancelDailyCheckInReminder() {
         UNUserNotificationCenter.current()
             .removePendingNotificationRequests(withIdentifiers: ["daily-checkin-reminder"])
@@ -410,7 +355,7 @@ final class NotificationManager: NSObject {
 
     func scheduleSmartNotifications(userId: UUID) async {
         lastKnownUserId = userId
-        await scheduleSmartCheckInReminder(userId: userId)
+        cancelDailyCheckInReminder()
         await scheduleHabitStreakReminder(userId: userId)
         await scheduleLowWellnessAlert(userId: userId)
         await scheduleSupplementReminder(userId: userId)
@@ -418,8 +363,7 @@ final class NotificationManager: NSObject {
     }
 
     func refreshCheckInReminderIfNeeded() async {
-        guard let userId = lastKnownUserId else { return }
-        await scheduleSmartCheckInReminder(userId: userId)
+        cancelDailyCheckInReminder()
     }
 
     /// Recomputes the 8pm habit-streak push on every foreground so the body
@@ -890,45 +834,6 @@ final class NotificationManager: NSObject {
         }
     }
 
-    // MARK: - Smart Check-In Reminder (replaces basic version on app open)
-
-    func scheduleSmartCheckInReminder(userId: UUID) async {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        let today = formatter.string(from: Date())
-
-        // Fast-path: if UserDefaults records today's check-in, skip Supabase entirely
-        if let lastCheckin = UserDefaults.standard.string(forKey: "checkin_completed_date"),
-           lastCheckin == today {
-            UNUserNotificationCenter.current()
-                .removePendingNotificationRequests(withIdentifiers: ["daily-checkin-reminder"])
-            return
-        }
-
-        struct CheckInRecord: Decodable { let id: UUID }
-        do {
-            let records: [CheckInRecord] = try await supabase
-                .from("daily_checkins")
-                .select("id")
-                .eq("user_id", value: userId.uuidString)
-                .eq("checkin_date", value: today)
-                .limit(1)
-                .execute()
-                .value
-
-            UNUserNotificationCenter.current()
-                .removePendingNotificationRequests(withIdentifiers: ["daily-checkin-reminder"])
-
-            if records.isEmpty {
-                scheduleDailyCheckInReminder()
-            } else {
-                // Sync UserDefaults so future calls skip Supabase
-                UserDefaults.standard.set(today, forKey: "checkin_completed_date")
-            }
-        } catch {
-            scheduleDailyCheckInReminder()
-        }
-    }
 }
 
 // MARK: - UNUserNotificationCenterDelegate

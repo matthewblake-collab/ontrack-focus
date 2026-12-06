@@ -131,7 +131,7 @@ struct FriendsTabView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 
     // MARK: - Friends content
@@ -254,7 +254,7 @@ struct FriendsTabView: View {
                 .padding(14)
                 .background(Color(red: 0.05, green: 0.08, blue: 0.10))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
 
             // Expanded rows
             if friendsExpanded {
@@ -274,7 +274,7 @@ struct FriendsTabView: View {
                             ) {
                                 friendRowExpanded(profile: profile)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         }
                     }
                 }

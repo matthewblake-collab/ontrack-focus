@@ -156,7 +156,7 @@ struct CycleTrackerView: View {
                         ))
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
 
             if showLogForm {
                 logForm
@@ -226,7 +226,7 @@ struct CycleTrackerView: View {
                                         ))
                                 )
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                 }
             }
@@ -275,7 +275,7 @@ struct CycleTrackerView: View {
                 .frame(height: 48)
                 .background(RoundedRectangle(cornerRadius: 12).fill(Color.green))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .disabled(vm.isSubmitting)
         }
         .padding(14)

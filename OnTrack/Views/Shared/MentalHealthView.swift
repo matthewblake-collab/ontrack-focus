@@ -5,8 +5,6 @@ import Supabase
 struct MentalHealthView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @EnvironmentObject private var appState: AppState
-    @State private var showCheckIn = false
-    @State private var checkInVM = DailyCheckInViewModel()
     @State private var showTrends = false
     @State private var showProfile = false
     @State private var showNotifications = false
@@ -78,7 +76,7 @@ struct MentalHealthView: View {
                             }
                         }
 
-                        // 1. Daily check-in card
+                        // 1. Progress card
                         checkInCard
 
                         // 1b. Breathwork card
@@ -115,7 +113,7 @@ struct MentalHealthView: View {
                             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
                             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
 
                         // 4. AI Insight card
                         if let userId = appState.currentUser?.id.uuidString {
@@ -128,9 +126,6 @@ struct MentalHealthView: View {
                 }
             }
             .navigationBarHidden(true)
-            .sheet(isPresented: $showCheckIn) {
-                DailyCheckInView(vm: checkInVM)
-            }
             .navigationDestination(isPresented: $showTrends) {
                 CheckInInsightsView()
             }
@@ -180,46 +175,8 @@ struct MentalHealthView: View {
 
     // MARK: - Check-in Card
 
-    private var isCheckedInToday: Bool {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        let today = formatter.string(from: Date())
-        return UserDefaults.standard.string(forKey: "checkin_completed_date") == today
-    }
-
     private var checkInCard: some View {
         HStack(spacing: 12) {
-            // --- Daily Check-in card (left side) ---
-            Button {
-                showCheckIn = true
-            } label: {
-                HStack(spacing: 12) {
-                    ZStack {
-                        Circle()
-                            .fill(isCheckedInToday ? Color.green.opacity(0.25) : Color.white.opacity(0.08))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: isCheckedInToday ? "checkmark.circle.fill" : "heart.text.square")
-                            .font(.title2)
-                            .foregroundStyle(isCheckedInToday ? .green : .white)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Check-in")
-                            .font(.subheadline.bold())
-                            .foregroundStyle(.white)
-                        Text(isCheckedInToday ? "Done today ✓" : "Tap to log")
-                            .font(.caption)
-                            .foregroundStyle(isCheckedInToday ? .green : .white.opacity(0.6))
-                    }
-                    Spacer()
-                }
-                .padding(12)
-                .frame(maxWidth: .infinity, minHeight: 72)
-                .background(Color(red: 0.05, green: 0.08, blue: 0.10))
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder((isCheckedInToday ? Color.green : themeManager.currentTheme.primary).opacity(0.25), lineWidth: 7))
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder((isCheckedInToday ? Color.green : themeManager.currentTheme.primary).opacity(0.75), lineWidth: 1.5))
-            }
-
             // --- My Progress card (right side) ---
             Button {
                 showProgress = true
@@ -311,7 +268,7 @@ struct MentalHealthView: View {
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder((isBreathworkDoneToday ? Color.green : themeManager.currentTheme.primary).opacity(0.25), lineWidth: 7))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder((isBreathworkDoneToday ? Color.green : themeManager.currentTheme.primary).opacity(0.75), lineWidth: 1.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 
     // MARK: - Cycle Tracker Card
@@ -349,7 +306,7 @@ struct MentalHealthView: View {
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(themeManager.currentTheme.primary.opacity(0.25), lineWidth: 7))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 
     // MARK: - Timeframe Toggle
@@ -502,7 +459,7 @@ private struct WellbeingTrendCard: View {
                                 )
                                 .clipShape(Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                 }
                 .padding(.horizontal, 16)

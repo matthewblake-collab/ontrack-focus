@@ -39,7 +39,7 @@ struct ProfileView: View {
                                     .offset(x: 4, y: 4)
                             }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                         .overlay {
                             if isUploadingAvatar {
                                 ProgressView()
@@ -97,7 +97,7 @@ struct ProfileView: View {
                                 )
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 0, trailing: 16))
                     .listRowBackground(Color.clear)
 
@@ -137,7 +137,7 @@ struct ProfileView: View {
                                 )
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 6, trailing: 16))
                     .listRowBackground(Color.clear)
                 }
@@ -215,7 +215,7 @@ struct ProfileView: View {
                                     )
                             )
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 6, trailing: 16))
                         .listRowBackground(Color.clear)
                     }

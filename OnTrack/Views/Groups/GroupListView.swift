@@ -224,7 +224,7 @@ struct GroupListView: View {
                                         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(themeManager.currentTheme.primary.opacity(0.80), lineWidth: 1.5))
                                         .padding(.horizontal)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.pressable)
                                 }
                             }
                             .padding(.bottom, 20)

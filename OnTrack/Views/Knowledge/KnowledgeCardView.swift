@@ -56,7 +56,7 @@ struct KnowledgeCardView: View {
                     .foregroundStyle(isSaved ? .yellow : .white.opacity(0.4))
                     .font(.system(size: 20))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
         }
         .padding(16)
         .background(Self.cardBg)

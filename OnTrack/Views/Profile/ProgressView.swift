@@ -99,7 +99,7 @@ struct UserProgressView: View {
                                     .background(Capsule().fill(selectedTab == tab ? accent : Color.white.opacity(0.1)))
                                     .foregroundStyle(selectedTab == tab ? .white : Color.white.opacity(0.6))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         }
                     }
                     .padding(.horizontal, 20)
@@ -408,7 +408,7 @@ struct AddPBView: View {
                                             ))
                                             .foregroundStyle(selectedCategory == cat ? .white : Color.white.opacity(0.6))
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.pressable)
                                 }
                             }
                         }
@@ -431,7 +431,7 @@ struct AddPBView: View {
                                                 ))
                                                 .foregroundStyle(selectedMachine == machine.rawValue ? .white : Color.white.opacity(0.6))
                                         }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(.pressable)
                                     }
                                 }
                             }
@@ -540,7 +540,7 @@ struct AddPBView: View {
                             .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.green.opacity(0.4), lineWidth: 1))
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
             }
 
             Toggle(isOn: $isPublic) {
@@ -784,7 +784,7 @@ struct PersonalProgressSheet: View {
                                                 .background(Capsule().fill(Color.green.opacity(0.85)))
                                                 .foregroundStyle(.white)
                                         }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(.pressable)
 
                                         Button {
                                             progressVM.dismissHealthWorkout(workout)
@@ -793,7 +793,7 @@ struct PersonalProgressSheet: View {
                                                 .font(.caption)
                                                 .foregroundStyle(.white.opacity(0.4))
                                         }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(.pressable)
                                     }
                                     .padding(12)
                                     .background(

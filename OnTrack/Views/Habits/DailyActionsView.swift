@@ -21,7 +21,6 @@ struct DailyActionsView: View {
     @State private var showNotifications = false
     @State private var selectedHabitId: UUID? = nil
     @State private var scrollToItemId: String? = nil
-    @State private var showCelebration = false
     @State private var showCreateChallenge = false
     @State private var showChallengeInvite = false
     @State private var selectedChallenge: Challenge? = nil
@@ -122,11 +121,6 @@ struct DailyActionsView: View {
         case .session(let session): return session.title
         case .supplement(let supplement): return supplement.name
         }
-    }
-
-    private var longestStreakToday: Int {
-        guard let userId = appState.currentUser?.id else { return 0 }
-        return todaysHabits.map { viewModel.currentStreak(for: $0, userId: userId) }.max() ?? 0
     }
 
     // MARK: - Sessions / Supplements
@@ -290,6 +284,7 @@ struct DailyActionsView: View {
                             )
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                         }
+                        .buttonStyle(.pressable)
                     } else {
                         HStack(spacing: 14) {
                             ZStack {
@@ -329,17 +324,6 @@ struct DailyActionsView: View {
                 .padding(.horizontal)
             }
         }
-    }
-
-    // MARK: - Celebration Overlay
-
-    var celebrationOverlay: some View {
-        CelebrationOverlayView(
-            show: $showCelebration,
-            completedCount: completedItemCount,
-            totalCount: allSortedItems.count,
-            streakDays: longestStreakToday
-        )
     }
 
     // MARK: - Challenge Sheet
@@ -504,7 +488,7 @@ struct DailyActionsView: View {
                             .foregroundStyle(.white)
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity)
@@ -691,26 +675,10 @@ struct DailyActionsView: View {
             }
             .ignoresSafeArea()
             .overlay {
-                if showCelebration {
-                    celebrationOverlay
-                }
-            }
-            .overlay {
                 challengeInviteOverlay
             }
             .onChange(of: completedItemCount) { _, newValue in
-                let total = allSortedItems.count
-                if newValue > 0 && total > 0 && newValue == total {
-                    withAnimation { showCelebration = true }
-                }
-                progressVM.updateDailySummary(completed: newValue, total: total)
-            }
-            .onChange(of: allSortedItems.count) { _, _ in
-                let total = allSortedItems.count
-                let done = completedItemCount
-                if done > 0 && total > 0 && done == total && !showCelebration {
-                    withAnimation { showCelebration = true }
-                }
+                progressVM.updateDailySummary(completed: newValue, total: allSortedItems.count)
             }
             .navigationBarHidden(true)
             .sheet(isPresented: $showingAddHabit) { AddHabitView(viewModel: viewModel) }
@@ -761,7 +729,6 @@ struct DailyActionsView: View {
             }
             .onChange(of: selectedDate) {
                 showCompleted = false
-                showCelebration = false
                 Task { await loadAttendance() }
             }
             .onAppear {
@@ -931,265 +898,6 @@ struct DailyActionsView: View {
     func dayNumber(_ date: Date) -> String { let f = DateFormatter(); f.dateFormat = "d"; return f.string(from: date) }
 }
 
-// MARK: - Celebration Overlay View (poker-machine win)
-
-private struct CelebrationOverlayView: View {
-    @Binding var show: Bool
-    let completedCount: Int
-    let totalCount: Int
-    let streakDays: Int
-
-    @State private var flashOpacity: Double = 1.0
-    @State private var ringsActive: Bool = false
-    @State private var badgeScale: CGFloat = 0.2
-    @State private var textScale: CGFloat = 0.85
-    @State private var textOffsetY: CGFloat = 30
-    @State private var textOpacity: Double = 0
-    @State private var cornerGlowOpacity: Double = 0
-
-    private let gold = Color(red: 1.0, green: 0.84, blue: 0.0)
-    private let green = Color(red: 0.2, green: 0.85, blue: 0.45)
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                // 1. Black backdrop (tap to dismiss)
-                Color.black.opacity(0.85)
-                    .ignoresSafeArea()
-                    .contentShape(Rectangle())
-                    .onTapGesture { dismiss() }
-
-                // 2. Four corner radial glow pulses (green → gold → clear)
-                ForEach(0..<4, id: \.self) { i in
-                    RadialGradient(
-                        colors: [green.opacity(0.5), gold.opacity(0.3), .clear],
-                        center: .center,
-                        startRadius: 0,
-                        endRadius: 200
-                    )
-                    .frame(width: 400, height: 400)
-                    .position(cornerPosition(i, in: geo.size))
-                    .opacity(cornerGlowOpacity)
-                    .allowsHitTesting(false)
-                }
-
-                // 3. Three concentric gold rings bursting outward
-                ForEach(0..<3, id: \.self) { i in
-                    Circle()
-                        .stroke(gold, lineWidth: 3)
-                        .frame(width: 100, height: 100)
-                        .scaleEffect(ringsActive ? 2.5 : 0)
-                        .opacity(ringsActive ? 0 : 1)
-                        .animation(
-                            .easeOut(duration: 0.8).delay(0.1 + Double(i) * 0.08),
-                            value: ringsActive
-                        )
-                        .allowsHitTesting(false)
-                }
-
-                // 4. Wave 1 — 25 coin/chip particles bursting from centre
-                ForEach(0..<25, id: \.self) { i in
-                    PokerParticle(kind: .burst, seed: i, screen: geo.size)
-                }
-
-                // 5. Wave 2 — 25 coin/chip particles raining from top
-                ForEach(0..<25, id: \.self) { i in
-                    PokerParticle(kind: .rain, seed: i + 25, screen: geo.size)
-                }
-
-                // 6. Central badge + text
-                VStack(spacing: 24) {
-                    ZStack {
-                        Circle()
-                            .fill(gold)
-                            .frame(width: 140, height: 140)
-                            .shadow(color: gold.opacity(0.6), radius: 30)
-
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 80, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-                    .scaleEffect(badgeScale)
-
-                    VStack(spacing: 10) {
-                        Text("DAY COMPLETE")
-                            .font(.system(size: 36, weight: .heavy))
-                            .foregroundStyle(.white)
-                            .tracking(2)
-                            .scaleEffect(textScale)
-                            .offset(y: textOffsetY)
-
-                        Text("\(completedCount) of \(totalCount) done")
-                            .font(.headline)
-                            .foregroundStyle(.white.opacity(0.6))
-
-                        if streakDays > 0 {
-                            Text("🔥 \(streakDays) day streak")
-                                .font(.headline)
-                                .foregroundStyle(.orange)
-                        }
-                    }
-                    .opacity(textOpacity)
-                }
-                .allowsHitTesting(false)
-
-                // 7. White screen flash (on top, fades 1 → 0)
-                Color.white
-                    .opacity(flashOpacity)
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
-            }
-        }
-        .onAppear { runAnimations() }
-    }
-
-    private func cornerPosition(_ index: Int, in size: CGSize) -> CGPoint {
-        switch index {
-        case 0: return CGPoint(x: 0, y: 0)
-        case 1: return CGPoint(x: size.width, y: 0)
-        case 2: return CGPoint(x: 0, y: size.height)
-        default: return CGPoint(x: size.width, y: size.height)
-        }
-    }
-
-    private func runAnimations() {
-        // White flash 1.0 → 0 over 0.25s
-        withAnimation(.easeOut(duration: 0.25)) { flashOpacity = 0 }
-
-        // Rings burst (staggered via per-ring .animation modifier)
-        ringsActive = true
-
-        // Badge slam (0.2 → overshoot → 1.0). Low damping for the slam feel.
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.45).delay(0.05)) {
-            badgeScale = 1.0
-        }
-
-        // Text slide-up + scale bounce (0.85 → overshoot → 1.0)
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.55).delay(0.22)) {
-            textScale = 1.0
-            textOffsetY = 0
-            textOpacity = 1
-        }
-
-        // Corner glow pulse 0 → 0.35 → 0 over 0.8s starting at 0.2s
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            withAnimation(.easeInOut(duration: 0.4)) { cornerGlowOpacity = 0.35 }
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            withAnimation(.easeInOut(duration: 0.4)) { cornerGlowOpacity = 0 }
-        }
-
-        // Auto-dismiss after 4s
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) { dismiss() }
-    }
-
-    private func dismiss() {
-        withAnimation(.easeOut(duration: 0.3)) { show = false }
-    }
-}
-
-// MARK: - Poker Particle
-
-private enum PokerParticleKind { case burst, rain }
-
-private struct PokerParticle: View {
-    let kind: PokerParticleKind
-    let seed: Int
-    let screen: CGSize
-
-    @State private var active = false
-
-    private let startOffset: CGSize
-    private let endOffset: CGSize
-    private let rotation: Double
-    private let duration: Double
-    private let delay: Double
-    private let colour: Color
-    private let size: CGFloat
-    private let isCircle: Bool
-
-    init(kind: PokerParticleKind, seed: Int, screen: CGSize) {
-        self.kind = kind
-        self.seed = seed
-        self.screen = screen
-
-        var rng = SeededRNG(seed: UInt64(seed &+ 1) &* 2654435761)
-
-        let colours: [Color] = [
-            Color(red: 1.0, green: 0.84, blue: 0.0),
-            Color(red: 0.2, green: 0.85, blue: 0.45),
-            Color.white.opacity(0.6)
-        ]
-        self.colour = colours[Int.random(in: 0..<3, using: &rng)]
-        self.size = CGFloat.random(in: 6...14, using: &rng)
-        self.isCircle = Double.random(in: 0...1, using: &rng) < 0.6
-        self.rotation = Double.random(in: 180...540, using: &rng)
-
-        switch kind {
-        case .burst:
-            let angle = Double.random(in: 0...(2 * .pi), using: &rng)
-            let distance = Double.random(in: 80...180, using: &rng)
-            self.startOffset = .zero
-            self.endOffset = CGSize(
-                width: CGFloat(cos(angle) * distance),
-                height: CGFloat(sin(angle) * distance)
-            )
-            self.duration = 0.6
-            self.delay = 0
-
-        case .rain:
-            let halfW = Double(screen.width) / 2
-            let halfH = Double(screen.height) / 2
-            let startX = Double.random(in: -halfW...halfW, using: &rng)
-            let fall = Double.random(in: 300...500, using: &rng)
-            self.startOffset = CGSize(width: CGFloat(startX), height: CGFloat(-halfH))
-            self.endOffset = CGSize(width: CGFloat(startX), height: CGFloat(-halfH + fall))
-            self.duration = Double.random(in: 0.8...1.2, using: &rng)
-            self.delay = 0.3
-        }
-    }
-
-    var body: some View {
-        shapeView
-            .frame(width: size, height: size)
-            .offset(active ? endOffset : startOffset)
-            .rotationEffect(.degrees(active ? rotation : 0))
-            .opacity(active ? 0 : 1)
-            .allowsHitTesting(false)
-            .onAppear {
-                withAnimation(.easeOut(duration: duration).delay(delay)) {
-                    active = true
-                }
-            }
-    }
-
-    @ViewBuilder
-    private var shapeView: some View {
-        if isCircle {
-            Circle().fill(colour)
-        } else {
-            RoundedRectangle(cornerRadius: 3).fill(colour)
-        }
-    }
-}
-
-// MARK: - Seeded RNG (stable randomness per particle index)
-
-private struct SeededRNG: RandomNumberGenerator {
-    private var state: UInt64
-
-    init(seed: UInt64) {
-        self.state = seed == 0 ? 0xdeadbeef : seed
-    }
-
-    mutating func next() -> UInt64 {
-        state ^= state << 13
-        state ^= state >> 7
-        state ^= state << 17
-        return state
-    }
-}
-
 // MARK: - Challenge Row
 
 struct ChallengeRowView: View {
@@ -1311,7 +1019,7 @@ struct DailySessionLifecycleRow: View {
                 }
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .task {
             await rsvpVM.fetchRSVPs(sessionId: session.id, userId: userId)
         }
@@ -1335,8 +1043,13 @@ struct DailySupplementRowView: View {
             } label: {
                 Image(systemName: isTaken ? "checkmark.circle.fill" : "circle")
                     .foregroundColor(isTaken ? .green : .white.opacity(0.4))
+                    .contentTransition(.symbolEffect(.replace))
                     .font(.system(size: 22, weight: .medium))
+                    .frame(width: 44, height: 44)
             }
+            .buttonStyle(PressableButtonStyle(scale: 0.85))
+            .sensoryFeedback(trigger: isTaken) { _, new in new ? .success : .selection }
+            .accessibilityLabel(isTaken ? "Mark not taken" : "Mark taken")
             Button { onTap() } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
@@ -1362,7 +1075,7 @@ struct DailySupplementRowView: View {
                         .foregroundColor(.white.opacity(0.3))
                 }
             }
-            .buttonStyle(PlainButtonStyle())
+            .buttonStyle(.pressable)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -1439,8 +1152,13 @@ struct HabitRowView: View {
                 } label: {
                     Image(systemName: isCompleted ? "checkmark.circle.fill" : "circle")
                         .foregroundColor(isCompleted ? .green : .white.opacity(0.4))
+                        .contentTransition(.symbolEffect(.replace))
                         .font(.system(size: 22, weight: .medium))
+                        .frame(width: 44, height: 44)
                 }
+                .buttonStyle(PressableButtonStyle(scale: 0.85))
+                .sensoryFeedback(trigger: isCompleted) { _, new in new ? .success : .selection }
+                .accessibilityLabel(isCompleted ? "Mark not done" : "Mark done")
             }
 
             Button { onNavigate?() } label: {
@@ -1478,7 +1196,7 @@ struct HabitRowView: View {
                         .padding(.leading, 6)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)

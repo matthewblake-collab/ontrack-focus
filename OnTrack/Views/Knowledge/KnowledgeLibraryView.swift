@@ -102,7 +102,7 @@ struct KnowledgeLibraryView: View {
                                 .background(showProtocols ? Color.blue.opacity(0.6) : Color.white.opacity(0.08))
                                 .clipShape(Capsule())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
 
                             // Favourites tab
                             Button {
@@ -125,7 +125,7 @@ struct KnowledgeLibraryView: View {
                                 .background(showFavouritesOnly ? Color.pink.opacity(0.7) : Color.white.opacity(0.08))
                                 .clipShape(Capsule())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
 
                             // Category tabs
                             ForEach(categories, id: \.self) { category in
@@ -147,7 +147,7 @@ struct KnowledgeLibraryView: View {
                                         .background(selectedCategory == category && !showFavouritesOnly && !showProtocols ? themeManager.currentTheme.primary : Color.white.opacity(0.08))
                                         .clipShape(Capsule())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                             }
                         }
                         .padding(.horizontal)
@@ -179,7 +179,7 @@ struct KnowledgeLibraryView: View {
                                         NavigationLink(destination: KnowledgeProtocolDetailView(proto: proto)) {
                                             KnowledgeProtocolCardView(proto: proto)
                                         }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(.pressable)
                                     }
                                 }
                                 .padding(.horizontal)
@@ -227,7 +227,7 @@ struct KnowledgeLibraryView: View {
                                             }
                                         )
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.pressable)
                                 }
                             }
                             .padding(.horizontal)

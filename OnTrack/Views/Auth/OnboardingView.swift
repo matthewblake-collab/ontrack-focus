@@ -371,7 +371,7 @@ struct ChipWrapView: View {
                         .foregroundStyle(isSelected ? .white : .white.opacity(0.75))
                         .clipShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .animation(.easeInOut(duration: 0.15), value: isSelected)
             }
         }

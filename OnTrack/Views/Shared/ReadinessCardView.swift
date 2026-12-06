@@ -80,12 +80,15 @@ struct ReadinessCardView: View {
             .clipShape(RoundedRectangle(cornerRadius: 18))
             .padding(.horizontal, 16)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 
     private static func relativeTime(from date: Date) -> String {
+        let now = Date()
+        // Under a minute (or a clock a hair ahead) reads "Just now", not "in 0 secs".
+        if now.timeIntervalSince(date) < 60 { return "Just now" }
         let fmt = RelativeDateTimeFormatter()
         fmt.unitsStyle = .short
-        return fmt.localizedString(for: date, relativeTo: Date())
+        return fmt.localizedString(for: date, relativeTo: now)
     }
 }

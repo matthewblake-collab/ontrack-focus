@@ -5,8 +5,6 @@ struct MainTabView: View {
     @EnvironmentObject var appState: AppState
     @EnvironmentObject var themeManager: ThemeManager
     @State private var selectedTab = 0
-    @State private var showCheckIn = false
-    @State private var checkInVM = DailyCheckInViewModel()
     @State private var showNotificationDeniedAlert = false
     @State private var showProfile = false
     @State private var showWhatsNew = false
@@ -44,38 +42,7 @@ struct MainTabView: View {
                 .ignoresSafeArea()
             }
 
-            TabView(selection: $selectedTab) {
-                DailyActionsView()
-                    .tabItem {
-                        Label("Home", systemImage: "house.fill")
-                    }
-                    .tag(0)
-
-                SocialView()
-                    .tabItem {
-                        Label("Social", systemImage: "person.2.fill")
-                    }
-                    .tag(1)
-
-                // Dummy tab — intercepted by FAB
-                Color.clear
-                    .tabItem {
-                        Label("", systemImage: "")
-                    }
-                    .tag(2)
-
-                MentalHealthView()
-                    .tabItem {
-                        Label("Wellbeing", systemImage: "heart.fill")
-                    }
-                    .tag(3)
-
-                SupplementsView()
-                    .tabItem {
-                        Label("Supps", systemImage: "pills.fill")
-                    }
-                    .tag(4)
-            }
+            tabs
             .tint(themeManager.currentTheme.primary)
             .onChange(of: selectedTab) { _, newValue in
                 if newValue == 2 {
@@ -85,9 +52,10 @@ struct MainTabView: View {
                     previousTab = newValue
                 }
             }
-            // FAB button overlay
+            // FAB button overlay (iOS 26 and earlier; iOS 27 uses the native prominent tab)
             VStack {
                 Spacer()
+                if !Self.usesProminentTab {
                 Button {
                     showQuickLog = true
                 } label: {
@@ -102,6 +70,7 @@ struct MainTabView: View {
                     }
                 }
                 .offset(y: -28)
+                }
             }
             .ignoresSafeArea(.keyboard)
             .sheet(isPresented: $showQuickLog, onDismiss: {
@@ -115,9 +84,6 @@ struct MainTabView: View {
                 )
                 .environmentObject(appState)
                 .environmentObject(themeManager)
-            }
-            .sheet(isPresented: $showCheckIn) {
-                DailyCheckInView(vm: checkInVM)
             }
             .sheet(isPresented: $showProfile) {
                 ProfileView()
@@ -166,13 +132,11 @@ struct MainTabView: View {
             }
 
             guard appState.currentUser != nil else { return }
-            await checkAndShowDailyCheckIn()
             await checkAndShowActivitySummary()
         }
         // Handle case where currentUser loads asynchronously after view appears
         .onChange(of: appState.currentUser?.id) { oldId, newId in
             guard oldId == nil, newId != nil else { return }
-            Task { await checkAndShowDailyCheckIn() }
             // Foundation member card — also check here for async profile load
             if appState.currentUser?.isFoundationMember == true,
                !UserDefaults.standard.bool(forKey: "foundation_welcome_seen") {
@@ -187,15 +151,74 @@ struct MainTabView: View {
             }
             Button("Not Now", role: .cancel) {}
         } message: {
-            Text("Enable notifications in Settings to receive session reminders and your daily check-in prompt.")
+            Text("Enable notifications in Settings to receive session and habit reminders.")
+        }
+    }
+
+    /// iOS 27 has a native prominent tab (its own glass button), which replaces the dummy
+    /// middle tab and the floating + overlay. Earlier iOS keeps the original layout.
+    private static var usesProminentTab: Bool {
+        if #available(iOS 27.0, *) { return true } else { return false }
+    }
+
+    @ViewBuilder
+    private var tabs: some View {
+        if #available(iOS 27.0, *) {
+            TabView(selection: $selectedTab) {
+                Tab("Home", systemImage: "house.fill", value: 0) { DailyActionsView() }
+                Tab("Social", systemImage: "person.2.fill", value: 1) { SocialView() }
+                Tab("Wellbeing", systemImage: "heart.fill", value: 3) { MentalHealthView() }
+                Tab("Supps", systemImage: "pills.fill", value: 4) { SupplementsView() }
+                // Tapping it opens Quick Log; the onChange in body snaps selection back.
+                Tab("Quick Log", systemImage: "plus", value: 2, role: .prominent) { Color.clear }
+            }
+        } else {
+            TabView(selection: $selectedTab) {
+                DailyActionsView()
+                    .tabItem {
+                        Label("Home", systemImage: "house.fill")
+                    }
+                    .tag(0)
+
+                SocialView()
+                    .tabItem {
+                        Label("Social", systemImage: "person.2.fill")
+                    }
+                    .tag(1)
+
+                // Dummy tab — intercepted by FAB
+                Color.clear
+                    .tabItem {
+                        Label("", systemImage: "")
+                    }
+                    .tag(2)
+
+                MentalHealthView()
+                    .tabItem {
+                        Label("Wellbeing", systemImage: "heart.fill")
+                    }
+                    .tag(3)
+
+                SupplementsView()
+                    .tabItem {
+                        Label("Supps", systemImage: "pills.fill")
+                    }
+                    .tag(4)
+            }
         }
     }
 
     private func checkNotificationStatus() async {
         let status = await NotificationManager.shared.authorizationStatus()
-        if status == .denied {
-            showNotificationDeniedAlert = true
+        guard status == .denied else { return }
+        // Nudge at most once every 30 days, not on every launch.
+        let key = "notifications_denied_prompt_date"
+        if let last = UserDefaults.standard.object(forKey: key) as? Date,
+           Date().timeIntervalSince(last) < 30 * 24 * 60 * 60 {
+            return
         }
+        UserDefaults.standard.set(Date(), forKey: key)
+        showNotificationDeniedAlert = true
     }
 
     private func checkAndShowActivitySummary() async {
@@ -206,34 +229,6 @@ struct MainTabView: View {
         await activityVM.fetchSince(lastOpen: lastOpen, userId: userId)
         if !activityVM.items.isEmpty {
             showActivitySummary = true
-        }
-    }
-
-    private func checkAndShowDailyCheckIn() async {
-        guard let userId = appState.currentUser?.id else { return }
-
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        let today = formatter.string(from: Date())
-
-        struct CheckInRecord: Decodable { let id: UUID }
-
-        do {
-            let records: [CheckInRecord] = try await supabase
-                .from("daily_checkins")
-                .select("id")
-                .eq("user_id", value: userId.uuidString)
-                .eq("checkin_date", value: today)
-                .limit(1)
-                .execute()
-                .value
-            if records.isEmpty {
-                checkInVM.reset()
-                await checkInVM.prefillFromHealthKit()
-                showCheckIn = true
-            }
-        } catch {
-            print("[MainTabView] daily check-in lookup failed: \(error)")
         }
     }
 }

@@ -76,7 +76,7 @@ struct QuickLogSessionSheet: View {
                             .background(cardColor)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
 
                     Text("What did you do?")
@@ -102,7 +102,7 @@ struct QuickLogSessionSheet: View {
                                 .foregroundStyle(selectedType == type ? .white : .white.opacity(0.75))
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         }
                     }
 
@@ -169,7 +169,7 @@ struct QuickLogSessionSheet: View {
                         .background(selectedType == nil ? Color.gray.opacity(0.3) : themeManager.currentTheme.primary)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .disabled(selectedType == nil || quickLogVM.isWorking)
 
                     Spacer(minLength: 0)

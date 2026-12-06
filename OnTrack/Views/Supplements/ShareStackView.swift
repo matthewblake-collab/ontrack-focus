@@ -137,7 +137,7 @@ struct ShareStackView: View {
                         }
                         .padding()
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     if supplement.id != viewModel.supplements.last?.id {
                         Divider().padding(.leading, 64)
                     }

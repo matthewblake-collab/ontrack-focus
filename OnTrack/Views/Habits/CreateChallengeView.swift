@@ -143,7 +143,7 @@ struct CreateChallengeView: View {
                                                 }
                                                 .padding(.vertical, 10)
                                             }
-                                            .buttonStyle(.plain)
+                                            .buttonStyle(.pressable)
                                             if friend.id != friends.last?.id {
                                                 Divider().background(Color.white.opacity(0.1))
                                             }
@@ -181,7 +181,7 @@ struct CreateChallengeView: View {
                                         }
                                         .padding(.vertical, 10)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.pressable)
                                     if group.id != groups.last?.id {
                                         Divider().background(Color.white.opacity(0.1))
                                     }

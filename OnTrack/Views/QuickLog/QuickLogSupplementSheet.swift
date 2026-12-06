@@ -59,7 +59,7 @@ struct QuickLogSupplementSheet: View {
                         .foregroundStyle(.white)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
 
                     if let p = pendingProduct {
                         VStack(alignment: .leading, spacing: 10) {
@@ -77,7 +77,7 @@ struct QuickLogSupplementSheet: View {
                                     .foregroundStyle(.white)
                                     .clipShape(RoundedRectangle(cornerRadius: 12))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         }
                         .padding(14)
                         .background(cardColor)
@@ -120,7 +120,7 @@ struct QuickLogSupplementSheet: View {
                                     .background(cardColor)
                                     .clipShape(RoundedRectangle(cornerRadius: 14))
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                                 .disabled(done)
                             }
                         }
@@ -141,7 +141,7 @@ struct QuickLogSupplementSheet: View {
                             .background(cardColor)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .padding(.top, 4)
                 }
                 .padding(.horizontal, 20)

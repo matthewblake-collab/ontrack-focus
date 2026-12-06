@@ -73,7 +73,7 @@ struct DashboardEntryCard: View {
                     )
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .alert("Couldn't open dashboard", isPresented: .constant(vm.errorMessage != nil)) {
             Button("OK", role: .cancel) { vm.errorMessage = nil }
         } message: {

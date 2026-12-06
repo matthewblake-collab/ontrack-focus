@@ -195,7 +195,7 @@ struct BreathworkCoachView: View {
                                 ))
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .opacity(isRunning ? 0.5 : 1)
                     .disabled(isRunning)
                 }
@@ -265,7 +265,7 @@ struct BreathworkCoachView: View {
                                     ))
                             )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             }
         }
@@ -291,7 +291,7 @@ struct BreathworkCoachView: View {
             .frame(height: 52)
             .background(RoundedRectangle(cornerRadius: 14).fill(Color.green))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 
     // MARK: - Session logic

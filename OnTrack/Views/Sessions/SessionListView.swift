@@ -170,7 +170,7 @@ struct SessionListView: View {
                                         }
                                         .padding(.vertical, 4)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.pressable)
                                     .listRowBackground(themeManager.cardColour())
 
                                     if expandedSeries.contains(seriesId) {

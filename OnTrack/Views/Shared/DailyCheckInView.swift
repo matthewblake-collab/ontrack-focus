@@ -360,7 +360,7 @@ private struct CheckInRatingRow: View {
                                     : AnyShapeStyle(Color.white.opacity(0.35))
                             )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             }
             .frame(maxWidth: .infinity)

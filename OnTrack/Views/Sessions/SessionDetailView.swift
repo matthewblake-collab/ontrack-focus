@@ -101,7 +101,7 @@ struct SessionDetailView: View {
                             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
                             .padding(.horizontal, 16)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                 }
 
@@ -170,7 +170,7 @@ struct SessionDetailView: View {
                         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
                         .padding(.horizontal, 16)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
 
                 // ATTENDANCE SECTION
@@ -195,7 +195,7 @@ struct SessionDetailView: View {
                         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
                         .padding(.horizontal, 16)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
 
                 // CANCEL SECTION

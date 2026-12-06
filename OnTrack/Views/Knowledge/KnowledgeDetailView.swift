@@ -54,7 +54,7 @@ struct KnowledgeDetailView: View {
                         .clipShape(Capsule())
                         .overlay(Capsule().strokeBorder(isSaved ? Color.pink.opacity(0.4) : Color.white.opacity(0.2), lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
 
                     Button {
                         supplementViewModel.prefillFromKnowledgeItem(item)
@@ -73,7 +73,7 @@ struct KnowledgeDetailView: View {
                         .clipShape(Capsule())
                         .overlay(Capsule().strokeBorder(Color.green.opacity(0.4), lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
 
                 // Description
@@ -151,7 +151,7 @@ struct KnowledgeDetailView: View {
                                     }
                                 )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         }
                     }
                 }

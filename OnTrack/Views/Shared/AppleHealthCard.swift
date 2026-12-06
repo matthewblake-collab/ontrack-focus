@@ -33,7 +33,7 @@ struct AppleHealthCard: View {
                 .background(Color.red.opacity(appState.currentUser == nil ? 0.35 : 1.0))
                 .cornerRadius(20)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .disabled(hk.syncStatus.isBusy || appState.currentUser == nil)
 
             Text(appState.currentUser == nil ? "Sign in to sync" : statusLine)
@@ -145,7 +145,7 @@ struct AppleHealthCard: View {
                             value: "\(hk.todayWorkoutCount) workout\(hk.todayWorkoutCount == 1 ? "" : "s")"
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     if let v = hk.vo2Max {
                         HealthStatTile(icon: "lungs.fill", color: .cyan, label: "VO2 Max", value: String(format: "%.1f", v))
                     }

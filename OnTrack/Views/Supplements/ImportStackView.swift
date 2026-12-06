@@ -193,7 +193,7 @@ struct ImportStackView: View {
                             }
                             .padding()
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                         if index < stack.supplements.count - 1 {
                             Divider().padding(.leading, 64)
                         }

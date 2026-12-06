@@ -88,7 +88,7 @@ struct SupplementsView: View {
                         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 0.5, green: 0.3, blue: 0.9).opacity(0.25), lineWidth: 7))
                         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 0.5, green: 0.3, blue: 0.9).opacity(0.80), lineWidth: 1.5))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 8)
 
@@ -163,7 +163,7 @@ struct SupplementsView: View {
                 .background(Circle().fill(Color.white.opacity(0.08)))
                 .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .frame(width: 44, height: 44)
         .contentShape(Rectangle())
     }
@@ -178,7 +178,7 @@ struct SupplementsView: View {
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(themeManager.currentTheme.gradient))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .frame(width: 44, height: 44)
         .contentShape(Rectangle())
     }
@@ -404,7 +404,7 @@ struct ProtocolView: View {
                     .foregroundStyle(.white)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .padding(.horizontal, 32)
         }
         .padding(.top, 60)
@@ -454,7 +454,7 @@ struct ProtocolView: View {
                     .clipShape(Capsule())
                     .overlay(Capsule().stroke(themeManager.currentTheme.primary.opacity(0.5), lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .padding(.horizontal)
             }
 
@@ -474,12 +474,12 @@ struct ProtocolView: View {
                         ForEach(supplements) { supplement in
                             // Tap-to-edit: matches MyStackView and StockOverviewView. The
                             // destination already exposes an Edit toolbar action that opens
-                            // EditSupplementView. .buttonStyle(.plain) suppresses the default
+                            // EditSupplementView. .buttonStyle(.pressable) suppresses the default
                             // chevron tint so the existing card border is preserved.
                             NavigationLink(destination: SupplementDetailView(supplement: supplement, viewModel: viewModel)) {
                                 ProtocolRowView(supplement: supplement)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                             .padding(.horizontal)
                         }
                     }
@@ -598,7 +598,7 @@ struct ManageProtocolSheet: View {
                                         .font(.system(size: 22))
                                         .foregroundStyle(.red)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                             }
                         }
                     }
@@ -651,7 +651,7 @@ struct ManageProtocolSheet: View {
                                         .font(.system(size: 22))
                                         .foregroundStyle(.green)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                             }
                         }
                     }
@@ -703,7 +703,7 @@ struct MyStackView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
                     .padding(.horizontal)
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 60)
@@ -838,14 +838,14 @@ struct StackAnalysisCard: View {
                             .clipShape(Capsule())
                             .overlay(Capsule().stroke(purple.opacity(0.5), lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 } else if analysis != nil {
                     Button(action: onAnalyse) {
                         Image(systemName: "arrow.clockwise")
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.4))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             }
 
@@ -971,7 +971,7 @@ struct StackAnalysisCard: View {
                             .clipShape(Capsule())
                             .overlay(Capsule().stroke(purple.opacity(0.35), lineWidth: 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                 }
             }

@@ -193,7 +193,7 @@ struct GroupDetailView: View {
                             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 1.0, green: 0.78, blue: 0.1).opacity(0.75), lineWidth: 1.5))
                             .padding(.horizontal)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
 
                         NavigationLink(destination: GroupStatsView(group: group)) {
                             HStack {
@@ -210,7 +210,7 @@ struct GroupDetailView: View {
                             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.75), lineWidth: 1.5))
                             .padding(.horizontal)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
 
                         NavigationLink(destination: GroupLeaderboardView(group: group)) {
                             HStack {
@@ -227,7 +227,7 @@ struct GroupDetailView: View {
                             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 1.0, green: 0.78, blue: 0.1).opacity(0.75), lineWidth: 1.5))
                             .padding(.horizontal)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
 
                             if isAdmin {
                                 NavigationLink(destination: CoachDashboardView(
@@ -250,7 +250,7 @@ struct GroupDetailView: View {
                                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 0.5, green: 0.3, blue: 0.9).opacity(0.80), lineWidth: 1.5))
                                     .padding(.horizontal)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                             }
 
                         // 4. MEMBERS (collapsed by default)
@@ -1107,7 +1107,7 @@ private struct InviteMembersSheet: View {
                     .background(alreadySent ? Color.white.opacity(0.08) : Color(red: 0.2, green: 0.5, blue: 0.9))
                     .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .disabled(alreadySent)
         }
         .padding(.horizontal)

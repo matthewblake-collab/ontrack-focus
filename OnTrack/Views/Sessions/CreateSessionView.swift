@@ -55,7 +55,7 @@ struct CreateSessionView: View {
                                                 .padding(.horizontal, 12)
                                                 .padding(.vertical, 10)
                                             }
-                                            .buttonStyle(.plain)
+                                            .buttonStyle(.pressable)
                                             if suggestion != titleSuggestions.last {
                                                 Divider().padding(.leading, 12)
                                             }
@@ -98,7 +98,7 @@ struct CreateSessionView: View {
                                                 .padding(.horizontal, 12)
                                                 .padding(.vertical, 10)
                                             }
-                                            .buttonStyle(.plain)
+                                            .buttonStyle(.pressable)
                                             if suggestion != locationSuggestions.last {
                                                 Divider().padding(.leading, 12)
                                             }
@@ -449,7 +449,7 @@ struct CustomDatePickerView: View {
                                         .stroke(selected ? Color.clear : Color.secondary.opacity(0.2), lineWidth: 1)
                                 )
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                         .disabled(past)
                     } else {
                         Color.clear.frame(width: 34, height: 34)

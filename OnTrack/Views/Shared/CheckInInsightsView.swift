@@ -9,6 +9,8 @@ struct CheckInInsightsView: View {
     @State private var selectedTab = 0
     @State private var checkIns: [CheckInRecord] = []
     @State private var isLoading = false
+    @State private var showCheckIn = false
+    @State private var checkInVM = DailyCheckInViewModel()
 
     struct CheckInRecord: Decodable, Identifiable {
         let id: UUID
@@ -55,7 +57,7 @@ struct CheckInInsightsView: View {
                                         )
                                         .clipShape(Capsule())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                             }
                         }
                         .padding(.horizontal)
@@ -67,6 +69,7 @@ struct CheckInInsightsView: View {
                             .tint(themeManager.currentTheme.primary)
                             .padding(.top, 60)
                     } else {
+                        checkInCard
                         summaryCard
                         chartCard
                         bestDayCard
@@ -77,12 +80,72 @@ struct CheckInInsightsView: View {
             }
             .background(themeManager.backgroundColour())
             .navigationTitle("Wellbeing Trends")
+            .sheet(isPresented: $showCheckIn, onDismiss: {
+                Task {
+                    if let userId = appState.currentUser?.id {
+                        await fetchCheckIns(userId: userId)
+                    }
+                }
+            }) {
+                DailyCheckInView(vm: checkInVM)
+            }
             .task {
                 if let userId = appState.currentUser?.id {
                     await fetchCheckIns(userId: userId)
                 }
             }
         }
+    }
+
+    // MARK: - Check-in Card
+
+    private var todaysCheckIn: CheckInRecord? {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        let today = f.string(from: Date())
+        return checkIns.last(where: { $0.checkinDate == today })
+    }
+
+    private var checkInCard: some View {
+        Button {
+            checkInVM.reset()
+            if let record = todaysCheckIn {
+                checkInVM.sleep = record.sleep
+                checkInVM.energy = record.energy
+                checkInVM.wellbeing = record.wellbeing
+                checkInVM.mood = record.mood ?? 5
+                checkInVM.stress = record.stress ?? 5
+                showCheckIn = true
+            } else {
+                Task {
+                    await checkInVM.prefillFromHealthKit()
+                    showCheckIn = true
+                }
+            }
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: todaysCheckIn == nil ? "heart.text.square" : "checkmark.circle.fill")
+                    .font(.title2)
+                    .foregroundStyle(todaysCheckIn == nil ? Color.white : Color.green)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(todaysCheckIn == nil ? "Log today's check-in" : "Update today's check-in")
+                        .font(.subheadline.bold())
+                        .foregroundStyle(.white)
+                    Text(todaysCheckIn == nil ? "Sleep, energy, wellbeing, mood, stress" : "Done today")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding()
+            .background(themeManager.cardColour())
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .padding(.horizontal)
+        }
+        .buttonStyle(.pressable)
     }
 
     // MARK: - Summary Card

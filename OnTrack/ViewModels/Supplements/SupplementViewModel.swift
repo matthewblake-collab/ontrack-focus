@@ -185,6 +185,18 @@ final class SupplementViewModel: ObservableObject {
         let today = formatter.string(from: Date())
         let currentlyTaken = isTaken(supplement)
 
+        // Optimistic: flip the tick on screen now; the refetch below replaces it with
+        // the server's row, and a failed save flips it back.
+        let previousLogs = todaysLogs
+        await MainActor.run {
+            if let idx = todaysLogs.firstIndex(where: { $0.supplementId == supplement.id }) {
+                todaysLogs[idx].taken = !currentlyTaken
+            } else {
+                todaysLogs.append(SupplementLog(id: UUID(), supplementId: supplement.id, userId: userId,
+                                                taken: true, takenAt: today, createdAt: Date()))
+            }
+        }
+
         do {
             let _: SupplementLog = try await supabase
                 .from("supplement_logs")
@@ -203,6 +215,7 @@ final class SupplementViewModel: ObservableObject {
                 await deductStock(supplement: supplement)
             }
         } catch {
+            await MainActor.run { todaysLogs = previousLogs }
             errorMessage = error.localizedDescription
             SentrySDK.capture(error: error)
         }

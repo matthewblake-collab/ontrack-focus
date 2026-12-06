@@ -30,7 +30,7 @@ struct EditSupplementView: View {
                                 }
                                 .foregroundStyle(.blue)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
 
                             HStack(spacing: 12) {
                                 TextField("Amount (e.g. 5)", text: $viewModel.newDoseAmount)
@@ -101,7 +101,7 @@ struct EditSupplementView: View {
                                         .foregroundStyle(viewModel.newTiming == timing ? .white : .secondary)
                                         .clipShape(RoundedRectangle(cornerRadius: 10))
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.pressable)
                                 }
                             }
                             if viewModel.newTiming == .custom {

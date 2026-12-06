@@ -148,7 +148,7 @@ struct AddSupplementView: View {
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 10)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                                 if suggestion != supplementSuggestions.last {
                                     Divider().padding(.leading, 12)
                                 }
@@ -175,7 +175,7 @@ struct AddSupplementView: View {
                         }
                         .foregroundStyle(themeManager.currentTheme.primary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
 
                 Button { showDoseCalculator = true } label: {
@@ -188,7 +188,7 @@ struct AddSupplementView: View {
                     }
                     .foregroundStyle(.blue)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
 
                 HStack(spacing: 12) {
                     TextField("Amount (e.g. 5)", text: $viewModel.newDoseAmount)
@@ -250,7 +250,7 @@ struct AddSupplementView: View {
                             .foregroundStyle(viewModel.newTiming == timing ? .white : .secondary)
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                 }
                 if viewModel.newTiming == .custom {
@@ -673,7 +673,7 @@ struct CustomSupplementDatePicker: View {
                                 .clipShape(Circle())
                                 .overlay(Circle().stroke(selected ? Color.clear : Color.secondary.opacity(0.2), lineWidth: 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                         .disabled(past)
                     } else {
                         Color.clear.frame(width: 34, height: 34)
@@ -704,7 +704,7 @@ struct CustomSupplementDatePicker: View {
                                 .clipShape(Capsule())
                                 .overlay(Capsule().stroke(on ? Color.clear : Color.secondary.opacity(0.3), lineWidth: 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                 }
                 DatePicker(
@@ -728,7 +728,7 @@ struct CustomSupplementDatePicker: View {
                         .clipShape(Capsule())
                         .overlay(Capsule().stroke(themeManager.currentTheme.primary.opacity(quickWeekdays.isEmpty ? 0.0 : 0.5), lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .disabled(quickWeekdays.isEmpty)
             }
         }
