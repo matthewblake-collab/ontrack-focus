@@ -9,6 +9,6 @@ extension View {
 
     func themedRow(_ themeManager: ThemeManager) -> some View {
         self
-            .listRowBackground(themeManager.cardColour())
+            .listRowBackground(Aurora.glassFill)
     }
 }

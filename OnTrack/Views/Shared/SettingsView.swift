@@ -53,6 +53,7 @@ struct SettingsView: View {
                 }
                 .padding(.vertical, 4)
             }
+            .listRowBackground(Aurora.glassFill)
 
             Section("Background") {
                 VStack(alignment: .leading, spacing: 12) {
@@ -99,6 +100,7 @@ struct SettingsView: View {
                 }
                 .padding(.vertical, 4)
             }
+            .listRowBackground(Aurora.glassFill)
 
             Section("Cards") {
                 VStack(alignment: .leading, spacing: 12) {
@@ -145,6 +147,7 @@ struct SettingsView: View {
                 }
                 .padding(.vertical, 4)
             }
+            .listRowBackground(Aurora.glassFill)
 
             Section("Notifications") {
                 HStack {
@@ -155,6 +158,7 @@ struct SettingsView: View {
                         .font(.subheadline)
                 }
             }
+            .listRowBackground(Aurora.glassFill)
 
             Section("Privacy") {
                 Toggle("Share anonymous usage data", isOn: $shareAnalytics)
@@ -165,6 +169,7 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            .listRowBackground(Aurora.glassFill)
 
             Section("Data") {
                 Button(role: .destructive) {
@@ -206,6 +211,7 @@ struct SettingsView: View {
                     Text("Your account, habits, supplements, check-ins and group data will be permanently deleted.")
                 }
             }
+            .listRowBackground(Aurora.glassFill)
 
             Section("About") {
                 HStack {
@@ -223,6 +229,7 @@ struct SettingsView: View {
                         .font(.subheadline)
                 }
             }
+            .listRowBackground(Aurora.glassFill)
         }
         .navigationTitle("Settings")
         .themedList(themeManager)
