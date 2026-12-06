@@ -15,15 +15,16 @@ struct FeedView: View {
         ZStack(alignment: .top) {
 
             if vm.isLoading {
-                ProgressView()
-                    .tint(.white)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack(spacing: 10) {
+                    ForEach(0..<3, id: \.self) { _ in AuroraSkeletonCard() }
+                    Spacer()
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
             } else if vm.feedItems.isEmpty {
                 VStack(spacing: 24) {
                     Spacer()
-                    Image(systemName: "person.2.fill")
-                        .font(.system(size: 52))
-                        .foregroundStyle(.white.opacity(0.25))
+                    AuroraIconTile(systemName: "person.2.fill")
                     VStack(spacing: 8) {
                         Text("No activity yet")
                             .font(.title3)
@@ -38,14 +39,13 @@ struct FeedView: View {
                         Button {
                             showFriendCode = true
                         } label: {
-                            Label("Share Friend Code", systemImage: "person.badge.plus")
-                                .fontWeight(.semibold)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
-                                .background(Color(red: 0.08, green: 0.35, blue: 0.45))
-                                .foregroundStyle(.white)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                            Label("Share friend code", systemImage: "person.badge.plus")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(Aurora.accentInk)
+                                .frame(maxWidth: .infinity, minHeight: 50)
+                                .background(Capsule().fill(Aurora.accent))
                         }
+                        .buttonStyle(.pressable)
                         Button {
                             let text = friendCode.isEmpty
                                 ? "Join me on OnTrack Focus 💪\nhttps://apps.apple.com/app/id6760957657"
@@ -58,13 +58,12 @@ struct FeedView: View {
                             }
                         } label: {
                             Label("Invite via Messages", systemImage: "message.fill")
-                                .fontWeight(.semibold)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
-                                .background(Aurora.glassFill)
-                                .foregroundStyle(.white)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(Aurora.text)
+                                .frame(maxWidth: .infinity, minHeight: 50)
+                                .glass(radius: 25)
                         }
+                        .buttonStyle(.pressable)
                     }
                     .padding(.horizontal, 32)
                     Spacer()

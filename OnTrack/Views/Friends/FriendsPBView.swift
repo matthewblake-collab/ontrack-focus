@@ -95,7 +95,7 @@ struct FriendsPBView: View {
                                 .foregroundColor(.white)
                             Text(row.winnerName)
                                 .font(.system(size: 13))
-                                .foregroundColor(.gray)
+                                .foregroundStyle(Aurora.textTertiary)
                         }
                         Spacer()
                         Text(row.valueDisplay)
@@ -105,8 +105,8 @@ struct FriendsPBView: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
                     .background(
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(Aurora.glassFill)
+                        RoundedRectangle(cornerRadius: Aurora.radiusTile, style: .continuous)
+                            .fill(Color.white.opacity(0.04))
                     )
                     .padding(.horizontal, 16)
                 }

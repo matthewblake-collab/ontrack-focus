@@ -214,6 +214,8 @@ struct AuroraSectionLabel: View {
 struct AuroraSegmented<T: Hashable>: View {
     let options: [(label: String, value: T)]
     @Binding var selection: T
+    /// Quiet variant for a second switcher under a primary one: frosted pill, no outer track.
+    var subtle: Bool = false
     @Namespace private var pill
 
     var body: some View {
@@ -226,11 +228,12 @@ struct AuroraSegmented<T: Hashable>: View {
                 } label: {
                     Text(option.label)
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(isOn ? Aurora.accentInk : Aurora.textSecondary)
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .foregroundStyle(isOn ? (subtle ? Aurora.text : Aurora.accentInk) : Aurora.textSecondary)
+                        .frame(maxWidth: .infinity, minHeight: subtle ? 36 : 40)
                         .background {
                             if isOn {
-                                Capsule().fill(Aurora.accent).matchedGeometryEffect(id: "pill", in: pill)
+                                Capsule().fill(subtle ? Color.white.opacity(0.16) : Aurora.accent)
+                                    .matchedGeometryEffect(id: "pill", in: pill)
                             }
                         }
                         .contentShape(Capsule())
@@ -239,9 +242,100 @@ struct AuroraSegmented<T: Hashable>: View {
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
-        .padding(4)
-        .glass(radius: 24)
+        .padding(subtle ? 0 : 4)
+        .modifier(SegmentTrack(show: !subtle))
         .sensoryFeedback(.selection, trigger: selection)
         .animation(.spring(response: 0.3, dampingFraction: 0.86), value: selection)
+    }
+}
+
+/// 44pt round glass header button (bell, profile) with an optional red dot.
+struct AuroraHeaderIcon: View {
+    let systemName: String
+    let label: String
+    var showsDot: Bool = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Aurora.text)
+                .glassCircle()
+                .overlay(alignment: .topTrailing) {
+                    if showsDot {
+                        Circle().fill(Aurora.danger).frame(width: 9, height: 9).offset(x: -6, y: 6)
+                    }
+                }
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel(showsDot ? "\(label), new items" : label)
+    }
+}
+
+/// Mint 44pt round "+" used as the primary add action in every tab header.
+struct AuroraAddLabel: View {
+    var body: some View {
+        Image(systemName: "plus")
+            .font(.system(size: 18, weight: .bold))
+            .foregroundStyle(Aurora.accentInk)
+            .frame(width: Aurora.tapTarget, height: Aurora.tapTarget)
+            .background(Circle().fill(Aurora.accent))
+    }
+}
+
+/// Glass placeholder card shown while a list loads, instead of a bare spinner.
+struct AuroraSkeletonCard: View {
+    var height: CGFloat = 84
+    @State private var dim = false
+
+    var body: some View {
+        HStack(spacing: 14) {
+            RoundedRectangle(cornerRadius: Aurora.radiusTile, style: .continuous)
+                .fill(Color.white.opacity(0.10)).frame(width: 44, height: 44)
+            VStack(alignment: .leading, spacing: 8) {
+                Capsule().fill(Color.white.opacity(0.12)).frame(width: 150, height: 12)
+                Capsule().fill(Color.white.opacity(0.08)).frame(width: 90, height: 10)
+            }
+            Spacer()
+        }
+        .padding(16)
+        .frame(height: height)
+        .glass()
+        .opacity(dim ? 0.55 : 1)
+        .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: dim)
+        .onAppear { dim = true }
+        .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// Lets the Aurora backdrop behind a NavigationStack show through. On iOS 17, which cannot
+    /// clear the navigation container, the screen draws its own backdrop instead.
+    @ViewBuilder
+    func auroraNavigationBackground() -> some View {
+        if #available(iOS 18.0, *) {
+            containerBackground(.clear, for: .navigation)
+        } else {
+            background(AuroraBackground())
+        }
+    }
+}
+
+private struct SegmentTrack: ViewModifier {
+    let show: Bool
+    func body(content: Content) -> some View {
+        if show { content.glass(radius: 24) } else { content }
+    }
+}
+
+extension View {
+    /// Keeps a page built but hidden. Switching pages is then a cross-fade with no rebuild,
+    /// no refetch and no lost scroll position.
+    func auroraPage(isActive: Bool) -> some View {
+        opacity(isActive ? 1 : 0)
+            .allowsHitTesting(isActive)
+            .accessibilityHidden(!isActive)
+            .zIndex(isActive ? 1 : 0)
     }
 }

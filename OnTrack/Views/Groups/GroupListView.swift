@@ -21,16 +21,16 @@ struct GroupListView: View {
         switch status {
         case "going":
             label = "Going"
-            color = .green
+            color = Aurora.accent
         case "maybe":
             label = "Maybe"
-            color = .orange
+            color = Aurora.warn
         case "not_going":
-            label = "Not Going"
-            color = .red
+            label = "Not going"
+            color = Aurora.danger
         default:
-            label = "RSVP Needed"
-            color = .red
+            label = "RSVP needed"
+            color = Aurora.warn
         }
         return Text(label)
             .font(.caption2)
@@ -56,79 +56,56 @@ struct GroupListView: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
-                // BACKGROUND
-                AuroraBackground()
-                .ignoresSafeArea()
+                // Background comes from SocialView behind the pager, so the two never show a seam.
+                Color.clear
 
                 // CONTENT
                 VStack(spacing: 0) {
                     // HEADER
-                    HStack {
+                    HStack(alignment: .bottom) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("My Groups")
-                                .font(.largeTitle)
-                                .fontWeight(.bold)
-                                .foregroundStyle(.white)
-                            Text("Welcome back, \(appState.currentUser?.displayName ?? "there") 👋")
-                                .font(.subheadline)
-                                .foregroundStyle(.white.opacity(0.8))
+                            Text("Hi, \(appState.currentUser?.displayName.components(separatedBy: " ").first ?? "there")")
+                                .font(Aurora.eyebrow())
+                                .tracking(0.4)
+                                .foregroundStyle(Aurora.textSecondary)
+                                .lineLimit(1)
+                            Text("Groups")
+                                .font(Aurora.title())
+                                .tracking(-0.5)
+                                .foregroundStyle(Aurora.text)
                         }
                         Spacer()
-                        HStack(spacing: 16) {
-                            Button {
+                        HStack(spacing: 10) {
+                            AuroraHeaderIcon(systemName: "bell", label: "Notifications", showsDot: pendingCount > 0) {
                                 showNotifications = true
-                            } label: {
-                                ZStack(alignment: .topTrailing) {
-                                    Image(systemName: "bell")
-                                        .foregroundStyle(.white)
-                                    if pendingCount > 0 {
-                                        Circle()
-                                            .fill(Color.red)
-                                            .frame(width: 8, height: 8)
-                                            .offset(x: 4, y: -4)
-                                    }
-                                }
                             }
-                            Button {
+                            AuroraHeaderIcon(systemName: "person", label: "Profile") {
                                 showProfile = true
-                            } label: {
-                                Image(systemName: "person.circle.fill")
-                                    .font(.system(size: 26))
-                                    .foregroundStyle(.white)
                             }
                             Menu {
-                                Button {
-                                    showCreateGroup = true
-                                } label: {
-                                    Label("Create Group", systemImage: "plus.circle")
-                                }
-                                Button {
-                                    showJoinGroup = true
-                                } label: {
-                                    Label("Join Group", systemImage: "arrow.right.circle")
-                                }
+                                Button { showCreateGroup = true } label: { Label("Create Group", systemImage: "plus.circle") }
+                                Button { showJoinGroup = true } label: { Label("Join Group", systemImage: "arrow.right.circle") }
                             } label: {
-                                Image(systemName: "plus")
-                                    .font(.system(size: 18, weight: .semibold))
-                                    .foregroundStyle(.white)
+                                AuroraAddLabel()
                             }
+                            .accessibilityLabel("Create or join a group")
                         }
                     }
-                    .padding(.horizontal)
-                    .padding(.top, 12)
-                    .padding(.bottom, 20)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
+                    .padding(.bottom, 16)
 
                     // GROUPS
                     if viewModel.isLoading {
-                        Spacer()
-                        ProgressView().tint(.white)
+                        VStack(spacing: 10) {
+                            ForEach(0..<3, id: \.self) { _ in AuroraSkeletonCard() }
+                        }
+                        .padding(.horizontal, 20)
                         Spacer()
                     } else if viewModel.groups.isEmpty {
                         Spacer()
                         VStack(spacing: 16) {
-                            Image(systemName: "person.3.fill")
-                                .font(.system(size: 60))
-                                .foregroundStyle(.white.opacity(0.6))
+                            AuroraIconTile(systemName: "person.3.fill")
                             Text("No groups yet")
                                 .font(.title2)
                                 .fontWeight(.semibold)
@@ -141,24 +118,23 @@ struct GroupListView: View {
                                 Button {
                                     showCreateGroup = true
                                 } label: {
-                                    Label("Create", systemImage: "plus.circle.fill")
-                                        .fontWeight(.semibold)
-                                        .frame(maxWidth: .infinity)
-                                        .padding()
-                                        .background(themeManager.currentTheme.gradient)
+                                    Text("Create")
+                                        .font(.system(size: 16, weight: .semibold))
                                         .foregroundStyle(Aurora.accentInk)
-                                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                                        .frame(maxWidth: .infinity, minHeight: 48)
+                                        .background(Capsule().fill(Aurora.accent))
                                 }
+                                .buttonStyle(.pressable)
                                 Button {
                                     showJoinGroup = true
                                 } label: {
-                                    Label("Join", systemImage: "arrow.right.circle.fill")
-                                        .fontWeight(.semibold)
-                                        .frame(maxWidth: .infinity)
-                                        .padding()
-                                        .glass(radius: 18)
-                                        .foregroundStyle(.white)
+                                    Text("Join with code")
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .foregroundStyle(Aurora.text)
+                                        .frame(maxWidth: .infinity, minHeight: 48)
+                                        .glass(radius: 24)
                                 }
+                                .buttonStyle(.pressable)
                             }
                             .padding(.horizontal)
                         }
@@ -166,48 +142,49 @@ struct GroupListView: View {
                         Spacer()
                     } else {
                         ScrollView {
-                            VStack(spacing: 12) {
+                            LazyVStack(spacing: 10) {
                                 ForEach(sortedGroups) { group in
                                     NavigationLink(destination: GroupDetailView(group: group)) {
                                         HStack(spacing: 12) {
-                                            GroupAvatarStackView(members: viewModel.groupMembers[group.id] ?? [])
-                                                .frame(width: 80)
-                                                .clipped()
+                                            GroupAvatarStackView(members: viewModel.groupMembers[group.id] ?? [], size: 30)
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(group.name)
-                                                    .font(.headline)
-                                                    .fontWeight(.semibold)
-                                                    .foregroundStyle(.white)
+                                                    .font(.system(size: 17, weight: .semibold))
+                                                    .foregroundStyle(Aurora.text)
+                                                    .lineLimit(1)
                                                 if let members = viewModel.groupMembers[group.id] {
                                                     Text("\(members.count) member\(members.count == 1 ? "" : "s")")
-                                                        .font(.caption)
-                                                        .foregroundStyle(.white.opacity(0.6))
+                                                        .font(.system(size: 13))
+                                                        .foregroundStyle(Aurora.textSecondary)
                                                 }
                                                 if let next = viewModel.nextSessions[group.id], let proposed = next.proposedAt {
                                                     Text(proposed.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()))
-                                                        .font(.caption)
-                                                        .foregroundStyle(.white.opacity(0.5))
+                                                        .font(.system(size: 13))
+                                                        .foregroundStyle(Aurora.textTertiary)
                                                     rsvpBadge(viewModel.nextSessionMyRSVPs[group.id])
                                                 }
                                             }
                                             Spacer()
                                             Image(systemName: "chevron.right")
-                                                .font(.caption)
-                                                .foregroundStyle(.white.opacity(0.5))
+                                                .font(.system(size: 13, weight: .semibold))
+                                                .foregroundStyle(Aurora.textTertiary)
                                         }
                                         .padding(16)
-                                        .glass(radius: 18)
-                                        .padding(.horizontal)
+                                        .glass()
+                                        .contentShape(Rectangle())
                                     }
                                     .buttonStyle(.pressable)
                                 }
                             }
-                            .padding(.bottom, 20)
+                            .padding(.horizontal, 20)
+                            .padding(.bottom, 120)
                         }
+                        .scrollIndicators(.hidden)
                     }
                 }
             }
             .navigationBarHidden(true)
+                .auroraNavigationBackground()
             .task {
                 await viewModel.fetchGroups()
                 if let userId = appState.currentUser?.id {

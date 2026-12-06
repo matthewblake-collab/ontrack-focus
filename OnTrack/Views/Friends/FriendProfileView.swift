@@ -384,11 +384,12 @@ struct InitialsCircle: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(Color(red: 0.08, green: 0.35, blue: 0.45))
+                .fill(Color(red: 0.10, green: 0.30, blue: 0.32))
             Text(initials)
-                .font(.system(size: size * 0.35, weight: .semibold))
-                .foregroundColor(.white)
+                .font(.system(size: size * 0.34, weight: .semibold))
+                .foregroundStyle(Aurora.accent)
         }
         .frame(width: size, height: size)
+        .overlay(Circle().stroke(Aurora.base, lineWidth: 2))
     }
 }

@@ -80,19 +80,16 @@ struct SupplementsView: View {
                         .padding(.bottom, 12)
 
                     // CONTENT
-                    TabView(selection: $selectedTab) {
+                    // Pages stay built and cross-fade; a paging TabView fell out of step with the switch.
+                    ZStack {
                         ProtocolView(viewModel: viewModel)
-                            .tag(0)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .auroraPage(isActive: selectedTab == 0)
                         MyStackView(viewModel: viewModel, showAddSupplement: $showAddSupplement)
-                            .tag(1)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .auroraPage(isActive: selectedTab == 1)
                         StockOverviewView(viewModel: viewModel)
-                            .tag(2)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .auroraPage(isActive: selectedTab == 2)
                     }
-                    .tabViewStyle(.page(indexDisplayMode: .never))
-                    .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.3), value: selectedTab)
+                    .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.2), value: selectedTab)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .padding(.top, 8)
@@ -650,95 +647,51 @@ struct MyStackView: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     var body: some View {
+        // Still a List so swipe-to-delete keeps working; each row draws as its own glass card.
         List {
             if viewModel.supplements.isEmpty {
                 VStack(spacing: 12) {
-                    Image(systemName: "pills.fill")
-                        .font(.system(size: 50))
-                        .foregroundStyle(.white.opacity(0.6))
-                    Text("No supplements added yet")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                    Text("Tap + to add your first supplement")
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.7))
+                    AuroraIconTile(systemName: "pills.fill")
+                    Text("No supplements yet")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(Aurora.text)
+                    Text("Add what you take and track it here.")
+                        .font(.system(size: 15))
+                        .foregroundStyle(Aurora.textSecondary)
                     Button {
                         showAddSupplement = true
                     } label: {
-                        Label("Add Supplement", systemImage: "plus.circle.fill")
-                            .fontWeight(.semibold)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(themeManager.currentTheme.gradient)
+                        Text("Add a supplement")
+                            .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(Aurora.accentInk)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .padding(.horizontal, 24)
+                            .frame(minHeight: 48)
+                            .background(Capsule().fill(Aurora.accent))
                     }
-                    .padding(.horizontal)
                     .buttonStyle(.pressable)
+                    .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 60)
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
             } else {
+                AuroraSectionLabel(text: "Everything you take", trailing: "\(viewModel.supplements.count)")
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 14, leading: 24, bottom: 4, trailing: 24))
                 ForEach(viewModel.supplements) { supplement in
-                    NavigationLink(destination: SupplementDetailView(supplement: supplement, viewModel: viewModel)) {
-                        HStack(spacing: 14) {
-                            ZStack {
-                                Circle()
-                                    .fill(themeManager.currentTheme.gradient)
-                                    .frame(width: 44, height: 44)
-                                Image(systemName: SupplementTiming(rawValue: supplement.timing)?.icon ?? "pills.fill")
-                                    .font(.system(size: 16))
-                                    .foregroundStyle(.white)
-                            }
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(supplement.name)
-                                    .font(.subheadline)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(.white)
-                                HStack(spacing: 4) {
-                                    if let dose = supplement.dose, !dose.isEmpty {
-                                        Text(dose)
-                                            .font(.caption)
-                                            .foregroundStyle(.white.opacity(0.6))
-                                        Text("·")
-                                            .font(.caption)
-                                            .foregroundStyle(.white.opacity(0.4))
-                                    }
-                                    Text(supplement.timing)
-                                        .font(.caption)
-                                        .foregroundStyle(.white.opacity(0.6))
-                                    if let qty = supplement.stockQuantity {
-                                        Text("·")
-                                            .font(.caption)
-                                            .foregroundStyle(.white.opacity(0.4))
-                                        let qtyStr = qty == qty.rounded() ? String(Int(qty)) : String(format: "%.1f", qty)
-                                        let label = supplement.stockUnits.map { "\(qtyStr) \($0)" } ?? qtyStr
-                                        HStack(spacing: 2) {
-                                            if qty < 10 {
-                                                Image(systemName: "exclamationmark.triangle.fill")
-                                                    .font(.caption2)
-                                                    .foregroundStyle(.orange)
-                                            }
-                                            Text(label)
-                                                .font(.caption)
-                                                .foregroundStyle(qty < 10 ? .orange : .white.opacity(0.6))
-                                        }
-                                    }
-                                }
-                                if supplement.inProtocol {
-                                    Text("In Protocol ✓")
-                                        .font(.caption2)
-                                        .fontWeight(.semibold)
-                                        .foregroundStyle(Aurora.accent)
-                                }
-                            }
+                    ZStack {
+                        // Invisible link: keeps List from drawing its own chevron outside the card.
+                        NavigationLink(destination: SupplementDetailView(supplement: supplement, viewModel: viewModel)) {
+                            EmptyView()
                         }
+                        .opacity(0)
+                        StackRowView(supplement: supplement)
                     }
-                    .listRowBackground(Aurora.glassFill)
-                    .listRowSeparatorTint(Color.white.opacity(0.1))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 5, leading: 20, bottom: 5, trailing: 20))
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button(role: .destructive) {
                             Task {
@@ -750,12 +703,86 @@ struct MyStackView: View {
                         }
                     }
                 }
+                Color.clear.frame(height: 100)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
             }
         }
         .listStyle(.plain)
-        .padding(.bottom, 80)
         .scrollContentBackground(.hidden)
+        .scrollIndicators(.hidden)
         .background(Color.clear)
+    }
+}
+
+/// One supplement in My Stack: timing icon tile, name, dose and timing, stock and protocol state.
+private struct StackRowView: View {
+    let supplement: Supplement
+
+    private var stockLine: (text: String, low: Bool)? {
+        guard let qty = supplement.stockQuantity else { return nil }
+        let qtyStr = qty == qty.rounded() ? String(Int(qty)) : String(format: "%.1f", qty)
+        let amount = supplement.stockUnits.map { "\(qtyStr) \($0)" } ?? qtyStr
+        return qty < 10 ? ("\(amount) left", true) : (amount, false)
+    }
+
+    private var detail: String {
+        var parts: [String] = []
+        if let dose = supplement.dose, !dose.isEmpty { parts.append(dose) }
+        parts.append(supplement.timing)
+        return parts.joined(separator: " · ")
+    }
+
+    var body: some View {
+        HStack(spacing: 14) {
+            AuroraIconTile(systemName: SupplementTiming(rawValue: supplement.timing)?.icon ?? "pills.fill")
+            VStack(alignment: .leading, spacing: 3) {
+                Text(supplement.name)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Aurora.text)
+                    .lineLimit(1)
+                Text(detail)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Aurora.textSecondary)
+                    .lineLimit(1)
+                if supplement.inProtocol || stockLine?.low == true {
+                    HStack(spacing: 6) {
+                        if supplement.inProtocol {
+                            Text("In protocol")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(Aurora.accent)
+                                .padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(Capsule().fill(Aurora.accentTint))
+                        }
+                        if let stock = stockLine, stock.low {
+                            HStack(spacing: 4) {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                Text(stock.text)
+                            }
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(Aurora.warn)
+                                .padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(Capsule().fill(Aurora.warn.opacity(0.14)))
+                        }
+                    }
+                    .padding(.top, 2)
+                }
+            }
+            Spacer(minLength: 8)
+            if let stock = stockLine, !stock.low {
+                Text(stock.text)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Aurora.textTertiary)
+            }
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Aurora.textTertiary)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .glass()
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

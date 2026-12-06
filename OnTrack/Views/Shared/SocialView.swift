@@ -8,30 +8,24 @@ struct SocialView: View {
         ZStack(alignment: .top) {
             // Background
             AuroraBackground()
-            .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 // Segment picker
-                Picker("", selection: $selectedSegment) {
-                    Text("Groups").tag(0)
-                    Text("Friends").tag(1)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
+                AuroraSegmented(options: [("Groups", 0), ("Friends", 1)], selection: $selectedSegment)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
 
-                // Content — each child has its own NavigationStack
-                TabView(selection: $selectedSegment) {
+                                // Both pages stay built; the switch cross-fades. The old paging TabView fell out of
+                // step with the switch when a tap landed mid-swipe.
+                ZStack {
                     GroupListView()
-                        .tag(0)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .auroraPage(isActive: selectedSegment == 0)
                     FriendsTabView()
-                        .tag(1)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .auroraPage(isActive: selectedSegment == 1)
                 }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                .animation(.easeInOut, value: selectedSegment)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.2), value: selectedSegment)
             }
         }
     }

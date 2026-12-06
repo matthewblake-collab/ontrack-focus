@@ -37,12 +37,12 @@ struct GroupAvatarStackView: View {
                         .foregroundColor(.white)
                 }
                 .frame(width: size, height: size)
-                .overlay(Circle().stroke(Color.white, lineWidth: 2))
+                .overlay(Circle().stroke(Aurora.base, lineWidth: 2))
                 .offset(x: CGFloat(3) * (size - 10))
                 .zIndex(0)
             }
         }
-        .frame(width: totalWidth, height: size)
+        .frame(width: totalWidth, height: size, alignment: .leading)
     }
 
     @ViewBuilder
@@ -56,7 +56,7 @@ struct GroupAvatarStackView: View {
                         .scaledToFill()
                         .frame(width: size, height: size)
                         .clipShape(Circle())
-                        .overlay(Circle().stroke(Color.white, lineWidth: 2))
+                        .overlay(Circle().stroke(Aurora.base, lineWidth: 2))
                 case .empty, .failure:
                     initialCircle(for: member)
                 @unknown default:
@@ -78,6 +78,6 @@ struct GroupAvatarStackView: View {
                 .foregroundColor(.white)
         }
         .frame(width: size, height: size)
-        .overlay(Circle().stroke(Color.white, lineWidth: 2))
+        .overlay(Circle().stroke(Aurora.base, lineWidth: 2))
     }
 }

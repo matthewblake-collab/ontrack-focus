@@ -30,25 +30,22 @@ struct FriendsTabView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            // Background
-            AuroraBackground()
+            // Background comes from SocialView behind the pager.
+            Color.clear
 
             VStack(spacing: 0) {
                 // Tab bar
-                HStack(spacing: 0) {
-                    tabButton(label: "Feed", index: 0)
-                    tabButton(label: "Friends", index: 1)
-                    tabButton(label: "Requests", index: 2)
-                }
-                .padding(.horizontal)
+                AuroraSegmented(options: [
+                    ("Feed", 0),
+                    ("Friends", 1),
+                    (friendsVM.pendingReceived.isEmpty ? "Requests" : "Requests \(friendsVM.pendingReceived.count)", 2)
+                ], selection: $selectedTab, subtle: true)
+                .padding(.horizontal, 20)
                 .padding(.top, 12)
-                .padding(.bottom, 8)
+                .padding(.bottom, 4)
 
-                Divider()
-                    .background(Color.white.opacity(0.1))
-
-                // Content
-                TabView(selection: $selectedTab) {
+                // Content: pages stay built and cross-fade (no nested paging TabView).
+                ZStack {
                     FeedView(
                         vm: feedVM,
                         friendIDs: derivedFriendIDs,
@@ -56,17 +53,13 @@ struct FriendsTabView: View {
                         currentUserDisplayName: currentUserDisplayName,
                         friendCode: friendsVM.friendCode
                     )
-                    .tag(0)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .auroraPage(isActive: selectedTab == 0)
                     friendsContent
-                        .tag(1)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .auroraPage(isActive: selectedTab == 1)
                     requestsContent
-                        .tag(2)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .auroraPage(isActive: selectedTab == 2)
                 }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                .animation(.easeInOut, value: selectedTab)
+                .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.2), value: selectedTab)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -93,37 +86,6 @@ struct FriendsTabView: View {
         }
     }
 
-    // MARK: - Tab button helper
-    @ViewBuilder
-    private func tabButton(label: String, index: Int) -> some View {
-        Button {
-            withAnimation { selectedTab = index }
-        } label: {
-            VStack(spacing: 4) {
-                HStack(spacing: 4) {
-                    Text(label)
-                        .font(.subheadline)
-                        .fontWeight(selectedTab == index ? .semibold : .regular)
-                        .foregroundColor(selectedTab == index ? .white : .white.opacity(0.4))
-                    if index == 2 && !friendsVM.pendingReceived.isEmpty {
-                        Text("\(friendsVM.pendingReceived.count)")
-                            .font(.caption2).bold()
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 2)
-                            .background(Color.red)
-                            .clipShape(Capsule())
-                    }
-                }
-                Rectangle()
-                    .fill(selectedTab == index ? Color.white : Color.clear)
-                    .frame(height: 2)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .buttonStyle(.pressable)
-    }
-
     // MARK: - Friends content
 
     var friendsContent: some View {
@@ -131,7 +93,7 @@ struct FriendsTabView: View {
             // Search bar (outside NavigationStack — stays sticky at top)
             HStack {
                 Image(systemName: "magnifyingglass")
-                    .foregroundColor(.gray)
+                    .foregroundStyle(Aurora.textTertiary)
                 TextField("Search by username or friend code", text: $searchText)
                     .foregroundColor(.white)
                     .autocapitalization(.none)
@@ -141,22 +103,28 @@ struct FriendsTabView: View {
                     }
                 if !searchText.isEmpty {
                     Button { searchText = "" } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundColor(.gray)
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(Aurora.textTertiary)
+                            .frame(width: 32, height: 44)
                     }
+                    .accessibilityLabel("Clear search")
                 }
                 Button { showFriendCode = true } label: {
-                    Image(systemName: "qrcode").foregroundColor(.white)
+                    Image(systemName: "qrcode").foregroundStyle(Aurora.text)
+                        .frame(width: 40, height: 44)
                 }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("My friend code")
                 Button { showQRScanner = true } label: {
-                    Image(systemName: "qrcode.viewfinder")
-                        .foregroundColor(.white)
+                    Image(systemName: "qrcode.viewfinder").foregroundStyle(Aurora.text)
+                        .frame(width: 40, height: 44)
                 }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Scan a friend code")
             }
-            .padding(10)
-            .background(Aurora.glassFill)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.white.opacity(0.15), lineWidth: 1.5))
-            .padding(.horizontal)
+            .padding(.leading, 14)
+            .padding(.trailing, 4)
+            .glass(radius: 22)
+            .padding(.horizontal, 20)
             .padding(.vertical, 12)
 
             // NavigationStack wraps scrollable content for friend profile navigation
@@ -184,16 +152,18 @@ struct FriendsTabView: View {
                             friendsCollapsedCard
                         }
                     }
-                    .padding(.horizontal)
+                    .padding(.horizontal, 20)
                     .padding(.bottom, 16)
 
                     FriendsPBView(friendsVM: friendsVM)
                         .padding(.vertical, 8)
-                        .glass(radius: 18)
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 16)
+                        .glass()
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 120)
                 }
+                .scrollIndicators(.hidden)
                 .navigationBarHidden(true)
+                .auroraNavigationBackground()
             }
         }
     }
@@ -205,7 +175,7 @@ struct FriendsTabView: View {
         VStack(spacing: 0) {
             // Card header — always visible
             Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
+                withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.25)) {
                     friendsExpanded.toggle()
                 }
             } label: {
@@ -217,11 +187,12 @@ struct FriendsTabView: View {
                             let p = friendship.requesterId.lowercased() == currentUserID.lowercased() ? friendship.receiver : friendship.requester
                             if let p {
                                 InitialsCircle(name: p.displayName ?? "?", size: 32)
-                                    .offset(x: CGFloat(index) * 18)
+                                    .offset(x: CGFloat(index) * 24)
+                                    .zIndex(Double(3 - index))
                             }
                         }
                     }
-                    .frame(width: CGFloat(min(previewFriends.count, 3)) * 18 + 32, alignment: .leading)
+                    .frame(width: CGFloat(max(min(previewFriends.count, 3) - 1, 0)) * 24 + 32, alignment: .leading)
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(friendsVM.friends.count) Friends")
@@ -239,7 +210,7 @@ struct FriendsTabView: View {
                         .foregroundColor(.white.opacity(0.45))
                 }
                 .padding(14)
-                .background(Aurora.glassFill)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
 
@@ -265,11 +236,11 @@ struct FriendsTabView: View {
                         }
                     }
                 }
-                .background(Aurora.glassFill)
+                .overlay(alignment: .top) { Rectangle().fill(Color.white.opacity(0.10)).frame(height: 1) }
+                .transition(.opacity)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(themeManager.currentTheme.primary.opacity(0.70), lineWidth: 1.5))
+        .glass()
     }
 
     @ViewBuilder
@@ -290,11 +261,11 @@ struct FriendsTabView: View {
             if friendsVM.activeTodayIDs.contains(profile.id.uuidString) {
                 HStack(spacing: 4) {
                     Circle()
-                        .fill(Color(red: 0.15, green: 0.75, blue: 0.45))
+                        .fill(Aurora.accent)
                         .frame(width: 7, height: 7)
                     Text("Active")
                         .font(.caption2)
-                        .foregroundColor(Color(red: 0.15, green: 0.75, blue: 0.45))
+                        .foregroundColor(Aurora.accent)
                 }
             }
             Image(systemName: "chevron.right")
@@ -303,7 +274,7 @@ struct FriendsTabView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(Aurora.glassFill)
+        .contentShape(Rectangle())
     }
 
     // MARK: - Requests content
@@ -333,22 +304,21 @@ struct FriendsTabView: View {
                     }
                 }
             }
-            .padding(.horizontal)
+            .padding(.horizontal, 20)
             .padding(.top, 8)
-            .padding(.bottom, 16)
+            .padding(.bottom, 120)
         }
+        .scrollIndicators(.hidden)
     }
 
     // MARK: - Helpers
 
     func emptyState(icon: String, message: String) -> some View {
         VStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.system(size: 40))
-                .foregroundColor(.white.opacity(0.3))
+            AuroraIconTile(systemName: icon)
             Text(message)
-                .font(.subheadline)
-                .foregroundColor(.white.opacity(0.5))
+                .font(.system(size: 15))
+                .foregroundStyle(Aurora.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .padding(.top, 40)
