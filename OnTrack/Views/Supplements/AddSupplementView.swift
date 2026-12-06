@@ -328,6 +328,7 @@ struct AddSupplementView: View {
                     .foregroundStyle(Aurora.accentInk)
             }
         }
+        .buttonStyle(.pressable)
         .background(themeManager.currentTheme.gradient)
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .disabled(viewModel.newName.isEmpty || viewModel.isLoading)
@@ -644,6 +645,7 @@ struct CustomSupplementDatePicker: View {
                 } label: {
                     Image(systemName: "chevron.left").foregroundStyle(.primary)
                 }
+                .buttonStyle(.pressable)
                 Spacer()
                 Text(monthTitle).font(.subheadline).fontWeight(.semibold)
                 Spacer()
@@ -652,6 +654,7 @@ struct CustomSupplementDatePicker: View {
                 } label: {
                     Image(systemName: "chevron.right").foregroundStyle(.primary)
                 }
+                .buttonStyle(.pressable)
             }
 
             LazyVGrid(columns: columns, spacing: 8) {

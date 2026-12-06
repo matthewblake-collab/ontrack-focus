@@ -76,6 +76,7 @@ struct StreakCelebrationView: View {
                     .background(themeManager.currentTheme.gradient)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
             }
+            .buttonStyle(.pressable)
             .padding(.horizontal, 32)
             .padding(.bottom, 48)
             .accessibilityLabel("Keep going — dismiss streak milestone")

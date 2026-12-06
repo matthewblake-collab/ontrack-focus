@@ -165,6 +165,7 @@ struct SignInView: View {
                             )
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                         }
+                        .buttonStyle(.pressable)
                         .disabled(viewModel.isLoading)
 
                         // Face ID / Touch ID fallback (shown only when biometric is enrolled)
@@ -182,6 +183,7 @@ struct SignInView: View {
                                 .foregroundStyle(.white.opacity(0.8))
                                 .font(.subheadline)
                             }
+                            .buttonStyle(.pressable)
                             .disabled(viewModel.isLoading)
                         }
 

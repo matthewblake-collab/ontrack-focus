@@ -335,6 +335,7 @@ struct GroupChatView: View {
                                   ))
                         )
                 }
+                .buttonStyle(.pressable)
                 .disabled(vm.inputText.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             .padding(.horizontal)

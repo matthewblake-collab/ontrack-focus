@@ -75,6 +75,7 @@ struct AddHabitView: View {
                                         }
                                         .padding(.vertical, 10)
                                     }
+                                    .buttonStyle(.pressable)
                                     if freq != HabitFrequency.allCases.last {
                                         Divider()
                                     }
@@ -99,6 +100,7 @@ struct AddHabitView: View {
                                                 .foregroundColor(selectedDays.contains(day) ? .white : .primary)
                                                 .clipShape(Circle())
                                         }
+                                        .buttonStyle(.pressable)
                                     }
                                 }
                             }
@@ -138,6 +140,7 @@ struct AddHabitView: View {
                                     }
                                     .padding(.vertical, 10)
                                 }
+                                .buttonStyle(.pressable)
                                 if !userGroups.isEmpty {
                                     Divider()
                                 }
@@ -155,6 +158,7 @@ struct AddHabitView: View {
                                         }
                                         .padding(.vertical, 10)
                                     }
+                                    .buttonStyle(.pressable)
                                     if group.id != userGroups.last?.id {
                                         Divider()
                                     }

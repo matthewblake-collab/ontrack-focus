@@ -101,7 +101,7 @@ struct SessionListView: View {
                             .pickerStyle(.segmented)
                         }
                     }
-                    .listRowBackground(themeManager.cardColour())
+                    .listRowBackground(Aurora.glassFill)
 
                     if filteredSessions.isEmpty {
                         Section {
@@ -116,14 +116,14 @@ struct SessionListView: View {
                             .frame(maxWidth: .infinity)
                             .padding()
                         }
-                        .listRowBackground(themeManager.cardColour())
+                        .listRowBackground(Aurora.glassFill)
                     } else {
                         // STANDALONE SESSIONS
                         ForEach(standaloneSessions) { session in
                             NavigationLink(destination: SessionDetailView(session: session, group: group)) {
                                 SessionRowView(session: session)
                             }
-                            .listRowBackground(themeManager.cardColour())
+                            .listRowBackground(Aurora.glassFill)
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 if session.createdBy == appState.currentUser?.id && session.status == "upcoming" {
                                     Button(role: .destructive) {
@@ -171,7 +171,7 @@ struct SessionListView: View {
                                         .padding(.vertical, 4)
                                     }
                                     .buttonStyle(.pressable)
-                                    .listRowBackground(themeManager.cardColour())
+                                    .listRowBackground(Aurora.glassFill)
 
                                     if expandedSeries.contains(seriesId) {
                                         ForEach(sessions) { session in
@@ -179,7 +179,7 @@ struct SessionListView: View {
                                                 SessionRowView(session: session)
                                                     .padding(.leading, 12)
                                             }
-                                            .listRowBackground(themeManager.cardColour())
+                                            .listRowBackground(Aurora.glassFill)
                                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                                 if session.createdBy == appState.currentUser?.id && session.status == "upcoming" {
                                                     Button(role: .destructive) {
@@ -192,7 +192,7 @@ struct SessionListView: View {
                                         }
                                     }
                                 }
-                                .listRowBackground(themeManager.cardColour())
+                                .listRowBackground(Aurora.glassFill)
                             }
                         }
                     }

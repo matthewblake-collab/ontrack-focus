@@ -66,7 +66,7 @@ struct SupplementDetailView: View {
                     }
                 }
             }
-            .listRowBackground(themeManager.cardColour())
+            .listRowBackground(Aurora.glassFill)
 
             // Bug 1: Share a single supplement's full protocol via the shared_stacks
             // codepath (1-element array, name = "<supp.name> protocol").
@@ -88,7 +88,7 @@ struct SupplementDetailView: View {
                     Text(err).font(.caption).foregroundStyle(.red)
                 }
             }
-            .listRowBackground(themeManager.cardColour())
+            .listRowBackground(Aurora.glassFill)
 
             Section {
                 Button(role: .destructive) {
@@ -101,7 +101,7 @@ struct SupplementDetailView: View {
                     Label("Remove Supplement", systemImage: "trash")
                 }
             }
-            .listRowBackground(themeManager.cardColour())
+            .listRowBackground(Aurora.glassFill)
         }
         .themedList(themeManager)
         .navigationTitle(supplement.name)

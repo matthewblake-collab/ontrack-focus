@@ -138,7 +138,7 @@ struct HabitDetailView: View {
             .padding(.vertical, 8)
         }
         .padding(.vertical, 16)
-        .background(themeManager.cardColour())
+        .background(Aurora.glassFill)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .padding(.horizontal)
     }
@@ -157,6 +157,7 @@ struct HabitDetailView: View {
                         .fontWeight(.semibold)
                         .foregroundColor(themeManager.currentTheme.primary)
                 }
+                .buttonStyle(.pressable)
             }
             .padding(.horizontal)
 
@@ -198,7 +199,7 @@ struct HabitDetailView: View {
             }
         }
         .padding(.vertical, 16)
-        .background(themeManager.cardColour())
+        .background(Aurora.glassFill)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .padding(.horizontal)
     }
@@ -213,7 +214,7 @@ struct HabitDetailView: View {
                 .padding(.horizontal)
         }
         .padding(.vertical, 16)
-        .background(themeManager.cardColour())
+        .background(Aurora.glassFill)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .padding(.horizontal)
     }
@@ -299,6 +300,7 @@ struct InviteFriendsToHabitView: View {
                     .background(Aurora.glowGreen)
                     .cornerRadius(8)
             }
+            .buttonStyle(.pressable)
         }
     }
 }
@@ -455,6 +457,7 @@ struct HabitCalendarGrid: View {
                         .foregroundColor(themeManager.currentTheme.primary)
                         .frame(width: 32, height: 32)
                 }
+                .buttonStyle(.pressable)
                 Spacer()
                 Text(periodLabel)
                     .font(.caption)
@@ -467,6 +470,7 @@ struct HabitCalendarGrid: View {
                         .foregroundColor(isAtCurrentWindow ? .secondary.opacity(0.4) : themeManager.currentTheme.primary)
                         .frame(width: 32, height: 32)
                 }
+                .buttonStyle(.pressable)
                 .disabled(isAtCurrentWindow)
                 if !isAtCurrentWindow {
                     Button {
@@ -481,6 +485,7 @@ struct HabitCalendarGrid: View {
                             .background(themeManager.currentTheme.primary.opacity(0.12))
                             .clipShape(Capsule())
                     }
+                    .buttonStyle(.pressable)
                 }
             }
             HStack(spacing: 4) {

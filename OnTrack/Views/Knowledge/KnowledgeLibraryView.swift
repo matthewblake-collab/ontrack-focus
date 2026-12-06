@@ -285,6 +285,7 @@ struct KnowledgeDisclaimerView: View {
                         )
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
+                .buttonStyle(.pressable)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }

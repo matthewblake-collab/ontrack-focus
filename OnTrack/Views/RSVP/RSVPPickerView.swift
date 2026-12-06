@@ -259,6 +259,7 @@ struct SessionLifecycleCard: View {
                         .foregroundColor(attended == true ? .green : .white.opacity(0.6))
                         .font(.title2)
                 }
+                .buttonStyle(.pressable)
             } else {
                 ZStack {
                     Circle()

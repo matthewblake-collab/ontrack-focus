@@ -169,6 +169,7 @@ struct NotificationsView: View {
                                                         .background(Capsule().fill(Aurora.accent))
                                                         .contentShape(Capsule())
                                                 }
+                                                .buttonStyle(.pressable)
 
                                                 Button {
                                                     Task {
@@ -185,6 +186,7 @@ struct NotificationsView: View {
                                                         .background(Capsule().fill(Color.white.opacity(0.10)))
                                                         .contentShape(Capsule())
                                                 }
+                                                .buttonStyle(.pressable)
                                             }
                                         }
                                         .padding(14)
@@ -232,6 +234,7 @@ struct NotificationsView: View {
                                                         .background(Capsule().fill(Aurora.accent))
                                                         .contentShape(Capsule())
                                                 }
+                                                .buttonStyle(.pressable)
 
                                                 Button {
                                                     Task {
@@ -248,6 +251,7 @@ struct NotificationsView: View {
                                                         .background(Capsule().fill(Color.white.opacity(0.10)))
                                                         .contentShape(Capsule())
                                                 }
+                                                .buttonStyle(.pressable)
                                             }
                                         }
                                         .padding(14)
@@ -294,6 +298,7 @@ struct NotificationsView: View {
                                                         .background(Capsule().fill(Aurora.accent))
                                                         .contentShape(Capsule())
                                                 }
+                                                .buttonStyle(.pressable)
 
                                                 Button {
                                                     Task {
@@ -310,6 +315,7 @@ struct NotificationsView: View {
                                                         .background(Capsule().fill(Color.white.opacity(0.10)))
                                                         .contentShape(Capsule())
                                                 }
+                                                .buttonStyle(.pressable)
                                             }
                                         }
                                         .padding(14)

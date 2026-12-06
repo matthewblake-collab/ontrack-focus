@@ -178,6 +178,7 @@ struct EditSupplementView: View {
                                 .foregroundStyle(Aurora.accentInk)
                         }
                     }
+                    .buttonStyle(.pressable)
                     .background(themeManager.currentTheme.gradient)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .disabled(viewModel.newName.isEmpty || viewModel.isLoading)

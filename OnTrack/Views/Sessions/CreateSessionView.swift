@@ -235,6 +235,7 @@ struct CreateSessionView: View {
                                 .foregroundStyle(Aurora.accentInk)
                         }
                     }
+                    .buttonStyle(.pressable)
                     .background(themeManager.currentTheme.gradient)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .disabled(viewModel.newTitle.isEmpty || viewModel.isLoading || (viewModel.recurrenceRule == .custom && viewModel.customDates.isEmpty))
@@ -403,6 +404,7 @@ struct CustomDatePickerView: View {
                     Image(systemName: "chevron.left")
                         .foregroundStyle(.primary)
                 }
+                .buttonStyle(.pressable)
 
                 Spacer()
 
@@ -418,6 +420,7 @@ struct CustomDatePickerView: View {
                     Image(systemName: "chevron.right")
                         .foregroundStyle(.primary)
                 }
+                .buttonStyle(.pressable)
             }
 
             LazyVGrid(columns: columns, spacing: 8) {

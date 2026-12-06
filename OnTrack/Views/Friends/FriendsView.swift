@@ -29,6 +29,7 @@ struct FriendsView: View {
                         .foregroundColor(.white)
                         .font(.title3)
                 }
+                .buttonStyle(.pressable)
             }
             .padding(.horizontal)
             .padding(.top, 8)
@@ -89,6 +90,7 @@ struct FriendsView: View {
                                     .frame(height: 2)
                             }
                         }
+                        .buttonStyle(.pressable)
                         .frame(maxWidth: .infinity)
                     }
                 }
@@ -112,9 +114,6 @@ struct FriendsView: View {
         .task {
             await viewModel.fetchFriends(userId: currentUserId)
             await viewModel.fetchOrCreateFriendCode(userId: currentUserId)
-        }
-        .onAppear {
-            Task { await viewModel.fetchFriends(userId: currentUserId) }
         }
         .sheet(isPresented: $showFriendCode) {
             FriendCodeSheet(code: viewModel.friendCode)
@@ -293,6 +292,7 @@ struct FriendRow: View {
                 Image(systemName: "person.fill.xmark")
                     .foregroundColor(.white.opacity(0.4))
             }
+            .buttonStyle(.pressable)
         }
         .padding(12)
         .background(Aurora.glassFill)
@@ -331,6 +331,7 @@ struct FriendRequestRow: View {
                     .background(Color.red.opacity(0.15))
                     .clipShape(Circle())
             }
+            .buttonStyle(.pressable)
             Button {
                 Task {
                     let otherId = friendship.requesterId
@@ -344,6 +345,7 @@ struct FriendRequestRow: View {
                     .background(Aurora.accent.opacity(0.15))
                     .clipShape(Circle())
             }
+            .buttonStyle(.pressable)
         }
         .padding(12)
         .background(Aurora.glassFill)
@@ -372,6 +374,7 @@ struct PendingSentRow: View {
                 Image(systemName: "xmark")
                     .foregroundColor(.white.opacity(0.4))
             }
+            .buttonStyle(.pressable)
         }
         .padding(12)
         .background(Aurora.glassFill)
@@ -423,6 +426,7 @@ struct SearchResultRow: View {
                         )
                         .cornerRadius(8)
                 }
+                .buttonStyle(.pressable)
             }
         }
         .padding(12)
@@ -490,6 +494,7 @@ struct FriendCodeSheet: View {
                             .background(Aurora.glassFill)
                             .cornerRadius(12)
                     }
+                    .buttonStyle(.pressable)
                     Button {
                         showShare = true
                     } label: {
@@ -501,6 +506,7 @@ struct FriendCodeSheet: View {
                             .background(Aurora.glassFill)
                             .cornerRadius(12)
                     }
+                    .buttonStyle(.pressable)
                 }
 
                 Button("Done") { dismiss() }

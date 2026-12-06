@@ -80,6 +80,7 @@ struct EditSessionView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
                         }
                     }
+                    .buttonStyle(.pressable)
                     .disabled(viewModel.newTitle.isEmpty || viewModel.isLoading)
                     .padding(.horizontal)
                 }

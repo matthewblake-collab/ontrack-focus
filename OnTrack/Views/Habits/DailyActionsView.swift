@@ -376,6 +376,7 @@ struct DailyActionsView: View {
                                 .padding()
                                 .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.1)))
                         }
+                        .buttonStyle(.pressable)
 
                         Button {
                             Task {
@@ -392,6 +393,7 @@ struct DailyActionsView: View {
                                 .padding()
                                 .background(RoundedRectangle(cornerRadius: 12).fill(Color(red: 1.0, green: 0.84, blue: 0.0)))
                         }
+                        .buttonStyle(.pressable)
                     }
                 }
                 .padding(24)
@@ -520,6 +522,7 @@ struct DailyActionsView: View {
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .padding(.vertical, 10)
                     }
+                    .buttonStyle(.pressable)
                 }
             }
             AppleHealthCard()
@@ -618,9 +621,6 @@ struct DailyActionsView: View {
             .onChange(of: selectedDate) {
                 showCompleted = false
                 Task { await loadAttendance() }
-            }
-            .onAppear {
-                Task { await sessionVM.fetchAllSessions() }
             }
             .task {
                 // Bug 4: parallelise the 10-call serial fetch chain.
@@ -729,6 +729,7 @@ struct DailyActionsView: View {
                         .frame(width: Aurora.tapTarget, height: Aurora.tapTarget)
                         .background(Circle().fill(Aurora.accent))
                 }
+                .buttonStyle(.pressable)
                 .accessibilityLabel("Add habit or challenge")
             }
         }

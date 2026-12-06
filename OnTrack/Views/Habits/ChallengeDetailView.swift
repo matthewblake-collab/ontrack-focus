@@ -68,6 +68,7 @@ struct ChallengeDetailView: View {
                                     .padding(.vertical, 14)
                                     .background(RoundedRectangle(cornerRadius: 12).fill(Aurora.glassFill).overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(gold.opacity(0.4), lineWidth: 1)))
                             }
+                            .buttonStyle(.pressable)
 
                             Button {
                                 showDeleteConfirm = true
@@ -79,6 +80,7 @@ struct ChallengeDetailView: View {
                                     .padding(.vertical, 14)
                                     .background(RoundedRectangle(cornerRadius: 12).fill(Aurora.glassFill).overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.red.opacity(0.4), lineWidth: 1)))
                             }
+                            .buttonStyle(.pressable)
                         }
                         .padding(.horizontal)
                     }

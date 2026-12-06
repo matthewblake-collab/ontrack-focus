@@ -16,7 +16,7 @@ struct StatsView: View {
                         Spacer()
                     }
                 }
-                .listRowBackground(themeManager.cardColour())
+                .listRowBackground(Aurora.glassFill)
             } else if viewModel.memberStats.isEmpty {
                 Section {
                     VStack(spacing: 12) {
@@ -33,7 +33,7 @@ struct StatsView: View {
                     .frame(maxWidth: .infinity)
                     .padding()
                 }
-                .listRowBackground(themeManager.cardColour())
+                .listRowBackground(Aurora.glassFill)
             } else {
                 Section("Leaderboard") {
                     ForEach(Array(viewModel.memberStats.enumerated()), id: \.element.id) { index, member in
@@ -79,7 +79,7 @@ struct StatsView: View {
                         .buttonStyle(.pressable)
                     }
                 }
-                .listRowBackground(themeManager.cardColour())
+                .listRowBackground(Aurora.glassFill)
             }
         }
         .themedList(themeManager)
@@ -126,25 +126,25 @@ struct MemberStatsDetailView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                 }
-                .listRowBackground(themeManager.cardColour())
+                .listRowBackground(Aurora.glassFill)
 
                 Section("Attendance") {
                     StatRow(label: "Sessions Attended", value: "\(member.attended) / \(member.totalSessions)")
                     StatRow(label: "Attendance Rate", value: member.attendanceRateText, valueColor: attendanceColor(rate: member.attendanceRate))
                 }
-                .listRowBackground(themeManager.cardColour())
+                .listRowBackground(Aurora.glassFill)
 
                 Section("Streaks") {
                     StatRow(label: "Current Streak", value: "\(member.currentStreak) 🔥", valueColor: member.currentStreak > 0 ? .orange : .secondary)
                     StatRow(label: "Longest Streak", value: "\(member.longestStreak)")
                 }
-                .listRowBackground(themeManager.cardColour())
+                .listRowBackground(Aurora.glassFill)
 
                 Section("RSVP") {
                     StatRow(label: "RSVP Accuracy", value: member.rsvpAccuracyText, valueColor: member.rsvpGoingCount > 0 ? rsvpColor(rate: member.rsvpAccuracy) : .secondary)
                     StatRow(label: "Times Said Going", value: "\(member.rsvpGoingCount)")
                 }
-                .listRowBackground(themeManager.cardColour())
+                .listRowBackground(Aurora.glassFill)
             }
             .themedList(themeManager)
             .navigationTitle("Stats")

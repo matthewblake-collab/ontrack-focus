@@ -278,6 +278,7 @@ struct DailyCheckInView: View {
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
+                    .buttonStyle(.pressable)
                     .disabled(!vm.canSubmit)
                     .padding(.horizontal)
                     .padding(.bottom, 40)

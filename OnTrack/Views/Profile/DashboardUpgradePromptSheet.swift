@@ -65,6 +65,7 @@ struct DashboardUpgradePromptSheet: View {
                                 .foregroundStyle(.black)
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
                         }
+                        .buttonStyle(.pressable)
                     }
                     .padding(16)
                 }

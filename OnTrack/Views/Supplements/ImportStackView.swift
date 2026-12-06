@@ -112,6 +112,7 @@ struct ImportStackView: View {
                 .foregroundStyle(Aurora.accentInk)
             }
         }
+        .buttonStyle(.pressable)
         .background(code.count == 6 ? AnyShapeStyle(themeManager.currentTheme.gradient) : AnyShapeStyle(Color.gray.opacity(0.3)))
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .disabled(code.count != 6 || isLoading)
@@ -225,6 +226,7 @@ struct ImportStackView: View {
                     .foregroundStyle(Aurora.accentInk)
                 }
             }
+            .buttonStyle(.pressable)
             .background(selectedIds.isEmpty ? AnyShapeStyle(Color.gray.opacity(0.3)) : AnyShapeStyle(themeManager.currentTheme.gradient))
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .disabled(selectedIds.isEmpty || isImporting)

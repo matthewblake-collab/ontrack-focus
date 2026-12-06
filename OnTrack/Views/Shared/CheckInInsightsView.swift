@@ -141,7 +141,7 @@ struct CheckInInsightsView: View {
                     .foregroundStyle(.secondary)
             }
             .padding()
-            .background(themeManager.cardColour())
+            .background(Aurora.glassFill)
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .padding(.horizontal)
         }
@@ -166,7 +166,7 @@ struct CheckInInsightsView: View {
             Spacer()
         }
         .padding()
-        .background(themeManager.cardColour())
+        .background(Aurora.glassFill)
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .padding(.horizontal)
     }
@@ -269,7 +269,7 @@ struct CheckInInsightsView: View {
             }
         }
         .padding()
-        .background(themeManager.cardColour())
+        .background(Aurora.glassFill)
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .padding(.horizontal)
     }

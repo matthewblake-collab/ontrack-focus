@@ -46,7 +46,7 @@ struct AttendanceView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
             }
-            .listRowBackground(themeManager.cardColour())
+            .listRowBackground(Aurora.glassFill)
 
             Section("Members") {
                 if viewModel.isLoading {
@@ -92,7 +92,7 @@ struct AttendanceView: View {
                     }
                 }
             }
-            .listRowBackground(themeManager.cardColour())
+            .listRowBackground(Aurora.glassFill)
 
             if let error = viewModel.errorMessage {
                 Section {
@@ -100,7 +100,7 @@ struct AttendanceView: View {
                         .foregroundStyle(.red)
                         .font(.caption)
                 }
-                .listRowBackground(themeManager.cardColour())
+                .listRowBackground(Aurora.glassFill)
             }
         }
         .themedList(themeManager)

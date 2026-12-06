@@ -134,6 +134,7 @@ struct EditChallengeView: View {
                             .padding()
                             .foregroundStyle(Color(red: 0.10, green: 0.07, blue: 0.0))
                     }
+                    .buttonStyle(.pressable)
                     .background(RoundedRectangle(cornerRadius: 12).fill(gold))
                     .disabled(title.isEmpty)
                     .opacity(title.isEmpty ? 0.4 : 1.0)

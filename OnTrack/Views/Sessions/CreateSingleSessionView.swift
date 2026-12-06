@@ -120,6 +120,7 @@ struct CreateSingleSessionView: View {
                                 .foregroundStyle(Aurora.accentInk)
                         }
                     }
+                    .buttonStyle(.pressable)
                     .background(themeManager.currentTheme.gradient)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .disabled(viewModel.newTitle.isEmpty || viewModel.isLoading || (viewModel.recurrenceRule == .custom && viewModel.customDates.isEmpty))

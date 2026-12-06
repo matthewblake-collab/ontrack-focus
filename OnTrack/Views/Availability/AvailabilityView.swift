@@ -41,8 +41,9 @@ struct AvailabilityView: View {
                 } label: {
                     Label("Add Availability", systemImage: "plus.circle")
                 }
+                .buttonStyle(.pressable)
             }
-            .listRowBackground(themeManager.cardColour())
+            .listRowBackground(Aurora.glassFill)
 
             Section("Group Availability (\(Set(viewModel.windows.map { $0.userId }).count) members)") {
                 if viewModel.windows.isEmpty {
@@ -61,7 +62,7 @@ struct AvailabilityView: View {
                     }
                 }
             }
-            .listRowBackground(themeManager.cardColour())
+            .listRowBackground(Aurora.glassFill)
 
             if let error = viewModel.errorMessage {
                 Section {
@@ -69,7 +70,7 @@ struct AvailabilityView: View {
                         .foregroundStyle(.red)
                         .font(.caption)
                 }
-                .listRowBackground(themeManager.cardColour())
+                .listRowBackground(Aurora.glassFill)
             }
         }
         .themedList(themeManager)

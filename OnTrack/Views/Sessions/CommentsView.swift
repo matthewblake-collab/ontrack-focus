@@ -83,6 +83,7 @@ struct CommentsView: View {
                             : Aurora.glowGreen
                         )
                 }
+                .buttonStyle(.pressable)
                 .disabled(viewModel.newComment.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             .padding()

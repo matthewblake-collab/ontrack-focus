@@ -108,6 +108,7 @@ struct SessionDetailView: View {
                                 .foregroundStyle(reminderSet ? Aurora.accent : .white)
                         }
                     }
+                    .buttonStyle(.pressable)
                     .confirmationDialog("Set Reminder", isPresented: $showReminderOptions) {
                         Button("1 hour before") {
                             NotificationManager.shared.scheduleSessionReminder(session: session, minutesBefore: 60)
@@ -195,6 +196,7 @@ struct SessionDetailView: View {
                                 .glass(radius: 18)
                                 .padding(.horizontal, 16)
                         }
+                        .buttonStyle(.pressable)
 
                         if session.seriesId != nil {
                             Button(role: .destructive) {
@@ -206,6 +208,7 @@ struct SessionDetailView: View {
                                     .glass(radius: 18)
                                     .padding(.horizontal, 16)
                             }
+                            .buttonStyle(.pressable)
                             .padding(.top, 1)
                         }
                     }

@@ -69,6 +69,7 @@ struct SignUpView: View {
                                 .foregroundStyle(Aurora.accentInk)
                         }
                     }
+                    .buttonStyle(.pressable)
                     .background(Aurora.accent)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .disabled(viewModel.isLoading)

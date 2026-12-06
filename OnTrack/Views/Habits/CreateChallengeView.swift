@@ -216,6 +216,7 @@ struct CreateChallengeView: View {
                             .padding()
                             .foregroundStyle(Color(red: 0.10, green: 0.07, blue: 0.0))
                     }
+                    .buttonStyle(.pressable)
                     .background(
                         RoundedRectangle(cornerRadius: 12)
                             .fill(gold)

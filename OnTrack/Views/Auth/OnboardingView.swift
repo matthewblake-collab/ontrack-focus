@@ -77,6 +77,7 @@ struct OnboardingView: View {
                             .foregroundStyle(Aurora.accentInk)
                     }
                 }
+                .buttonStyle(.pressable)
                 .background(themeManager.currentTheme.gradient)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
                 .disabled(isLoading)

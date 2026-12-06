@@ -36,6 +36,7 @@ struct ActivitySummaryView: View {
                             .foregroundStyle(.white.opacity(0.4))
                             .font(.system(size: 22))
                     }
+                    .buttonStyle(.pressable)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
@@ -92,6 +93,7 @@ struct ActivitySummaryView: View {
                         )
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
+                .buttonStyle(.pressable)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
             }

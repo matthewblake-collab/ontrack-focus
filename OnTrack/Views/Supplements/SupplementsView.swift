@@ -534,7 +534,7 @@ struct ManageProtocolSheet: View {
                             HStack(spacing: 14) {
                                 ZStack {
                                     Circle()
-                                        .fill(themeManager.cardColour())
+                                        .fill(Aurora.glassFill)
                                         .frame(width: 40, height: 40)
                                     Image(systemName: SupplementTiming(rawValue: supplement.timing)?.icon ?? "pills.fill")
                                         .font(.system(size: 16))
@@ -587,7 +587,7 @@ struct ManageProtocolSheet: View {
                             HStack(spacing: 14) {
                                 ZStack {
                                     Circle()
-                                        .fill(themeManager.cardColour())
+                                        .fill(Aurora.glassFill)
                                         .frame(width: 40, height: 40)
                                     Image(systemName: SupplementTiming(rawValue: supplement.timing)?.icon ?? "pills.fill")
                                         .font(.system(size: 16))

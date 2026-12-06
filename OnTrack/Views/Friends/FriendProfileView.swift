@@ -272,6 +272,7 @@ struct FriendProfileView: View {
             .foregroundColor(.white)
             .clipShape(RoundedRectangle(cornerRadius: 14))
         }
+        .buttonStyle(.pressable)
         .disabled(vm.alreadyCheeredToday)
     }
 
@@ -292,6 +293,7 @@ struct FriendProfileView: View {
                 .foregroundColor(Color.red.opacity(0.8))
                 .clipShape(RoundedRectangle(cornerRadius: 14))
         }
+        .buttonStyle(.pressable)
     }
 
     // MARK: - Helpers

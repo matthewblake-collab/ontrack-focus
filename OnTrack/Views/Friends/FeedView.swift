@@ -137,6 +137,7 @@ struct FeedView: View {
                                     .stroke(Color(red: 0.15, green: 0.55, blue: 0.38), lineWidth: 1)
                             )
                     }
+                    .buttonStyle(.pressable)
                 }
                 if item.type != .personalBest {
                     Button {
@@ -153,6 +154,7 @@ struct FeedView: View {
                             )
                             .font(.system(size: 16))
                     }
+                    .buttonStyle(.pressable)
                 }
             }
         }

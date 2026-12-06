@@ -171,6 +171,7 @@ struct ShareStackView: View {
                 .foregroundStyle(Aurora.accentInk)
             }
         }
+        .buttonStyle(.pressable)
         .background(selectedIds.isEmpty || stackName.isEmpty ? AnyShapeStyle(Color.gray.opacity(0.3)) : AnyShapeStyle(themeManager.currentTheme.gradient))
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .disabled(selectedIds.isEmpty || stackName.isEmpty || isSharing)
@@ -227,6 +228,7 @@ struct ShareStackView: View {
                     .background(themeManager.currentTheme.gradient)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
+                .buttonStyle(.pressable)
 
                 Button {
                     UIPasteboard.general.string = "ontrack://stack/\(code)"
@@ -241,6 +243,7 @@ struct ShareStackView: View {
                     .background(themeManager.currentTheme.primary.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
+                .buttonStyle(.pressable)
 
                 Button("Done") { dismiss() }
                     .foregroundStyle(.secondary)

@@ -265,6 +265,7 @@ struct GroupDetailView: View {
                             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.red.opacity(0.60), lineWidth: 1.5))
                             .padding(.horizontal)
                         }
+                        .buttonStyle(.pressable)
 
                         if let error = errorMessage {
                             Text(error)
@@ -412,6 +413,7 @@ struct GroupDetailView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .padding(.horizontal)
             }
+            .buttonStyle(.pressable)
 
             if showMembers {
                 if isLoading {
@@ -470,6 +472,7 @@ struct GroupDetailView: View {
                                             .clipShape(Capsule())
                                             .overlay(Capsule().strokeBorder(Color.white.opacity(0.2), lineWidth: 1))
                                         }
+                                        .buttonStyle(.pressable)
                                     }
                                 }
                                 .padding(.horizontal)
@@ -1013,6 +1016,7 @@ private struct InviteMembersSheet: View {
                                     Image(systemName: "doc.on.doc")
                                         .foregroundStyle(.white.opacity(0.7))
                                 }
+                                .buttonStyle(.pressable)
                                 Button {
                                     shareItems = ["Join my group \"\(group.name)\" on OnTrack Focus! Add me with friend code #\(friendsViewModel.friendCode) to get an invite!"]
                                     showFriendShareSheet = true
@@ -1020,6 +1024,7 @@ private struct InviteMembersSheet: View {
                                     Image(systemName: "square.and.arrow.up")
                                         .foregroundStyle(.white.opacity(0.7))
                                 }
+                                .buttonStyle(.pressable)
                             }
                             .padding(14)
                             .background(Aurora.glassFill)
