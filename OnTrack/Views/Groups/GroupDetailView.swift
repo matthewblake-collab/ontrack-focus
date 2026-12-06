@@ -17,6 +17,10 @@ struct GroupDetailView: View {
     @State private var showInviteMembers = false
     @State private var showMembers = false
     @State private var showLeaveAlert = false
+    @State private var showDeleteConfirm = false
+    /// True only after group_members has been fetched successfully. Until then `members` is empty, which
+    /// used to read as "sole member" and deleted the whole group on a Leave tap.
+    @State private var membersLoaded = false
     @State private var showAssignAdminSheet = false
     @State private var showDeleteError = false
     @State private var deleteErrorMessage = ""
@@ -62,7 +66,7 @@ struct GroupDetailView: View {
                         AsyncImage(url: url) { image in
                             image.resizable().scaledToFill()
                         } placeholder: {
-                            themeManager.currentTheme.gradient
+                            AuroraSheetBackground()
                         }
                         .frame(width: geo.size.width, height: geo.size.height)
                         .clipped()
@@ -73,9 +77,12 @@ struct GroupDetailView: View {
                             .frame(width: geo.size.width, height: geo.size.height)
                             .clipped()
                     } else {
-                        themeManager.currentTheme.gradient
+                        AuroraSheetBackground()
                     }
-                    Color.black.opacity(0.45)
+                    // Dim only a cover photo so text stays readable; the Aurora backdrop is already dark.
+                    if (coverImageURL ?? group.coverImageURL) != nil || coverImageData != nil {
+                        Color.black.opacity(0.45)
+                    }
                 }
             }
             .ignoresSafeArea()
@@ -243,10 +250,11 @@ struct GroupDetailView: View {
 
                         // 5. LEAVE GROUP
                         Button {
+                            guard membersLoaded else { return }
                             if isAdmin {
                                 if members.count <= 1 {
-                                    // Sole member — skip the alert, just delete
-                                    Task { await deleteGroup() }
+                                    // Sole member: deleting is the only way out, but always ask first.
+                                    showDeleteConfirm = true
                                 } else {
                                     showLeaveAlert = true
                                 }
@@ -266,6 +274,8 @@ struct GroupDetailView: View {
                             .padding(.horizontal)
                         }
                         .buttonStyle(.pressable)
+                        .disabled(!membersLoaded)
+                        .opacity(membersLoaded ? 1 : 0.4)
 
                         if let error = errorMessage {
                             Text(error)
@@ -337,10 +347,16 @@ struct GroupDetailView: View {
         }
         .alert("You're the group admin", isPresented: $showLeaveAlert) {
             Button("Assign New Admin") { showAssignAdminSheet = true }
-            Button("Delete Group", role: .destructive) { Task { await deleteGroup() } }
+            Button("Delete Group", role: .destructive) { showDeleteConfirm = true }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Before leaving, choose what happens to the group.")
+        }
+        .alert("Delete \(group.name)?", isPresented: $showDeleteConfirm) {
+            Button("Delete Group", role: .destructive) { Task { await deleteGroup() } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This removes the group, its sessions and its chat for every member. It can't be undone.")
         }
         .alert("Delete Failed", isPresented: $showDeleteError) {
             Button("OK", role: .cancel) {}
@@ -538,6 +554,7 @@ struct GroupDetailView: View {
                 .execute()
                 .value
             self.members = fetchedMembers
+            self.membersLoaded = true
 
             let userIds = fetchedMembers.map { $0.userId.uuidString }
             let fetchedProfiles: [Profile] = try await supabase
@@ -650,11 +667,9 @@ struct GroupDetailView: View {
         errorMessage = nil
         guard let userId = appState.currentUser?.id else { return }
 
-        // If this user is the only member, just delete the group entirely
-        if members.count <= 1 {
-            await deleteGroup()
-            return
-        }
+        // Leaving never deletes the group. Deleting only happens through deleteGroup(), behind a confirmation.
+        // An unloaded member list is empty, so refuse rather than guess.
+        guard membersLoaded, members.count > 1 else { return }
 
         do {
             try await supabase
@@ -966,7 +981,7 @@ private struct InviteMembersSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color(red: 0.03, green: 0.05, blue: 0.07).ignoresSafeArea()
+                AuroraBackground()
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
@@ -1088,10 +1103,10 @@ private struct InviteMembersSheet: View {
                 Text(alreadySent ? "Invited ✓" : "Invite")
                     .font(.caption)
                     .fontWeight(.semibold)
-                    .foregroundStyle(alreadySent ? .white.opacity(0.4) : .white)
+                    .foregroundStyle(alreadySent ? .white.opacity(0.4) : Aurora.accentInk)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 7)
-                    .background(alreadySent ? Color.white.opacity(0.08) : Color(red: 0.2, green: 0.5, blue: 0.9))
+                    .background(alreadySent ? Color.white.opacity(0.08) : Aurora.accent)
                     .clipShape(Capsule())
             }
             .buttonStyle(.pressable)
