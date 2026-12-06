@@ -53,8 +53,7 @@ struct FriendsView: View {
                 }
             }
             .padding(10)
-            .background(Aurora.glassFill)
-            .cornerRadius(12)
+            .glass(radius: Aurora.radiusTile)
             .padding(.horizontal)
             .padding(.bottom, 12)
 
@@ -295,8 +294,7 @@ struct FriendRow: View {
             .buttonStyle(.pressable)
         }
         .padding(12)
-        .background(Aurora.glassFill)
-        .cornerRadius(12)
+        .glass(radius: Aurora.radiusTile)
         .alert("Remove Friend", isPresented: $showRemoveAlert) {
             Button("Remove", role: .destructive) {
                 Task { await viewModel.removeFriend(friendshipId: friendship.id) }
@@ -348,8 +346,7 @@ struct FriendRequestRow: View {
             .buttonStyle(.pressable)
         }
         .padding(12)
-        .background(Aurora.glassFill)
-        .cornerRadius(12)
+        .glass(radius: Aurora.radiusTile)
     }
 }
 
@@ -377,8 +374,7 @@ struct PendingSentRow: View {
             .buttonStyle(.pressable)
         }
         .padding(12)
-        .background(Aurora.glassFill)
-        .cornerRadius(12)
+        .glass(radius: Aurora.radiusTile)
     }
 }
 
@@ -422,7 +418,7 @@ struct SearchResultRow: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .background(
-                            LinearGradient(colors: [Aurora.glowGreen, Color(red: 0.15, green: 0.55, blue: 0.38)], startPoint: .leading, endPoint: .trailing)
+                            LinearGradient(colors: [Aurora.glowGreen, Aurora.glowDeep], startPoint: .leading, endPoint: .trailing)
                         )
                         .cornerRadius(8)
                 }
@@ -430,8 +426,7 @@ struct SearchResultRow: View {
             }
         }
         .padding(12)
-        .background(Aurora.glassFill)
-        .cornerRadius(12)
+        .glass(radius: Aurora.radiusTile)
     }
 }
 
@@ -479,8 +474,7 @@ struct FriendCodeSheet: View {
                     .font(.system(size: 36, weight: .bold, design: .monospaced))
                     .foregroundColor(.white)
                     .padding(24)
-                    .background(Aurora.glassFill)
-                    .cornerRadius(16)
+                    .glass(radius: Aurora.radiusCard)
 
                 HStack(spacing: 12) {
                     Button {
@@ -491,8 +485,7 @@ struct FriendCodeSheet: View {
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
-                            .background(Aurora.glassFill)
-                            .cornerRadius(12)
+                            .glass(radius: Aurora.radiusTile)
                     }
                     .buttonStyle(.pressable)
                     Button {
@@ -503,8 +496,7 @@ struct FriendCodeSheet: View {
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
-                            .background(Aurora.glassFill)
-                            .cornerRadius(12)
+                            .glass(radius: Aurora.radiusTile)
                     }
                     .buttonStyle(.pressable)
                 }
@@ -611,7 +603,6 @@ struct MilestoneCard: View {
             Spacer()
         }
         .padding(12)
-        .background(Aurora.glassFill)
-        .cornerRadius(12)
+        .glass(radius: Aurora.radiusTile)
     }
 }

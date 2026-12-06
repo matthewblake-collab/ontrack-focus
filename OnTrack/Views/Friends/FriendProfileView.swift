@@ -57,7 +57,7 @@ struct FriendProfileView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity)
-        .background(cardBG.cornerRadius(16))
+        .glass(radius: Aurora.radiusCard)
     }
 
     private var activeLabel: some View {
@@ -112,7 +112,7 @@ struct FriendProfileView: View {
             }
         }
         .padding(16)
-        .background(cardBG.cornerRadius(16))
+        .glass(radius: Aurora.radiusCard)
     }
 
     private func comparisonCell(label: String, youValue: String, themValue: String, youWins: Bool) -> some View {
@@ -168,7 +168,7 @@ struct FriendProfileView: View {
                         .foregroundColor(teal)
                 }
                 .padding(12)
-                .background(cardBG.cornerRadius(12))
+                .glass(radius: Aurora.radiusTile)
             }
         }
     }
@@ -202,7 +202,7 @@ struct FriendProfileView: View {
             .foregroundColor(.white.opacity(0.45))
         }
         .padding(16)
-        .background(cardBG.cornerRadius(16))
+        .glass(radius: Aurora.radiusCard)
     }
 
     // MARK: - Recent Activity
@@ -225,7 +225,7 @@ struct FriendProfileView: View {
                         .foregroundColor(.white.opacity(0.45))
                 }
                 .padding(12)
-                .background(cardBG.cornerRadius(12))
+                .glass(radius: Aurora.radiusTile)
             }
         }
     }
@@ -250,7 +250,7 @@ struct FriendProfileView: View {
                             .foregroundColor(.white.opacity(0.3))
                     }
                     .padding(12)
-                    .background(cardBG.cornerRadius(12))
+                    .glass(radius: Aurora.radiusTile)
                 }
             }
         }

@@ -49,7 +49,7 @@ struct EditSessionView: View {
                                     .foregroundColor(.white.opacity(0.5))
                             }
                         }
-                        .tint(Color(red: 0.15, green: 0.55, blue: 0.38))
+                        .tint(Aurora.accent)
                     }
 
                     if let error = viewModel.errorMessage {

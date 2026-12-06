@@ -8,7 +8,7 @@ struct GroupAvatarStackView: View {
         LinearGradient(
             colors: [
                 Aurora.glowGreen,
-                Color(red: 0.15, green: 0.55, blue: 0.38)
+                Aurora.glowDeep
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing

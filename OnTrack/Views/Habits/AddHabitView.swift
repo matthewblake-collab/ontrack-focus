@@ -188,7 +188,7 @@ struct AddHabitView: View {
                                             .foregroundColor(.secondary)
                                     }
                                 }
-                                .tint(Color(red: 0.15, green: 0.55, blue: 0.38))
+                                .tint(Aurora.accent)
                                 if isOneOff {
                                     Divider()
                                     DatePicker("Date", selection: $oneOffDate, displayedComponents: [.date])

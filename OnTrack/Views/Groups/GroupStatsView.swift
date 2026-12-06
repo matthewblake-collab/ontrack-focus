@@ -200,7 +200,7 @@ struct GroupStatsView: View {
     @State private var vm = GroupStatsViewModel()
 
     private let gradientStart = Aurora.glowGreen
-    private let gradientEnd   = Color(red: 0.15, green: 0.55, blue: 0.38)
+    private let gradientEnd   = Aurora.glowDeep
 
     private var gradient: LinearGradient {
         LinearGradient(colors: [gradientStart, gradientEnd], startPoint: .topLeading, endPoint: .bottomTrailing)

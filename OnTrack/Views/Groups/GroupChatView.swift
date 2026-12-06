@@ -236,7 +236,7 @@ struct GroupChatView: View {
     @State private var vm = GroupChatViewModel()
 
     private let gradientStart = Aurora.glowGreen
-    private let gradientEnd   = Color(red: 0.15, green: 0.55, blue: 0.38)
+    private let gradientEnd   = Aurora.glowDeep
 
     var body: some View {
         VStack(spacing: 0) {

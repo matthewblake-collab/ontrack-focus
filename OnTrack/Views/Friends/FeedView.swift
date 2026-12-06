@@ -129,12 +129,12 @@ struct FeedView: View {
                     } label: {
                         Text("Join")
                             .font(.caption)
-                            .foregroundColor(Color(red: 0.15, green: 0.55, blue: 0.38))
+                            .foregroundColor(Aurora.accent)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 6)
-                                    .stroke(Color(red: 0.15, green: 0.55, blue: 0.38), lineWidth: 1)
+                                    .stroke(Aurora.accent, lineWidth: 1)
                             )
                     }
                     .buttonStyle(.pressable)
@@ -149,7 +149,7 @@ struct FeedView: View {
                         Image(systemName: vm.likedItemIDs.contains(item.id) ? "heart.fill" : "heart")
                             .foregroundColor(
                                 vm.likedItemIDs.contains(item.id)
-                                    ? Color(red: 0.15, green: 0.55, blue: 0.38)
+                                    ? Aurora.accent
                                     : .white.opacity(0.5)
                             )
                             .font(.system(size: 16))

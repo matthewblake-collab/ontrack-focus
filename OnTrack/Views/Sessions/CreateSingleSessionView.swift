@@ -76,7 +76,7 @@ struct CreateSingleSessionView: View {
                                         .foregroundStyle(.secondary)
                                 }
                             }
-                            .tint(Color(red: 0.15, green: 0.55, blue: 0.38))
+                            .tint(Aurora.accent)
                             if enableReminder {
                                 Picker("Remind me", selection: $reminderMinutes) {
                                     Text("15 min before").tag(15)

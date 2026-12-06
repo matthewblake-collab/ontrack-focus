@@ -8,14 +8,13 @@ struct SignInView: View {
     @State private var showSignUp = false
 
     private let gradientStart = Aurora.glowGreen
-    private let gradientEnd   = Color(red: 0.15, green: 0.55, blue: 0.38)
-    private let background    = Color(red: 0.06, green: 0.12, blue: 0.15)
-    private let fieldFill     = Color(red: 0.1, green: 0.18, blue: 0.22)
+    private let gradientEnd   = Aurora.glowDeep
+    private let fieldFill     = Color.white.opacity(0.07)
 
     var body: some View {
         NavigationStack {
             ZStack {
-                background.ignoresSafeArea()
+                AuroraBackground()
 
                 VStack(spacing: 0) {
                     // Top 40% — logo
@@ -24,7 +23,7 @@ struct SignInView: View {
 
                         ZStack {
                             Ellipse()
-                                .fill(Color(red: 0.15, green: 0.55, blue: 0.38).opacity(0.15))
+                                .fill(Aurora.accent.opacity(0.15))
                                 .frame(width: 220, height: 220)
                                 .blur(radius: 60)
 

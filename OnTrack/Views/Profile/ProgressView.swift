@@ -76,7 +76,7 @@ struct UserProgressView: View {
     @State private var selectedTab: ProgressTab = .habits
 
     private let bg = Aurora.glassFill
-    private let accent = Color(red: 0.2, green: 0.8, blue: 0.4)
+    private let accent = Aurora.accent
 
     var body: some View {
         ZStack {

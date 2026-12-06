@@ -75,17 +75,15 @@ struct CoachDashboardView: View {
                                 Label("Generate Team Summary", systemImage: "sparkles")
                                     .font(.subheadline)
                                     .fontWeight(.semibold)
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(Aurora.accentInk)
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 8)
-                                    .background(Color.purple)
-                                    .cornerRadius(20)
+                                    .background(Aurora.accent, in: Capsule())
                             }
                         }
                     }
                     .padding()
-                    .background(Aurora.glassFill)
-                    .cornerRadius(16)
+                    .glass(radius: Aurora.radiusCard)
                     .padding(.horizontal)
                 }
 
@@ -144,8 +142,7 @@ struct MemberWellnessCard: View {
             }
         }
         .padding()
-        .background(Aurora.glassFill)
-        .cornerRadius(16)
+        .glass(radius: Aurora.radiusCard)
         .padding(.horizontal)
     }
 }

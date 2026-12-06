@@ -174,7 +174,7 @@ struct CreateSessionView: View {
                                     .foregroundColor(.white.opacity(0.5))
                             }
                         }
-                        .tint(Color(red: 0.15, green: 0.55, blue: 0.38))
+                        .tint(Aurora.accent)
                     }
 
                     // REMINDER
@@ -189,7 +189,7 @@ struct CreateSessionView: View {
                                         .foregroundStyle(.secondary)
                                 }
                             }
-                            .tint(Color(red: 0.15, green: 0.55, blue: 0.38))
+                            .tint(Aurora.accent)
 
                             if enableReminder {
                                 Picker("Remind me", selection: $reminderMinutes) {

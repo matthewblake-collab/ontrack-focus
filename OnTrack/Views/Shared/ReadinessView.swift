@@ -19,7 +19,7 @@ struct ReadinessView: View {
     private var scoreGradientColors: [Color] {
         switch score {
         case 80...:
-            return [Color(red: 0.2, green: 0.85, blue: 0.55), Color(red: 0.15, green: 0.65, blue: 0.7)]
+            return [Aurora.accent, Aurora.glowDeep]
         case 60..<80:
             return [Color(red: 1.0, green: 0.6, blue: 0.2), Color(red: 1.0, green: 0.85, blue: 0.3)]
         default:
