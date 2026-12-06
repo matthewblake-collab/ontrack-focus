@@ -173,8 +173,7 @@ struct FeedView: View {
     }
 
     private func formattedSessionLine(_ item: FeedItem) -> String {
-        let fmt = DateFormatter()
-        fmt.dateFormat = "h:mm a"
+        let fmt = DateFormatter.cached("h:mm a")
         switch (item.sessionTitle, item.sessionTime) {
         case let (.some(title), .some(time)):
             return "\(title) · \(fmt.string(from: time))"

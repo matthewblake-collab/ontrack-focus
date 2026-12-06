@@ -202,8 +202,7 @@ struct EditSupplementView: View {
                 viewModel.newReminderEnabled = supplement.reminderEnabled
                 viewModel.newStartDateEnabled = supplement.startDate != nil
                 if let s = supplement.startDate {
-                    let f = DateFormatter()
-                    f.dateFormat = "yyyy-MM-dd"
+                    let f = DateFormatter.cached("yyyy-MM-dd")
                     viewModel.newStartDate = f.date(from: s) ?? Date()
                 }
                 inProtocol = supplement.inProtocol
@@ -239,8 +238,7 @@ struct EditSupplementView: View {
                 }
 
                 if let ct = supplement.customTime {
-                    let f = DateFormatter()
-                    f.dateFormat = "HH:mm"
+                    let f = DateFormatter.cached("HH:mm")
                     viewModel.newCustomTime = f.date(from: ct) ?? Date()
                 }
             }

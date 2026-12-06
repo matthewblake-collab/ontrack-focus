@@ -144,8 +144,7 @@ struct DailyActionsView: View {
     }
 
     func dateString(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
+        let f = DateFormatter.cached("yyyy-MM-dd")
         return f.string(from: date)
     }
 
@@ -785,13 +784,13 @@ struct DailyActionsView: View {
         )
     }
 
-    func fullDateLabel(_ date: Date) -> String { let f = DateFormatter(); f.dateFormat = "EEEE d MMMM"; return f.string(from: date) }
+    func fullDateLabel(_ date: Date) -> String { return DateFormatter.cached("EEEE d MMMM").string(from: date) }
     func isToday(_ date: Date) -> Bool { calendar.isDateInToday(date) }
     func isYesterday(_ date: Date) -> Bool { calendar.isDateInYesterday(date) }
-    func dayLabel(_ date: Date) -> String { let f = DateFormatter(); f.dateFormat = "EEEE"; return f.string(from: date) }
-    func dateLabel(_ date: Date) -> String { let f = DateFormatter(); f.dateFormat = "d MMM yyyy"; return f.string(from: date) }
-    func shortWeekday(_ date: Date) -> String { let f = DateFormatter(); f.dateFormat = "EEE"; return f.string(from: date) }
-    func dayNumber(_ date: Date) -> String { let f = DateFormatter(); f.dateFormat = "d"; return f.string(from: date) }
+    func dayLabel(_ date: Date) -> String { return DateFormatter.cached("EEEE").string(from: date) }
+    func dateLabel(_ date: Date) -> String { return DateFormatter.cached("d MMM yyyy").string(from: date) }
+    func shortWeekday(_ date: Date) -> String { return DateFormatter.cached("EEE").string(from: date) }
+    func dayNumber(_ date: Date) -> String { return DateFormatter.cached("d").string(from: date) }
 }
 
 // MARK: - Challenge Row

@@ -192,10 +192,8 @@ struct SupplementDetailView: View {
     }
 
     private func formattedStartDate(_ dateString: String) -> String {
-        let parse = DateFormatter()
-        parse.dateFormat = "yyyy-MM-dd"
-        let display = DateFormatter()
-        display.dateFormat = "d MMM yyyy"
+        let parse = DateFormatter.cached("yyyy-MM-dd")
+        let display = DateFormatter.cached("d MMM yyyy")
         guard let d = parse.date(from: dateString) else { return dateString }
         return display.string(from: d)
     }

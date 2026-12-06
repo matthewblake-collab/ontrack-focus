@@ -197,8 +197,7 @@ final class GroupLeaderboardViewModel {
 
     private func longestCurrentStreak(logs: [HabitLogRow]) -> Int {
         let calendar = Calendar.current
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
+        let formatter = DateFormatter.cached("yyyy-MM-dd")
 
         let grouped = Dictionary(grouping: logs) { $0.habitId }
         var maxStreak = 0
@@ -243,8 +242,7 @@ final class GroupLeaderboardViewModel {
 
             let supplementIdStrings = supplements.map { $0.id.uuidString }
 
-            let formatter = DateFormatter()
-            formatter.dateFormat = "yyyy-MM-dd"
+            let formatter = DateFormatter.cached("yyyy-MM-dd")
             let cutoff = formatter.string(from: Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? Date())
 
             let logs: [SupplementLogRow] = try await supabase

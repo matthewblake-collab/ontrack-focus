@@ -27,8 +27,7 @@ struct CheckInInsightsView: View {
         }
 
         var date: Date {
-            let f = DateFormatter()
-            f.dateFormat = "yyyy-MM-dd"
+            let f = DateFormatter.cached("yyyy-MM-dd")
             return f.date(from: checkinDate) ?? Date.distantPast
         }
     }
@@ -100,8 +99,7 @@ struct CheckInInsightsView: View {
     // MARK: - Check-in Card
 
     private var todaysCheckIn: CheckInRecord? {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
+        let f = DateFormatter.cached("yyyy-MM-dd")
         let today = f.string(from: Date())
         return checkIns.last(where: { $0.checkinDate == today })
     }
@@ -308,10 +306,8 @@ struct CheckInInsightsView: View {
     }
 
     private func formattedDate(_ dateString: String) -> String {
-        let input = DateFormatter()
-        input.dateFormat = "yyyy-MM-dd"
-        let output = DateFormatter()
-        output.dateFormat = "d MMM yyyy"
+        let input = DateFormatter.cached("yyyy-MM-dd")
+        let output = DateFormatter.cached("d MMM yyyy")
         guard let date = input.date(from: dateString) else { return dateString }
         return output.string(from: date)
     }
@@ -320,8 +316,7 @@ struct CheckInInsightsView: View {
 
     private func fetchCheckIns(userId: UUID) async {
         isLoading = true
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
+        let formatter = DateFormatter.cached("yyyy-MM-dd")
         let cutoff = formatter.string(from: Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? Date())
 
         do {

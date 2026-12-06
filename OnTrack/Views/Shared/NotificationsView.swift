@@ -466,7 +466,7 @@ struct NotificationsView: View {
 
         // Fetch RSVP notifications (RSVPs by others on sessions I host, last 7 days)
         do {
-            let cutoff = ISO8601DateFormatter().string(from: Calendar.current.date(byAdding: .day, value: -7, to: Date())!)
+            let cutoff = ISO8601DateFormatter.shared.string(from: Calendar.current.date(byAdding: .day, value: -7, to: Date())!)
 
             // Scope to host-owned sessions: fetch my session IDs first, then filter RSVPs to those
             struct HostSessionRow: Decodable { let id: UUID }
@@ -501,7 +501,7 @@ struct NotificationsView: View {
 
         // Fetch accepted friend requests (I sent, they accepted, last 7 days)
         do {
-            let cutoff = ISO8601DateFormatter().string(from: Calendar.current.date(byAdding: .day, value: -7, to: Date())!)
+            let cutoff = ISO8601DateFormatter.shared.string(from: Calendar.current.date(byAdding: .day, value: -7, to: Date())!)
             let accepted: [AcceptedFriendNotification] = try await supabase
                 .from("friendships")
                 .select("""
@@ -520,7 +520,7 @@ struct NotificationsView: View {
 
         // Fetch recent group chat messages (last 24hrs, not sent by me, in groups I'm a member of)
         do {
-            let cutoff = ISO8601DateFormatter().string(from: Calendar.current.date(byAdding: .hour, value: -24, to: Date())!)
+            let cutoff = ISO8601DateFormatter.shared.string(from: Calendar.current.date(byAdding: .hour, value: -24, to: Date())!)
             let messages: [GroupMessageNotification] = try await supabase
                 .from("group_messages")
                 .select("""

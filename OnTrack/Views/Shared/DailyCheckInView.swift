@@ -124,8 +124,7 @@ final class DailyCheckInViewModel {
             }
         }
 
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
+        let formatter = DateFormatter.cached("yyyy-MM-dd")
         let today = formatter.string(from: Date())
 
         do {
@@ -292,8 +291,7 @@ struct DailyCheckInView: View {
     }
 
     private func todayLabel() -> String {
-        let f = DateFormatter()
-        f.dateFormat = "EEEE, d MMM yyyy"
+        let f = DateFormatter.cached("EEEE, d MMM yyyy")
         return f.string(from: Date())
     }
 }

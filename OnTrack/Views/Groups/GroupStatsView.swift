@@ -153,8 +153,7 @@ final class GroupStatsViewModel {
     // MARK: - Build helpers
 
     private func buildMonthBars(sessions: [SessionRow]) {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMM yyyy"
+        let formatter = DateFormatter.cached("MMM yyyy")
         var counts: [String: Int] = [:]
         for session in sessions {
             guard let date = session.proposedAt else { continue }

@@ -23,8 +23,7 @@ struct AIInsightCard: View {
             tomorrowComponents.minute = 0
             tomorrowComponents.second = 0
             let tomorrowSixPM = cal.date(byAdding: .day, value: 1, to: cal.date(from: tomorrowComponents)!)!
-            let fmt = DateFormatter()
-            fmt.dateFormat = "h:mm a"
+            let fmt = DateFormatter.cached("h:mm a")
             return "Refreshes at \(fmt.string(from: tomorrowSixPM)) tomorrow"
         }
     }

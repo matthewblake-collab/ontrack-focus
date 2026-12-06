@@ -108,20 +108,14 @@ final class GroupChatViewModel {
     // MARK: - Read Receipts
 
     func markMessagesAsRead(groupId: UUID, userId: UUID) async {
-        do {
-            // Get IDs of messages not yet read by this user
-            let unread = messages.filter { !$0.reads.contains(String($0.senderName.prefix(1)).uppercased()) || true }
-            for message in messages {
-                try? await supabase
-                    .from("message_reads")
-                    .upsert([
-                        "message_id": message.id.uuidString,
-                        "user_id": userId.uuidString
-                    ], onConflict: "message_id,user_id")
-                    .execute()
-            }
-            await fetchMessagesWithReads(groupId: groupId)
-        }
+        // One batched upsert instead of a request per message (a busy chat was hundreds of round trips on open).
+        let rows = messages.map { ["message_id": $0.id.uuidString, "user_id": userId.uuidString] }
+        guard !rows.isEmpty else { return }
+        try? await supabase
+            .from("message_reads")
+            .upsert(rows, onConflict: "message_id,user_id")
+            .execute()
+        await fetchMessagesWithReads(groupId: groupId)
     }
 
     func fetchMessagesWithReads(groupId: UUID) async {

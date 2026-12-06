@@ -1075,8 +1075,7 @@ struct PersonalProgressSheet: View {
     }
 
     private func formatWorkoutDate(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.dateFormat = "d MMM"
+        let f = DateFormatter.cached("d MMM")
         return f.string(from: date)
     }
 }

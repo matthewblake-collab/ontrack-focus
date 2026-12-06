@@ -395,8 +395,7 @@ struct CycleTrackerView: View {
     }
 
     private func historyRow(log: CycleLog) -> some View {
-        let fmt = DateFormatter()
-        fmt.dateFormat = "MMM d"
+        let fmt = DateFormatter.cached("MMM d")
 
         let startStr = fmt.string(from: log.periodStartDate)
         let rangeStr: String

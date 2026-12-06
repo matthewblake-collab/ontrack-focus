@@ -25,15 +25,42 @@ final class GroupViewModel {
                 .execute()
                 .value
             self.groups = result
-            for group in result {
-                await fetchMembers(for: group.id)
-            }
-            await fetchNextSessions()
+            // Members for every group in one query, alongside next sessions, instead of one request per group.
+            async let members: Void = fetchMembers(forGroups: result.map(\.id))
+            async let sessions: Void = fetchNextSessions()
+            _ = await (members, sessions)
         } catch {
             errorMessage = error.localizedDescription
             SentrySDK.capture(error: error)
         }
         isLoading = false
+    }
+
+    /// Batched version of fetchMembers(for:): one request for all groups not already cached.
+    func fetchMembers(forGroups groupIds: [UUID]) async {
+        let missing = groupIds.filter { groupMembers[$0] == nil }
+        guard !missing.isEmpty else { return }
+        do {
+            struct MemberProfileRow: Decodable {
+                let groupId: UUID
+                let profiles: Profile
+                enum CodingKeys: String, CodingKey {
+                    case groupId = "group_id"
+                    case profiles
+                }
+            }
+            let rows: [MemberProfileRow] = try await supabase
+                .from("group_members")
+                .select("group_id, profiles(*)")
+                .in("group_id", values: missing.map(\.uuidString))
+                .execute()
+                .value
+            var byGroup: [UUID: [Profile]] = Dictionary(uniqueKeysWithValues: missing.map { ($0, []) })
+            for row in rows { byGroup[row.groupId, default: []].append(row.profiles) }
+            for (id, profiles) in byGroup { groupMembers[id] = profiles }
+        } catch {
+            print("[GroupViewModel] fetchMembers(forGroups:) error: \(error.localizedDescription)")
+        }
     }
 
     func fetchMembers(for groupId: UUID) async {

@@ -36,9 +36,9 @@ final class GroupStatusVM {
             // Find today's sessions for this group
             struct SessionIdRow: Decodable { let id: UUID }
 
-            let todayStr = String(ISO8601DateFormatter().string(from: Date()).prefix(10))
+            let todayStr = String(ISO8601DateFormatter.shared.string(from: Date()).prefix(10))
             let tomorrowDate = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
-            let tomorrowStr = String(ISO8601DateFormatter().string(from: tomorrowDate).prefix(10))
+            let tomorrowStr = String(ISO8601DateFormatter.shared.string(from: tomorrowDate).prefix(10))
 
             let todaySessions: [SessionIdRow] = (try? await supabase
                 .from("sessions")

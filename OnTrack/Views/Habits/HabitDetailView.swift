@@ -437,10 +437,8 @@ struct HabitCalendarGrid: View {
     }
 
     var periodLabel: String {
-        let f = DateFormatter()
-        f.dateFormat = "d MMM"
-        let fYear = DateFormatter()
-        fYear.dateFormat = "d MMM yyyy"
+        let f = DateFormatter.cached("d MMM")
+        let fYear = DateFormatter.cached("d MMM yyyy")
         guard let first = days.first, let last = days.last else { return "" }
         return "\(f.string(from: first)) – \(fYear.string(from: last))"
     }
@@ -519,8 +517,7 @@ struct HabitCalendarGrid: View {
     }
 
     func dayNum(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.dateFormat = "d"
+        let f = DateFormatter.cached("d")
         return f.string(from: date)
     }
 }

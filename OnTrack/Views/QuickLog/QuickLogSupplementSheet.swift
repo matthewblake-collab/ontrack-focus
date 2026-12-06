@@ -22,7 +22,7 @@ struct QuickLogSupplementSheet: View {
     private let cardColor = Aurora.glassFill
 
     private var todayStr: String {
-        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; return f.string(from: Date())
+        return DateFormatter.cached("yyyy-MM-dd").string(from: Date())
     }
 
     private var todaysSupps: [Supplement] {

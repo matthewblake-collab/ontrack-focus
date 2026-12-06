@@ -176,8 +176,7 @@ struct MentalHealthView: View {
     // MARK: - Breathwork Card
 
     private var isBreathworkDoneToday: Bool {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
+        let formatter = DateFormatter.cached("yyyy-MM-dd")
         let today = formatter.string(from: Date())
         return UserDefaults.standard.string(forKey: "breathwork_completed_date") == today
     }
@@ -310,8 +309,7 @@ private struct WellbeingTrendCard: View {
             case sleep, energy, wellbeing, mood, stress
         }
         var date: Date {
-            let f = DateFormatter()
-            f.dateFormat = "yyyy-MM-dd"
+            let f = DateFormatter.cached("yyyy-MM-dd")
             return f.date(from: checkinDate) ?? Date.distantPast
         }
     }
@@ -425,8 +423,7 @@ private struct WellbeingTrendCard: View {
 
     private func fetchData(userId: UUID) async {
         isLoading = true
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
+        let formatter = DateFormatter.cached("yyyy-MM-dd")
         let cutoff = formatter.string(
             from: Calendar.current.date(byAdding: .day, value: -days, to: Date()) ?? Date()
         )

@@ -355,8 +355,7 @@ struct BreathworkCoachView: View {
         phaseLabel = "Done"
         circleScale = 0.5
         timerTask = nil
-        let fmt = DateFormatter()
-        fmt.dateFormat = "yyyy-MM-dd"
+        let fmt = DateFormatter.cached("yyyy-MM-dd")
         UserDefaults.standard.set(fmt.string(from: Date()), forKey: "breathwork_completed_date")
     }
 
@@ -374,8 +373,7 @@ struct BreathworkCoachView: View {
     private func loadRecommendation() async {
         guard !userId.isEmpty else { setDefault(); return }
 
-        let fmt = DateFormatter()
-        fmt.dateFormat = "yyyy-MM-dd"
+        let fmt = DateFormatter.cached("yyyy-MM-dd")
         let today = fmt.string(from: Date())
 
         struct CheckInScores: Decodable {

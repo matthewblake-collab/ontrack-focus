@@ -336,8 +336,7 @@ struct FriendProfileView: View {
     }
 
     private func daysAgoLabel(_ dateString: String) -> String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
+        let f = DateFormatter.cached("yyyy-MM-dd")
         guard let date = f.date(from: dateString) else { return "" }
         let days = Calendar.current.dateComponents([.day], from: date, to: Date()).day ?? 0
         if days == 0 { return "Today" }
