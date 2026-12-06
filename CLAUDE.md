@@ -23,10 +23,18 @@ SwiftUI + MVVM iOS app on Supabase. Bundle ID `com.blakeMatt.OnTrack`. Source in
   keystroke (the autocomplete double-tap bug).
 - `swipeActions` only works in `List`. Inside `LazyVStack` use `.contextMenu` or a manage sheet.
 - "Unable to type-check expression": drop `@ViewBuilder` from the computed property and use an explicit `return`.
-- Backgrounds come only from `themeManager.currentBackgroundImage` (never a hard-coded asset name), with
-  `.grayscale(1.0)` after `.scaledToFill()`.
-- Card colour `Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)`; full-screen overlay `Color.black.opacity(0.72)`.
-  Keep the dark visual system; no white-card patterns.
+- Visual system is Aurora (`Views/Shared/Aurora.swift`). Use its tokens, never hard-coded colours: `Aurora.accent` (mint,
+  primary actions, with `Aurora.accentInk` text on it), `Aurora.glassFill`/`glassStroke`, `Aurora.warn`, radii
+  `radiusHero/Card/Tile`. Cards use `.glass(radius:)`. No photo backgrounds, no white cards, no old teal.
+- Backdrops: `AuroraBackground()` sits once behind MainTabView. Child NavigationStacks and pushed screens add
+  `.auroraNavigationBackground()`; sheets use `.presentationBackground { AuroraSheetBackground() }`. Never add
+  `drawingGroup` or a GeometryReader frame to a backdrop (floating sheets leave a strip).
+- Text fields use `.auroraField()`. Navigation rows use `AuroraNavRow`. Tab pages cross-fade with `auroraPage(isActive:)`.
+- Buttons get `.buttonStyle(.pressable)`, except `List` rows (it shrinks the tap area and drops destructive red).
+- `.task` already reruns on every appear; do not add a matching `.onAppear` fetch.
+- The Settings Background and Card colour pickers were removed; Aurora sets both.
+- The simulator talks to the live Supabase project. Never blind-tap near Leave, Delete, Remove or Sign out while checking
+  screens; wait for the screen to settle first.
 
 ## Supabase
 - Read `SKILL_ontrack_rls_safety.md` before ANY policy or UUID change. Schema rules: `SCHEMA_RULES.md`.

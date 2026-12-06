@@ -32,15 +32,10 @@ Two observable patterns exist and must not be mixed.
 - Do not rename the intentional background asset typo `backround_X`
 
 ## UI rules
-- Background image must always come from `themeManager.currentBackgroundImage`
-- Do not hardcode background asset names
-- Apply `.grayscale(1.0)` to background images after `.scaledToFill()`
-- Card background color:
-  `Color(red: 0.08, green: 0.12, blue: 0.15).opacity(0.92)`
-- Full-screen overlay color:
-  `Color.black.opacity(0.72)`
-- Keep the existing dark visual system
-- Do not introduce white-card UI patterns that clash with the app style
+- Aurora is the visual system (`Views/Shared/Aurora.swift`); CLAUDE.md "SwiftUI traps" lists its tokens and patterns.
+- Use Aurora tokens, never hard-coded colours. Data colours with meaning (gold/silver/bronze, readiness factors, cycle
+  phases) may stay as they are.
+- No photo backgrounds, no `themeManager.currentBackgroundImage`, no white-card UI.
 
 ## Onboarding & tooltip systems
 Two distinct systems — do not confuse them.
@@ -70,10 +65,10 @@ Two distinct systems — do not confuse them.
 
 ## Key feature behaviours
 - `MentalHealthView` check-in card shows green "Completed today ✓" state by reading `checkin_completed_date` from UserDefaults — same key written by `DailyCheckInViewModel.submit()`
-- `GroupViewModel` fetches next upcoming session per group into `nextSessions: [UUID: AppSession]` — called at end of `fetchGroups()`, displayed as "📅 Session today/tomorrow/in N days" in `GroupListView` group cards
+- `GroupViewModel` fetches next upcoming session per group into `nextSessions: [UUID: AppSession]` — called at end of `fetchGroups()`, displayed as "Session today/tomorrow/in N days" in `GroupListView` group cards
 - On onboarding completion, an auto friend request is sent from Matt's user ID (`d4513d7c-0acc-4917-83b3-cb350a09a5f7`) to every new user — skipped if the new user IS Matt
 - `FeedView` empty state shows "Share Friend Code" and "Invite via Messages" CTAs — `FriendCodeSheet` is presented directly from `FeedView` using `appState.currentUser?.id.uuidString`
-- `GroupDetailView` leave/delete: if `members.count <= 1`, the admin skips the assign-admin alert and goes straight to `deleteGroup()` — both the Leave button action and `leaveGroup()` itself guard on this
+- `GroupDetailView` leave/delete: the Leave button is disabled until members load (`membersLoaded`). `leaveGroup()` never deletes. A sole admin gets a "Delete <name>?" confirmation; deleting always goes through that alert. (An empty unloaded list once read as "sole member" and deleted a live group, 2026-12-06.)
 
 ## Auth features
 - **Sign in with Apple** — uses Supabase Apple provider. Services ID: `com.blakeMatt.OnTrack.siwa`. JWT key expires ~Oct 2026. Implemented in `AuthViewModel.signInWithApple()` via `OpenIDConnectCredentials`. On first sign-in, inserts a `profiles` row using Apple's `fullName` credential (only provided on first auth). `SignInView` and `SignUpView` both show a `SignInWithAppleButton`.
