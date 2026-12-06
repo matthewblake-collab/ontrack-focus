@@ -44,7 +44,7 @@ struct QuickLogSessionSheet: View {
                     Text("Log a session")
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.white)
-                        .padding(.top, 8)
+                        .padding(.top, 24)
 
                     if let session = todaySession, let userId, let gid = session.groupId {
                         Button {
@@ -91,16 +91,16 @@ struct QuickLogSessionSheet: View {
                                 VStack(spacing: 6) {
                                     Image(systemName: type.icon)
                                         .font(.system(size: 20))
+                                        .frame(height: 24)
                                     Text(type.rawValue)
                                         .font(.caption2.weight(.semibold))
                                         .lineLimit(1)
                                         .minimumScaleFactor(0.8)
                                 }
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
-                                .background(selectedType == type ? themeManager.currentTheme.primary : cardColor)
-                                .foregroundStyle(selectedType == type ? .white : .white.opacity(0.75))
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .frame(maxWidth: .infinity, minHeight: 64)
+                                .background(selectedType == type ? Aurora.accent : Aurora.glassFill)
+                                .foregroundStyle(selectedType == type ? Aurora.accentInk : Aurora.text.opacity(0.8))
+                                .clipShape(RoundedRectangle(cornerRadius: Aurora.radiusTile, style: .continuous))
                             }
                             .buttonStyle(.pressable)
                         }
