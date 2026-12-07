@@ -143,7 +143,7 @@ struct GroupStatusCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Image(systemName: "person.3.fill").foregroundStyle(Aurora.accent)
+                Image(systemName: "person.3.fill").foregroundStyle(Aurora.textSecondary)
                 Text(groupName)
                     .font(.headline)
                     .fontWeight(.semibold)
@@ -175,7 +175,7 @@ struct GroupStatusCardView: View {
 
                 // Signal 3: streak leaderboard leader
                 if let leader = vm.leaderName {
-                    Label { Text("\(leader) leading this week") } icon: { Image(systemName: "trophy.fill").foregroundStyle(Aurora.accent) }
+                    Label { Text("\(leader) leading this week") } icon: { Image(systemName: "trophy.fill").foregroundStyle(Aurora.warn) }
                         .font(.caption)
                         .foregroundColor(.white.opacity(0.7))
                 }

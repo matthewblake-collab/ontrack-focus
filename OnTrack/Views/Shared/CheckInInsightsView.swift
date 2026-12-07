@@ -46,12 +46,12 @@ struct CheckInInsightsView: View {
                                     Text(labels[i])
                                         .font(.subheadline)
                                         .fontWeight(selectedTab == i ? .semibold : .regular)
-                                        .foregroundColor(selectedTab == i ? Aurora.accentInk : .white.opacity(0.6))
+                                        .foregroundColor(selectedTab == i ? Aurora.text : .white.opacity(0.6))
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 8)
                                         .background(
                                             selectedTab == i
-                                                ? Aurora.accent
+                                                ? Color.white.opacity(0.2)
                                                 : Aurora.glassFill
                                         )
                                         .clipShape(Capsule())
@@ -65,7 +65,7 @@ struct CheckInInsightsView: View {
 
                     if isLoading {
                         ProgressView()
-                            .tint(themeManager.currentTheme.primary)
+                            .tint(.white)
                             .padding(.top, 60)
                     } else {
                         checkInCard
@@ -152,11 +152,11 @@ struct CheckInInsightsView: View {
         HStack(spacing: 14) {
             Image(systemName: "star.fill")
                 .font(.title2)
-                .foregroundStyle(themeManager.currentTheme.gradient)
+                .foregroundStyle(Aurora.textSecondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(sevenDayAverage)
                     .font(.system(size: 36, weight: .bold, design: .rounded))
-                    .foregroundStyle(themeManager.currentTheme.gradient)
+                    .foregroundStyle(Aurora.text)
                 Text("7-day avg · \(metricLabel)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -232,7 +232,7 @@ struct CheckInInsightsView: View {
             title: "Best Day",
             icon: "arrow.up.circle.fill",
             iconColor: Aurora.accent,
-            valueColor: Aurora.accent,
+            valueColor: Aurora.text,
             point: points.max(by: { $0.value < $1.value })
         )
     }

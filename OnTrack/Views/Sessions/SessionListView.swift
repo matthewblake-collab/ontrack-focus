@@ -151,10 +151,10 @@ struct SessionListView: View {
                                                 HStack(spacing: 6) {
                                                     Image(systemName: "repeat")
                                                         .font(.caption)
-                                                        .foregroundStyle(Aurora.accent)
+                                                        .foregroundStyle(Aurora.textSecondary)
                                                     Text(first.recurrenceRule?.capitalized ?? "Recurring")
                                                         .font(.caption)
-                                                        .foregroundStyle(Aurora.accent)
+                                                        .foregroundStyle(Aurora.textSecondary)
                                                 }
                                                 Text(first.title)
                                                     .font(.headline)

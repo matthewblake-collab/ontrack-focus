@@ -28,7 +28,7 @@ struct EditSupplementView: View {
                                     Image(systemName: "eyedropper.halffull").font(.subheadline)
                                     Text("Calculate dose").font(.subheadline).fontWeight(.medium)
                                 }
-                                .foregroundStyle(Aurora.accent)
+                                .foregroundStyle(Aurora.text)
                             }
                             .buttonStyle(.pressable)
 

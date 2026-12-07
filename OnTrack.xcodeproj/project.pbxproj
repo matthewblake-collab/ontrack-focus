@@ -17,7 +17,6 @@
 		1DC37A622F6908CE00D6E7D2 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 1DC37A612F6908CE00D6E7D2 /* Sentry */; };
 		1DC37A642F6908CE00D6E7D2 /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = 1DC37A632F6908CE00D6E7D2 /* PostHog */; };
 		1DC37B862F71611600D6E7D2 /* SupplementDoseCalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DC37B852F71611600D6E7D2 /* SupplementDoseCalculatorView.swift */; };
-		1DC37B872F71611600D6E7D2 /* SupplementDoseCalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DC37B852F71611600D6E7D2 /* SupplementDoseCalculatorView.swift */; };
 		1DC37EA32F723F0300D6E7D2 /* AIInsightService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DC37EA22F723F0300D6E7D2 /* AIInsightService.swift */; };
 /* End PBXBuildFile section */
 
@@ -431,7 +430,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1DC37B872F71611600D6E7D2 /* SupplementDoseCalculatorView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -470,7 +468,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = OnTrackWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = ZNSQCFUGV4;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OnTrackWidget/Info.plist;
@@ -482,7 +480,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.6.1;
+				MARKETING_VERSION = 1.6.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.blakeMatt.OnTrack.OnTrackWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -502,7 +500,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = OnTrackWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = ZNSQCFUGV4;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OnTrackWidget/Info.plist;
@@ -514,7 +512,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.6.1;
+				MARKETING_VERSION = 1.6.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.blakeMatt.OnTrack.OnTrackWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -657,7 +655,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = OnTrack/OnTrack.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = ZNSQCFUGV4;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -675,7 +673,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.6.1;
+				MARKETING_VERSION = 1.6.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.blakeMatt.OnTrack;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -699,7 +697,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = OnTrack/OnTrack.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = ZNSQCFUGV4;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -717,7 +715,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.6.1;
+				MARKETING_VERSION = 1.6.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.blakeMatt.OnTrack;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;

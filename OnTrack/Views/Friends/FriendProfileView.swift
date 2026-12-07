@@ -9,7 +9,8 @@ struct FriendProfileView: View {
     @State private var vm = FriendProfileViewModel()
     @Environment(\.dismiss) private var dismiss
 
-    private let teal = Aurora.glowGreen
+    /// Values and small icons are white; the one mint thing here is "Send Cheer".
+    private let teal = Aurora.text
     private let cardBG = Aurora.glassFill
 
     var body: some View {
@@ -29,7 +30,7 @@ struct FriendProfileView: View {
             .padding(.top, 16)
             .padding(.bottom, 32)
         }
-        .background(Color.black.opacity(0.85).ignoresSafeArea())
+        .background(AuroraBackground())
         .navigationTitle(profile.displayName ?? "Friend")
         .auroraNavigationBackground()
         .navigationBarTitleDisplayMode(.inline)
@@ -215,7 +216,7 @@ struct FriendProfileView: View {
             ForEach(Array(visible)) { log in
                 HStack(spacing: 12) {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(teal)
+                        .foregroundColor(Aurora.accent)
                         .font(.system(size: 14))
                     Text(log.habit?.name ?? "Habit")
                         .font(.subheadline)
@@ -269,8 +270,8 @@ struct FriendProfileView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(vm.alreadyCheeredToday ? Color.white.opacity(0.1) : teal)
-            .foregroundColor(.white)
+            .background(vm.alreadyCheeredToday ? Color.white.opacity(0.1) : Aurora.accent)
+            .foregroundColor(vm.alreadyCheeredToday ? .white : Aurora.accentInk)
             .clipShape(RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.pressable)
@@ -322,9 +323,9 @@ struct FriendProfileView: View {
 
     private func formatPBValue(_ pb: PersonalBest) -> String {
         if let reps = pb.reps, reps > 0 {
-            return "\(Int(pb.value))\(pb.valueUnit) × \(reps)"
+            return "\(Int(pb.value)) \(pb.valueUnit) × \(reps)"
         }
-        return "\(Int(pb.value))\(pb.valueUnit)"
+        return "\(Int(pb.value)) \(pb.valueUnit)"
     }
 
     private func shortDay(_ dateString: String) -> String {
@@ -360,12 +361,12 @@ struct FriendProfileView: View {
 
     private var myTopPBLabel: String {
         guard let pb = vm.currentUserPBs.max(by: { $0.value < $1.value }) else { return "–" }
-        return "\(Int(pb.value))\(pb.valueUnit)"
+        return "\(Int(pb.value)) \(pb.valueUnit)"
     }
 
     private var theirTopPBLabel: String {
         guard let pb = vm.pbs.max(by: { $0.value < $1.value }) else { return "–" }
-        return "\(Int(pb.value))\(pb.valueUnit)"
+        return "\(Int(pb.value)) \(pb.valueUnit)"
     }
 }
 
@@ -386,10 +387,10 @@ struct InitialsCircle: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(Color(red: 0.10, green: 0.30, blue: 0.32))
+                .fill(LinearGradient(colors: [Aurora.glowBlue, Aurora.glowNight], startPoint: .topLeading, endPoint: .bottomTrailing))
             Text(initials)
                 .font(.system(size: size * 0.34, weight: .semibold))
-                .foregroundStyle(Aurora.accent)
+                .foregroundStyle(Aurora.text)
         }
         .frame(width: size, height: size)
         .overlay(Circle().stroke(Aurora.base, lineWidth: 2))

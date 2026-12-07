@@ -297,8 +297,9 @@ struct InviteFriendsToHabitView: View {
                     .foregroundColor(.white)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(Aurora.glowGreen)
+                    .background(Aurora.glassFill)
                     .cornerRadius(8)
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Aurora.glassStroke, lineWidth: 1))
             }
             .buttonStyle(.pressable)
         }

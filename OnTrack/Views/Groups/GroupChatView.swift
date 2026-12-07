@@ -229,8 +229,8 @@ struct GroupChatView: View {
     @EnvironmentObject private var appState: AppState
     @State private var vm = GroupChatViewModel()
 
-    private let gradientStart = Aurora.glowGreen
-    private let gradientEnd   = Aurora.glowDeep
+    private let gradientStart = Aurora.glowBlue
+    private let gradientEnd   = Aurora.glowNight
 
     var body: some View {
         VStack(spacing: 0) {
@@ -322,11 +322,7 @@ struct GroupChatView: View {
                         .foregroundStyle(
                             vm.inputText.trimmingCharacters(in: .whitespaces).isEmpty
                                 ? AnyShapeStyle(Color.secondary)
-                                : AnyShapeStyle(LinearGradient(
-                                    colors: [gradientStart, gradientEnd],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                  ))
+                                : AnyShapeStyle(Aurora.accent)
                         )
                 }
                 .buttonStyle(.pressable)

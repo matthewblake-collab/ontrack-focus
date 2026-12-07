@@ -11,6 +11,23 @@ struct MentalHealthView: View {
     @State private var showProgress = false
     @State private var showBreathwork = false
     @State private var showCycleTracker = false
+    @State private var showCheckIn = false
+    @State private var checkInVM = DailyCheckInViewModel()
+    /// Today's answers, once fetched. Lets "Update" open with what was already entered.
+    @State private var todaysCheckIn: TodayCheckIn? = nil
+    /// Starts from this phone's own record so the card never flashes "Start" after a check-in.
+    @State private var checkedInToday = MentalHealthView.checkedInOnThisPhoneToday
+
+    private struct TodayCheckIn: Decodable {
+        let wellbeing: Int?
+        let mood: Int?
+        let stress: Int?
+    }
+
+    private static var todayKey: String { DateFormatter.cached("yyyy-MM-dd").string(from: Date()) }
+    private static var checkedInOnThisPhoneToday: Bool {
+        UserDefaults.standard.string(forKey: "checkin_completed_date") == todayKey
+    }
 
     @State private var days: Int = {
         let v = UserDefaults.standard.integer(forKey: "wellbeing_chart_days")
@@ -40,18 +57,24 @@ struct MentalHealthView: View {
                     VStack(spacing: 16) {
                         header
 
-                        breathworkCard
-
-                        VStack(spacing: 12) {
-                            AuroraSectionLabel(text: "Your last \(days) days")
-                                .padding(.horizontal, 4)
-                            timeframeToggle
+                        // The one thing to do here comes first; everything below is for looking.
+                        VStack(spacing: 10) {
+                            checkInCard
+                            calmRow
                         }
                         .padding(.horizontal, 20)
+
+                        HStack {
+                            AuroraSectionLabel(text: "Your last \(days) days")
+                            timeframeToggle
+                        }
+                        .padding(.leading, 24)
+                        .padding(.trailing, 20)
+                        .padding(.top, 4)
                         cardCarousel
 
                         VStack(spacing: 10) {
-                            wellbeingRow(icon: "chart.xyaxis.line", title: "Trends and check-in",
+                            wellbeingRow(icon: "chart.xyaxis.line", title: "Trends",
                                          subtitle: "Mood, sleep and energy over time") { showTrends = true }
                             wellbeingRow(icon: "chart.line.uptrend.xyaxis", title: "My progress",
                                          subtitle: "Sessions, habits and supplements") { showProgress = true }
@@ -84,6 +107,14 @@ struct MentalHealthView: View {
                 if let userId = appState.currentUser?.id {
                     PersonalProgressSheet(progressVM: progressVM, userId: userId)
                 }
+            }
+            .sheet(isPresented: $showCheckIn) {
+                DailyCheckInView(vm: checkInVM)
+            }
+            .task { await fetchTodaysCheckIn() }
+            .onReceive(NotificationCenter.default.publisher(for: .checkInDataDidChange)) { _ in
+                checkedInToday = MentalHealthView.checkedInOnThisPhoneToday || checkedInToday
+                Task { await fetchTodaysCheckIn() }
             }
             .sheet(isPresented: $showBreathwork) {
                 if let userId = appState.currentUser?.id.uuidString {
@@ -121,34 +152,91 @@ struct MentalHealthView: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(alignment: .bottom) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Wellbeing")
-                    .font(Aurora.title())
-                    .tracking(-0.5)
-                    .foregroundStyle(Aurora.text)
-                Text("Make space for yourself")
-                    .font(.system(size: 17))
-                    .foregroundStyle(Aurora.textSecondary)
-            }
-            Spacer()
-            HStack(spacing: 10) {
-                Button { showNotifications = true } label: {
-                    Image(systemName: "bell").font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Aurora.text).glassCircle()
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel("Notifications")
-                Button { showProfile = true } label: {
-                    Image(systemName: "person").font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Aurora.text).glassCircle()
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel("Profile")
-            }
+        AuroraTabHeader(title: "Wellbeing") {
+            AuroraHeaderIcon(systemName: "bell", label: "Notifications") { showNotifications = true }
+            AuroraHeaderIcon(systemName: "person", label: "Profile") { showProfile = true }
         }
-        .padding(.horizontal, 20)
         .padding(.top, 8)
+    }
+
+    // MARK: - Daily check-in
+
+    /// First card on the page and the only mint button on it.
+    private var checkInCard: some View {
+        Button {
+            checkInVM.reset()
+            if let record = todaysCheckIn {
+                checkInVM.wellbeing = record.wellbeing ?? 0
+                checkInVM.mood = record.mood ?? 5
+                checkInVM.stress = record.stress ?? 5
+            }
+            showCheckIn = true
+        } label: {
+            HStack(spacing: 14) {
+                AuroraIconTile(systemName: checkedInToday ? "checkmark" : "heart.text.square.fill",
+                               color: checkedInToday ? Aurora.accent : Aurora.text)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(checkedInToday ? "Checked in today" : "Daily check-in")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Aurora.text)
+                    Text(checkInSubtitle)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Aurora.textSecondary)
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 8)
+                if checkedInToday {
+                    Text("Update")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Aurora.text)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 40)
+                        .background(Capsule().fill(Aurora.glassFill))
+                        .overlay(Capsule().stroke(Aurora.glassStroke, lineWidth: 1))
+                } else {
+                    Text("Start")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Aurora.accentInk)
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: 40)
+                        .background(Capsule().fill(Aurora.accent))
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 14)
+            .glass(lifted: true)
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel(checkedInToday ? "Checked in today. Update your check-in" : "Start today's check-in")
+    }
+
+    private var checkInSubtitle: String {
+        guard checkedInToday else { return "How are you today? 30 seconds" }
+        if let r = todaysCheckIn, let w = r.wellbeing, let m = r.mood, let st = r.stress {
+            return "Wellbeing \(w) · Mood \(m) · Stress \(st)"
+        }
+        return "Thanks. Change it any time today"
+    }
+
+    /// Today's row, only the three self-reported columns. A row that only holds Apple Health
+    /// sleep or energy does not count as a check-in.
+    private func fetchTodaysCheckIn() async {
+        guard let userId = appState.currentUser?.id else { return }
+        do {
+            let rows: [TodayCheckIn] = try await supabase
+                .from("daily_checkins")
+                .select("wellbeing, mood, stress")
+                .eq("user_id", value: userId.uuidString)
+                .eq("checkin_date", value: MentalHealthView.todayKey)
+                .limit(1)
+                .execute()
+                .value
+            let record = rows.first(where: { $0.wellbeing != nil })
+            todaysCheckIn = record
+            checkedInToday = record != nil
+        } catch {
+            // Keep whatever this phone already knows; a failed read must not flip the card.
+        }
     }
 
     // MARK: - Rows
@@ -181,34 +269,33 @@ struct MentalHealthView: View {
         return UserDefaults.standard.string(forKey: "breathwork_completed_date") == today
     }
 
-    private var breathworkCard: some View {
+    /// A quiet row with a glass play button. The mint on this page belongs to the check-in.
+    private var calmRow: some View {
         Button {
             showBreathwork = true
         } label: {
-            HStack(spacing: 16) {
-                Image(systemName: "wind")
-                    .font(.system(size: 26, weight: .semibold))
-                    .foregroundStyle(Aurora.accent)
-                    .frame(width: 56, height: 56)
-                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Aurora.accentTint))
-                VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 14) {
+                AuroraIconTile(systemName: "wind")
+                VStack(alignment: .leading, spacing: 2) {
                     Text(isBreathworkDoneToday ? "Calm, done today" : "Find your calm")
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(Aurora.text)
                     Text(isBreathworkDoneToday ? "Go again any time" : "Guided breathwork, a few minutes")
-                        .font(.system(size: 14))
+                        .font(.system(size: 13))
                         .foregroundStyle(Aurora.textSecondary)
+                        .lineLimit(1)
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: 8)
                 Image(systemName: isBreathworkDoneToday ? "checkmark" : "play.fill")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(Aurora.accentInk)
-                    .frame(width: 48, height: 48)
-                    .background(Circle().fill(Aurora.accent))
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(isBreathworkDoneToday ? Aurora.accent : Aurora.text)
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(Aurora.glassFill))
+                    .overlay(Circle().stroke(Aurora.glassStroke, lineWidth: 1))
             }
-            .padding(18)
-            .glass(radius: Aurora.radiusHero, lifted: true)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .glass()
         }
         .buttonStyle(.pressable)
         .accessibilityLabel(isBreathworkDoneToday ? "Breathwork done today. Start again" : "Start breathwork")
@@ -223,18 +310,21 @@ struct MentalHealthView: View {
                     days = option
                 } label: {
                     Text("\(option) days")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(days == option ? Aurora.accentInk : Aurora.textSecondary)
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(Capsule().fill(days == option ? Aurora.accent : .clear))
-                        .contentShape(Capsule())
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(days == option ? Aurora.text : Aurora.textSecondary)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 30)
+                        .background(Capsule().fill(days == option ? Color.white.opacity(0.18) : .clear))
+                        // Looks 30pt tall, taps 44pt tall.
+                        .padding(.vertical, 7)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
                 .accessibilityAddTraits(days == option ? .isSelected : [])
             }
         }
-        .padding(4)
-        .glass(radius: 24)
+        .padding(.horizontal, 2)
+        .background(Capsule().fill(Aurora.glassFill).padding(.vertical, 5))
         .sensoryFeedback(.selection, trigger: days)
         .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.2), value: days)
     }
@@ -350,7 +440,7 @@ private struct WellbeingTrendCard: View {
                 .lineLimit(1)
                 .padding(.horizontal, 16)
                 .padding(.top, 16)
-                .padding(.bottom, 8)
+                .padding(.bottom, 3)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -361,21 +451,24 @@ private struct WellbeingTrendCard: View {
                             Text(label)
                                 .font(.subheadline)
                                 .fontWeight(selectedMetric == label ? .semibold : .regular)
-                                .foregroundStyle(selectedMetric == label ? Aurora.accentInk : Aurora.textSecondary)
+                                .foregroundStyle(selectedMetric == label ? Aurora.text : Aurora.textSecondary)
                                 .padding(.horizontal, 14)
-                                .frame(minHeight: 36)
-                                .background(Capsule().fill(selectedMetric == label ? Aurora.accent : Aurora.glassFill))
+                                .frame(minHeight: 34)
+                                .background(Capsule().fill(selectedMetric == label ? Color.white.opacity(0.2) : Aurora.glassFill))
+                                // Looks 34pt tall, taps 44pt tall.
+                                .padding(.vertical, 5)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.pressable)
                     }
                 }
                 .padding(.horizontal, 16)
             }
-            .padding(.bottom, 8)
+            .padding(.bottom, 3)
 
             if isLoading {
                 ProgressView()
-                    .tint(Aurora.accent)
+                    .tint(.white)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if points.isEmpty {
                 Text(emptyMessage)
@@ -396,7 +489,7 @@ private struct WellbeingTrendCard: View {
                             x: .value("Date", point.record.date, unit: .day),
                             y: .value(selectedMetric, point.value)
                         )
-                        .foregroundStyle(Aurora.accent.opacity(0.15))
+                        .foregroundStyle(LinearGradient(colors: [Aurora.accent.opacity(0.16), Aurora.accent.opacity(0)], startPoint: .top, endPoint: .bottom))
 
                         PointMark(
                             x: .value("Date", point.record.date, unit: .day),
@@ -495,7 +588,7 @@ private struct SessionsTrendCard: View {
                             x: .value("Date", entry.date, unit: .day),
                             y: .value("Sessions", entry.count)
                         )
-                        .foregroundStyle(Aurora.accent.opacity(0.15))
+                        .foregroundStyle(LinearGradient(colors: [Aurora.accent.opacity(0.16), Aurora.accent.opacity(0)], startPoint: .top, endPoint: .bottom))
 
                         PointMark(
                             x: .value("Date", entry.date, unit: .day),
@@ -552,13 +645,11 @@ private struct HabitsTrendCard: View {
 
             if isLoading {
                 ProgressView()
-                    .tint(Aurora.accent)
+                    .tint(.white)
                     .frame(maxWidth: .infinity)
             } else {
                 VStack(spacing: 8) {
                     ZStack {
-                        RadialGradient(colors: [Aurora.accent.opacity(0.15), .clear], center: .center, startRadius: 0, endRadius: 80)
-                            .frame(width: 160, height: 160)
                         ZStack {
                             Circle()
                                 .stroke(Color.white.opacity(0.1), lineWidth: 16)
@@ -613,13 +704,11 @@ private struct SupplementsTrendCard: View {
 
             if isLoading {
                 ProgressView()
-                    .tint(Aurora.accent)
+                    .tint(.white)
                     .frame(maxWidth: .infinity)
             } else {
                 VStack(spacing: 8) {
                     ZStack {
-                        RadialGradient(colors: [Aurora.accent.opacity(0.15), .clear], center: .center, startRadius: 0, endRadius: 80)
-                            .frame(width: 160, height: 160)
                         ZStack {
                             Circle()
                                 .stroke(Color.white.opacity(0.1), lineWidth: 16)

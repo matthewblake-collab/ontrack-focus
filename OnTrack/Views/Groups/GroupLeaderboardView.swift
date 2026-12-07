@@ -271,8 +271,8 @@ struct GroupLeaderboardView: View {
     let group: AppGroup
     @State private var vm = GroupLeaderboardViewModel()
 
-    private let gradientStart = Aurora.glowGreen
-    private let gradientEnd   = Aurora.glowDeep
+    private let gradientStart = Aurora.glowBlue
+    private let gradientEnd   = Aurora.glowNight
 
     var body: some View {
         ScrollView {

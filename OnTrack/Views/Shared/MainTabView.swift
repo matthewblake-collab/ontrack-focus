@@ -111,7 +111,12 @@ struct MainTabView: View {
             await checkNotificationStatus()
 
             if VersionChangeManager.shared.isFreshUpdate {
-                showWhatsNew = true
+                // No notes for this version: don't open an empty sheet.
+                if VersionChangeManager.shared.changelogForCurrentVersion.isEmpty {
+                    VersionChangeManager.shared.markSeen()
+                } else {
+                    showWhatsNew = true
+                }
             }
 
             guard appState.currentUser != nil else { return }

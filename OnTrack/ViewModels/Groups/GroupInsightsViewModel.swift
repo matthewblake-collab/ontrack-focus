@@ -8,6 +8,8 @@ final class GroupInsightsViewModel {
     var mostAttendedMember: String? = nil
     var totalRSVPs: Int = 0
     var isLoading = false
+    /// True once the first fetch has finished; before that the numbers above are placeholders, not zeros.
+    var hasLoaded = false
 
     // MARK: - Minimal decode structs
 
@@ -48,6 +50,7 @@ final class GroupInsightsViewModel {
 
         guard !sessionIds.isEmpty else {
             isLoading = false
+            hasLoaded = true
             return
         }
 
@@ -71,6 +74,7 @@ final class GroupInsightsViewModel {
         }
 
         isLoading = false
+        hasLoaded = true
     }
 
     // MARK: - Private queries

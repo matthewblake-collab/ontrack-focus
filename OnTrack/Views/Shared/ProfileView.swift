@@ -20,6 +20,8 @@ struct ProfileView: View {
     @State private var dashboardVM = DashboardEntryViewModel()
     @State private var showDashboardSafari = false
     @State private var showUpgradePrompt = false
+    @State private var friendCode = ""
+    @State private var copiedFriendCode = false
 
     private var protocolRow: AuroraNavRow {
         if let p = protocolVM.activeProtocol {
@@ -51,7 +53,7 @@ struct ProfileView: View {
                                 avatarView
                                 Image(systemName: "camera.circle.fill")
                                     .font(.system(size: 26))
-                                    .foregroundStyle(Aurora.accent)
+                                    .foregroundStyle(Aurora.text)
                                     .background(Aurora.base.clipShape(Circle()))
                                     .offset(x: 4, y: 4)
                             }
@@ -67,10 +69,31 @@ struct ProfileView: View {
                         Text(appState.currentUser?.displayName ?? "User")
                             .font(.system(size: 26, weight: .bold))
                             .foregroundStyle(Aurora.text)
-                        Text(appState.currentUser?.id.uuidString.prefix(8).description ?? "")
-                            .font(.system(size: 13, weight: .medium))
-                            .monospaced()
-                            .foregroundStyle(Aurora.textTertiary)
+                        if !friendCode.isEmpty {
+                            Button {
+                                UIPasteboard.general.string = friendCode
+                                copiedFriendCode = true
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Text("Friend code")
+                                        .font(.system(size: 13, weight: .medium))
+                                        .foregroundStyle(Aurora.textSecondary)
+                                    Text(friendCode)
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .monospaced()
+                                        .foregroundStyle(Aurora.text)
+                                    Image(systemName: copiedFriendCode ? "checkmark" : "doc.on.doc")
+                                        .font(.system(size: 11, weight: .semibold))
+                                        .foregroundStyle(copiedFriendCode ? Aurora.accent : Aurora.textSecondary)
+                                }
+                                .padding(.horizontal, 14)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.pressable)
+                            .accessibilityLabel("Friend code \(friendCode)")
+                            .accessibilityHint(copiedFriendCode ? "Copied" : "Copies your friend code")
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
@@ -160,7 +183,7 @@ struct ProfileView: View {
                                 isEditing = true
                             }
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Aurora.accent)
+                            .foregroundStyle(Aurora.text)
                         }
                     }
                 } header: {
@@ -238,7 +261,22 @@ struct ProfileView: View {
                     await dashboardVM.loadBadge(userId: userId)
                 }
             }
+            .task { await loadFriendCode() }
         }
+    }
+
+    /// Reads the code people type to add you. Read only: the Friends tab is what creates one.
+    private func loadFriendCode() async {
+        guard let userId = appState.currentUser?.id else { return }
+        struct FriendCodeRow: Decodable { let code: String }
+        let rows: [FriendCodeRow]? = try? await supabase
+            .from("friend_codes")
+            .select("code")
+            .eq("user_id", value: userId.uuidString.lowercased())
+            .limit(1)
+            .execute()
+            .value
+        if let code = rows?.first?.code { friendCode = code }
     }
 
     @ViewBuilder
@@ -372,7 +410,7 @@ struct InsightCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: icon)
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Aurora.accent)
+                .foregroundStyle(Aurora.textSecondary)
 
             if isText {
                 Text(value)

@@ -26,6 +26,9 @@ SwiftUI + MVVM iOS app on Supabase. Bundle ID `com.blakeMatt.OnTrack`. Source in
 - Visual system is Aurora (`Views/Shared/Aurora.swift`). Use its tokens, never hard-coded colours: `Aurora.accent` (mint,
   primary actions, with `Aurora.accentInk` text on it), `Aurora.glassFill`/`glassStroke`, `Aurora.warn`, radii
   `radiusHero/Card/Tile`. Cards use `.glass(radius:)`. No photo backgrounds, no white cards, no old teal.
+- Mint is a signal, not a surface: only the one main action on a screen, progress and "done". Switchers, selected chips,
+  header buttons, row icons, labels and values are glass or white; filled avatars are blue (`glowBlue` to `glowNight`).
+  Full rule and the shared header parts (`AuroraTabHeader`, `AuroraTextTabs`): `.claude/rules/swiftui.md` "UI rules".
 - Backdrops: `AuroraBackground()` sits once behind MainTabView. Child NavigationStacks and pushed screens add
   `.auroraNavigationBackground()`; sheets use `.presentationBackground { AuroraSheetBackground() }`. Never add
   `drawingGroup` or a GeometryReader frame to a backdrop (floating sheets leave a strip).

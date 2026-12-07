@@ -54,6 +54,13 @@ final class VersionChangeManager {
             "Session cards now show date, time, and inline RSVP buttons",
             "Group stats now only count completed past sessions",
             "Supplement reminders now fire at the correct time of day"
+        ],
+        "1.6.2": [
+            "A calmer look: less green, so the things that matter stand out",
+            "Social: groups and friends share one simpler screen",
+            "Wellbeing: your daily check-in is now the first thing you see",
+            "Quicker check-in: sleep and energy now come from Apple Health",
+            "Groups open faster"
         ]
     ]
 

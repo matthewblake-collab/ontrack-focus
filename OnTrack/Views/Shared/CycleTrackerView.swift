@@ -20,7 +20,7 @@ struct CycleTrackerView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.95).ignoresSafeArea()
+            AuroraBackground()
 
             VStack(spacing: 0) {
                 // Header
@@ -41,7 +41,7 @@ struct CycleTrackerView: View {
 
                 if vm.isLoading {
                     Spacer()
-                    ProgressView().tint(Aurora.accent)
+                    ProgressView().tint(.white)
                     Spacer()
                 } else {
                     ScrollView(showsIndicators: false) {
@@ -120,7 +120,7 @@ struct CycleTrackerView: View {
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(Aurora.glassFill)
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Aurora.accent.opacity(0.3), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Aurora.glassStroke, lineWidth: 1))
         )
     }
 
@@ -140,7 +140,7 @@ struct CycleTrackerView: View {
                 HStack {
                     Image(systemName: showLogForm ? "chevron.up" : "plus.circle.fill")
                         .font(.system(size: 16))
-                        .foregroundStyle(Aurora.accent)
+                        .foregroundStyle(Aurora.text)
                     Text(showLogForm ? "Cancel" : "Log Period")
                         .font(.subheadline.bold())
                         .foregroundStyle(.white)
@@ -152,7 +152,7 @@ struct CycleTrackerView: View {
                     RoundedRectangle(cornerRadius: showLogForm ? 16 : 16)
                         .fill(Aurora.glassFill)
                         .overlay(RoundedRectangle(cornerRadius: 16).stroke(
-                            showLogForm ? Aurora.accent.opacity(0.4) : Color.white.opacity(0.12), lineWidth: 1
+                            showLogForm ? Color.white.opacity(0.3) : Color.white.opacity(0.12), lineWidth: 1
                         ))
                 )
             }
@@ -215,14 +215,14 @@ struct CycleTrackerView: View {
                         } label: {
                             Text(symptom)
                                 .font(.system(size: 12, weight: .medium))
-                                .foregroundStyle(selected ? .black : .white.opacity(0.8))
+                                .foregroundStyle(selected ? Aurora.text : .white.opacity(0.8))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 8)
                                 .background(
                                     RoundedRectangle(cornerRadius: 8)
-                                        .fill(selected ? Aurora.accent : Color.white.opacity(0.08))
+                                        .fill(selected ? Color.white.opacity(0.2) : Color.white.opacity(0.08))
                                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(
-                                            selected ? Aurora.accent : Color.white.opacity(0.15), lineWidth: 1
+                                            selected ? Color.white.opacity(0.4) : Color.white.opacity(0.15), lineWidth: 1
                                         ))
                                 )
                         }
@@ -282,7 +282,7 @@ struct CycleTrackerView: View {
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(Aurora.glassFill)
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Aurora.accent.opacity(0.3), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Aurora.glassStroke, lineWidth: 1))
         )
     }
 
@@ -307,7 +307,7 @@ struct CycleTrackerView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "brain.head.profile")
                         .font(.system(size: 14))
-                        .foregroundStyle(Aurora.accent)
+                        .foregroundStyle(Aurora.textSecondary)
                         .frame(width: 20)
                     Text("Mood")
                         .font(.caption.bold())
@@ -348,7 +348,7 @@ struct CycleTrackerView: View {
             HStack(spacing: 8) {
                 Image(systemName: icon)
                     .font(.system(size: 14))
-                    .foregroundStyle(Aurora.accent)
+                    .foregroundStyle(Aurora.textSecondary)
                     .frame(width: 20)
                 Text(label)
                     .font(.caption.bold())

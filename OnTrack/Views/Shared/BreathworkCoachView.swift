@@ -65,7 +65,7 @@ struct BreathworkCoachView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.95).ignoresSafeArea()
+            AuroraBackground()
 
             VStack(spacing: 0) {
                 // Header
@@ -134,7 +134,7 @@ struct BreathworkCoachView: View {
     private var recommendationCard: some View {
         HStack(spacing: 12) {
             Image(systemName: "sparkles")
-                .foregroundStyle(Aurora.accent)
+                .foregroundStyle(Aurora.text)
                 .font(.system(size: 18))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Recommended: \(recommended.name)")
@@ -151,7 +151,7 @@ struct BreathworkCoachView: View {
         .background(
             RoundedRectangle(cornerRadius: 14)
                 .fill(Aurora.glassFill)
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Aurora.accent.opacity(0.4), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Aurora.glassStroke, lineWidth: 1))
         )
     }
 
@@ -172,25 +172,26 @@ struct BreathworkCoachView: View {
                         VStack(spacing: 4) {
                             Image(systemName: technique.icon)
                                 .font(.system(size: 15))
-                                .foregroundStyle(selected == technique ? .black : .white)
+                                .foregroundStyle(selected == technique ? Aurora.text : Aurora.textSecondary)
                             Text(technique.name)
                                 .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(selected == technique ? .black : .white)
+                                .foregroundStyle(selected == technique ? Aurora.text : Aurora.textSecondary)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2)
                             Text(technique.label)
                                 .font(.system(size: 10))
-                                .foregroundStyle(selected == technique ? .black.opacity(0.6) : .white.opacity(0.5))
+                                .foregroundStyle(selected == technique ? .white.opacity(0.7) : .white.opacity(0.5))
                         }
-                        .frame(width: 82)
+                        // One fixed height so a two-line name doesn't make its chip taller than the rest.
+                        .frame(width: 82, height: 62)
                         .padding(.vertical, 12)
                         .background(
                             RoundedRectangle(cornerRadius: 12)
                                 .fill(selected == technique
-                                    ? Aurora.accent
+                                    ? Color.white.opacity(0.2)
                                     : Aurora.glassFill)
                                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(
-                                    selected == technique ? Aurora.accent : Color.white.opacity(0.12),
+                                    selected == technique ? Color.white.opacity(0.4) : Color.white.opacity(0.12),
                                     lineWidth: 1
                                 ))
                         )
@@ -252,15 +253,15 @@ struct BreathworkCoachView: View {
                     } label: {
                         Text("\(mins)m")
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(durationMinutes == mins ? .black : .white.opacity(0.7))
+                            .foregroundStyle(durationMinutes == mins ? Aurora.text : .white.opacity(0.7))
                             .frame(width: 52, height: 36)
                             .background(
                                 RoundedRectangle(cornerRadius: 10)
                                     .fill(durationMinutes == mins
-                                        ? Aurora.accent
+                                        ? Color.white.opacity(0.2)
                                         : Aurora.glassFill)
                                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(
-                                        durationMinutes == mins ? Aurora.accent : Color.white.opacity(0.12),
+                                        durationMinutes == mins ? Color.white.opacity(0.4) : Color.white.opacity(0.12),
                                         lineWidth: 1
                                     ))
                             )

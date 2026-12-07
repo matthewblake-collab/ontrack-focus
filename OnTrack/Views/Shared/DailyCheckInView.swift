@@ -82,8 +82,8 @@ struct DailyCheckInView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Bindable var vm: DailyCheckInViewModel
 
-    private let gradientStart = Aurora.glowGreen
-    private let gradientEnd   = Aurora.glowDeep
+    private let gradientStart = Color.white
+    private let gradientEnd   = Color.white.opacity(0.75)
 
     var body: some View {
         ZStack {
@@ -162,22 +162,17 @@ struct DailyCheckInView: View {
                     } label: {
                         ZStack {
                             if vm.isSubmitting {
-                                ProgressView().tint(.white)
+                                ProgressView().tint(Aurora.accentInk)
                             } else {
                                 Text("Submit")
                                     .font(.headline)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(Aurora.accentInk)
                             }
                         }
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
                         .background {
-                            LinearGradient(
-                                colors: [gradientStart, gradientEnd],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                            .opacity(vm.canSubmit ? 1 : 0.45)
+                            Aurora.accent.opacity(vm.canSubmit ? 1 : 0.45)
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                     }

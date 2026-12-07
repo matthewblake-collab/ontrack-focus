@@ -81,7 +81,7 @@ struct KnowledgeLibraryView: View {
                                 .foregroundStyle(showProtocols ? .white : .white.opacity(0.6))
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
-                                .background(showProtocols ? Aurora.accent.opacity(0.25) : Color.white.opacity(0.08))
+                                .background(showProtocols ? Color.white.opacity(0.2) : Color.white.opacity(0.08))
                                 .clipShape(Capsule())
                             }
                             .buttonStyle(.pressable)

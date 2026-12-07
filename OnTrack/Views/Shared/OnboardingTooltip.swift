@@ -32,8 +32,8 @@ struct OnboardingOverlay: View {
                     .font(.system(size: 48))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Aurora.glowGreen,
-                                     Aurora.glowDeep],
+                            colors: [Color.white,
+                                     Color.white.opacity(0.6)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
@@ -54,13 +54,13 @@ struct OnboardingOverlay: View {
                 Button(action: onDismiss) {
                     Text("Got it")
                         .fontWeight(.semibold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Aurora.accentInk)
                         .padding(.horizontal, 32)
                         .padding(.vertical, 14)
                         .background(
                             LinearGradient(
-                                colors: [Aurora.glowGreen,
-                                         Aurora.glowDeep],
+                                colors: [Aurora.accent,
+                                         Aurora.accent],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )

@@ -20,7 +20,7 @@ struct WhatsNewView: View {
                 VStack(spacing: 8) {
                     Image(systemName: "sparkles")
                         .font(.system(size: 40))
-                        .foregroundStyle(Aurora.accent)
+                        .foregroundStyle(Aurora.text)
                     Text("What's New in \(vm.currentVersion)")
                         .font(.title2)
                         .fontWeight(.bold)
@@ -34,7 +34,7 @@ struct WhatsNewView: View {
                     ForEach(vm.changelogForCurrentVersion, id: \.self) { bullet in
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(Color(red: 0.4, green: 0.8, blue: 0.6))
+                                .foregroundStyle(Aurora.accent)
                                 .font(.system(size: 18))
                                 .frame(width: 22)
                             Text(bullet)
@@ -55,24 +55,16 @@ struct WhatsNewView: View {
                 } label: {
                     Text("Got it")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(
-                            LinearGradient(
-                                colors: [Color(red: 0.3, green: 0.6, blue: 1.0), Color(red: 0.5, green: 0.3, blue: 0.9)],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .foregroundStyle(Aurora.accentInk)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .background(Aurora.accent, in: Capsule())
                 }
                 .buttonStyle(.pressable)
                 .padding(.horizontal, 24)
                 .padding(.bottom, 16)
             }
         }
-        .presentationDetents([.height(420)])
+        .presentationDetents([.height(500), .large])
         .presentationDragIndicator(.hidden)
         .presentationCornerRadius(24)
     }

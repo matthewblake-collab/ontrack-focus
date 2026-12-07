@@ -174,8 +174,11 @@ struct SessionLifecycleCard: View {
     var showToggle: Bool = false
     var onToggle: (() -> Void)? = nil
     var onRSVP: ((String) -> Void)? = nil
+    /// False while the user's RSVP is still loading. The card then stays neutral instead of flashing a
+    /// red "RSVP required" that turns into "You're in" a moment later.
+    var rsvpKnown: Bool = true
 
-    private static let teal    = Aurora.glowGreen
+    private static let teal    = Aurora.accent
     private static let cardBg  = Aurora.glassFill
 
     private var isPast: Bool {
@@ -211,6 +214,12 @@ struct SessionLifecycleCard: View {
                     borderColor: .gray.opacity(0.3), lineWidth: 2
                 )
             }
+        } else if !rsvpKnown {
+            return LifecycleStyle(
+                icon: "calendar", iconColor: .white.opacity(0.7),
+                subtitle: " ",
+                borderColor: .white.opacity(0.25), lineWidth: 2
+            )
         } else {
             switch rsvpStatus {
             case "going":
@@ -243,7 +252,7 @@ struct SessionLifecycleCard: View {
 
     private var subtitleColor: Color {
         if attended == true { return .green }
-        if !isPast && rsvpStatus == nil { return .red.opacity(0.9) }
+        if !isPast && rsvpStatus == nil && rsvpKnown { return .red.opacity(0.9) }
         if isPast && attended == false { return .red.opacity(0.7) }
         return .white.opacity(0.7)
     }
@@ -285,7 +294,7 @@ struct SessionLifecycleCard: View {
             }
             Spacer()
             // Quick RSVP buttons when no response yet and session is upcoming
-            if !isPast && rsvpStatus == nil && showToggle == false {
+            if !isPast && rsvpStatus == nil && rsvpKnown && showToggle == false {
                 HStack(spacing: 6) {
                     Button {
                         onRSVP?("going")
@@ -296,9 +305,9 @@ struct SessionLifecycleCard: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
-                            .background(Aurora.accent.opacity(0.25))
+                            .background(Color.white.opacity(0.16))
                             .clipShape(Capsule())
-                            .overlay(Capsule().strokeBorder(Aurora.accent.opacity(0.5), lineWidth: 1))
+                            .overlay(Capsule().strokeBorder(Aurora.glassStroke, lineWidth: 1))
                     }
                     .buttonStyle(.pressable)
                     Button {
@@ -347,7 +356,11 @@ struct SessionLifecycleLoader: View {
     let session: AppSession
     let userId: UUID
     let group: AppGroup
+    /// The user's RSVP when the caller already knows it (outer nil = not known, inner nil = no RSVP yet).
+    /// Shown until this card's own load finishes.
+    var knownRSVP: String?? = nil
     @State private var rsvpVM = RSVPViewModel()
+    @State private var rsvpLoaded = false
     @State private var attendanceRecord: Attendance? = nil
 
     private var goingNames: [String] {
@@ -361,12 +374,13 @@ struct SessionLifecycleLoader: View {
             VStack(alignment: .leading, spacing: 4) {
                 SessionLifecycleCard(
                     session: session,
-                    rsvpStatus: rsvpVM.myRSVP?.status,
+                    rsvpStatus: rsvpLoaded ? rsvpVM.myRSVP?.status : (knownRSVP ?? nil),
                     attended: attendanceRecord?.attended,
                     onTap: {},
                     onRSVP: { status in
                         Task { await rsvpVM.upsertRSVP(sessionId: session.id, userId: userId, status: status) }
-                    }
+                    },
+                    rsvpKnown: rsvpLoaded || knownRSVP != nil
                 )
                 if !goingNames.isEmpty {
                     HStack(spacing: 4) {
@@ -384,6 +398,7 @@ struct SessionLifecycleLoader: View {
         .buttonStyle(.pressable)
         .task {
             await rsvpVM.fetchRSVPs(sessionId: session.id, userId: userId)
+            rsvpLoaded = true
             do {
                 let records: [Attendance] = try await supabase
                     .from("attendance")

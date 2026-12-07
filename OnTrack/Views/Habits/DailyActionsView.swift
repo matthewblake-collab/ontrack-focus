@@ -16,6 +16,8 @@ struct DailyActionsView: View {
     @State private var selectedSupplement: Supplement? = nil
     @State private var groupsById: [UUID: AppGroup] = [:]
     @State private var showCompleted = true
+    /// False until the first load finishes, so Home never says "A clear day" while the list is still coming.
+    @State private var hasLoadedOnce = false
     @State private var attendedSessionIds: Set<UUID> = []
     @State private var showProfile = false
     @State private var showNotifications = false
@@ -88,17 +90,39 @@ struct DailyActionsView: View {
         return completedHabitIdsForDate.count + completedSupplementIdsForDate.count + attendedTodayCount
     }
 
-    private var visibleItems: [DailyItem] {
-        allSortedItems.filter { item in
-            switch item {
-            case .habit(let habit):
-                return showCompleted || !completedHabitIdsForDate.contains(habit.id)
-            case .supplement(let supplement):
-                return showCompleted || !completedSupplementIdsForDate.contains(supplement.id)
-            case .session(let session):
-                return showCompleted || !isSessionAttended(session)
+    private func isDone(_ item: DailyItem) -> Bool {
+        switch item {
+        case .habit(let habit): return completedHabitIdsForDate.contains(habit.id)
+        case .supplement(let supplement): return completedSupplementIdsForDate.contains(supplement.id)
+        case .session(let session): return isSessionAttended(session)
+        }
+    }
+
+    /// What is left sits on top; finished items drop into their own group underneath.
+    private var openItems: [DailyItem] { allSortedItems.filter { !isDone($0) } }
+    private var doneItems: [DailyItem] { allSortedItems.filter { isDone($0) } }
+
+    /// The Home list in display order: open items, then the "Done" header and (when expanded) done items.
+    private enum HomeEntry: Identifiable {
+        case item(DailyItem, done: Bool)
+        case doneHeader(count: Int)
+
+        var id: String {
+            switch self {
+            case .item(let item, _): return "item-\(item.id)"
+            case .doneHeader: return "done-header"
             }
         }
+    }
+
+    private var homeEntries: [HomeEntry] {
+        var entries = openItems.map { HomeEntry.item($0, done: false) }
+        let done = doneItems
+        if !done.isEmpty {
+            entries.append(.doneHeader(count: done.count))
+            if showCompleted { entries += done.map { HomeEntry.item($0, done: true) } }
+        }
+        return entries
     }
 
     private var firstIncompleteItem: DailyItem? {
@@ -422,7 +446,9 @@ struct DailyActionsView: View {
                     .buttonStyle(.pressable)
                 }
             }
-            if allSortedItems.isEmpty {
+            if allSortedItems.isEmpty && !hasLoadedOnce {
+                ForEach(0..<3, id: \.self) { _ in AuroraSkeletonCard(height: 68) }
+            } else if allSortedItems.isEmpty {
                 VStack(spacing: 14) {
                     AuroraIconTile(systemName: "sparkles")
                     VStack(spacing: 4) {
@@ -450,78 +476,16 @@ struct DailyActionsView: View {
                 .padding(24)
                 .glass(radius: Aurora.radiusHero, lifted: true)
             } else {
-                ForEach(visibleItems) { item in
-                    switch item {
-                    case .habit(let habit):
-                        let isCompleted = completedHabitIdsForDate.contains(habit.id)
-                        let showFreezeToday = Calendar.current.isDateInToday(selectedDate) && !isCompleted
-                        VStack(spacing: 4) {
-                            HabitRowView(habit: habit, date: selectedDate, userId: userId, viewModel: viewModel, onNavigate: { selectedHabitId = habit.id })
-                                .contextMenu {
-                                    if showFreezeToday && viewModel.isFreezeAvailable(for: habit) {
-                                        Button {
-                                            Task { await viewModel.applyFreeze(habitId: habit.id, userId: userId) }
-                                        } label: {
-                                            Label("Freeze Streak", systemImage: "snowflake")
-                                        }
-                                    }
-                                    Button(role: .destructive) {
-                                        Task { await viewModel.archiveHabit(habit) }
-                                    } label: {
-                                        Label("Archive", systemImage: "archivebox.fill")
-                                    }
-                                }
-                            if showFreezeToday {
-                                HStack {
-                                    Text(viewModel.isFreezeAvailable(for: habit) ? "❄️ Freeze available" : "❄️ Freeze used this week")
-                                        .font(.caption2)
-                                        .foregroundStyle(.white.opacity(0.45))
-                                    Spacer()
-                                }
-                                .padding(.horizontal, 4)
-                            }
-                        }
-                        .id(item.id)
-                    case .session(let session):
-                        DailySessionLifecycleRow(
-                            session: session,
-                            isAttended: isSessionAttended(session),
-                            onToggle: { Task { await toggleAttendance(for: session) } },
-                            onTap: { selectedSession = session },
-                            userId: appState.currentUser?.id ?? UUID()
-                        )
-                        .id(item.id)
-                    case .supplement(let supplement):
-                        DailySupplementRowView(
-                            supplement: supplement,
-                            isTaken: isSupplementTakenToday(supplement),
-                            onToggle: {
-                                Task {
-                                    if let userId = appState.currentUser?.id {
-                                        if isSupplementTakenToday(supplement) {
-                                            await supplementVM.unlogSupplement(supplement, date: selectedDate, userId: userId)
-                                        } else {
-                                            await supplementVM.logSupplement(supplement, date: selectedDate, userId: userId)
-                                        }
-                                    }
-                                }
-                            },
-                            onTap: { selectedSupplement = supplement }
-                        )
-                        .id(item.id)
+                // One ForEach on purpose. With an open list and a done list side by side, a row that moved
+                // between them kept its old look (empty tick, full brightness) inside the lazy stack.
+                ForEach(homeEntries) { entry in
+                    switch entry {
+                    case .item(let item, let done):
+                        row(for: item, userId: userId)
+                            .opacity(done ? 0.6 : 1)
+                    case .doneHeader(let count):
+                        doneHeader(count: count)
                     }
-                }
-                if completedItemCount > 0 {
-                    Button {
-                        withAnimation(Aurora.ease) { showCompleted.toggle() }
-                    } label: {
-                        Text(showCompleted ? "Hide Completed (\(completedItemCount))" : "Show Completed (\(completedItemCount))")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(Aurora.textSecondary)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .padding(.vertical, 10)
-                    }
-                    .buttonStyle(.pressable)
                 }
             }
             AppleHealthCard()
@@ -529,6 +493,96 @@ struct DailyActionsView: View {
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 120)
+    }
+
+    /// Tap to fold the finished items away. Replaces the old "Hide Completed" button.
+    private func doneHeader(count: Int) -> some View {
+        Button {
+            withAnimation(Aurora.ease) { showCompleted.toggle() }
+        } label: {
+            HStack(spacing: 6) {
+                Text("Done")
+                    .font(Aurora.eyebrow())
+                    .tracking(0.4)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 11, weight: .bold))
+                    .rotationEffect(.degrees(showCompleted ? 0 : -90))
+                Spacer()
+                Text("\(count)")
+                    .font(.system(size: 13, weight: .semibold))
+                    .monospacedDigit()
+            }
+            .foregroundStyle(Aurora.textSecondary)
+            .padding(.horizontal, 4)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel("Done, \(count). \(showCompleted ? "Hide" : "Show")")
+    }
+
+    /// One Home row (habit, session or supplement), shared by the open list and the Done group.
+    @ViewBuilder
+    private func row(for item: DailyItem, userId: UUID) -> some View {
+        switch item {
+        case .habit(let habit):
+            let isCompleted = completedHabitIdsForDate.contains(habit.id)
+            let showFreezeToday = Calendar.current.isDateInToday(selectedDate) && !isCompleted
+            VStack(spacing: 4) {
+                HabitRowView(habit: habit, date: selectedDate, userId: userId, viewModel: viewModel, onNavigate: { selectedHabitId = habit.id })
+                    .contextMenu {
+                        if showFreezeToday && viewModel.isFreezeAvailable(for: habit) {
+                            Button {
+                                Task { await viewModel.applyFreeze(habitId: habit.id, userId: userId) }
+                            } label: {
+                                Label("Freeze Streak", systemImage: "snowflake")
+                            }
+                        }
+                        Button(role: .destructive) {
+                            Task { await viewModel.archiveHabit(habit) }
+                        } label: {
+                            Label("Archive", systemImage: "archivebox.fill")
+                        }
+                    }
+                if showFreezeToday {
+                    HStack {
+                        Text(viewModel.isFreezeAvailable(for: habit) ? "❄️ Freeze available" : "❄️ Freeze used this week")
+                            .font(.caption2)
+                            .foregroundStyle(.white.opacity(0.45))
+                        Spacer()
+                    }
+                    .padding(.horizontal, 4)
+                }
+            }
+            .id(item.id)
+        case .session(let session):
+            DailySessionLifecycleRow(
+                session: session,
+                isAttended: isSessionAttended(session),
+                onToggle: { Task { await toggleAttendance(for: session) } },
+                onTap: { selectedSession = session },
+                userId: appState.currentUser?.id ?? UUID()
+            )
+            .id(item.id)
+        case .supplement(let supplement):
+            DailySupplementRowView(
+                supplement: supplement,
+                isTaken: isSupplementTakenToday(supplement),
+                onToggle: {
+                    Task {
+                        if let userId = appState.currentUser?.id {
+                            if isSupplementTakenToday(supplement) {
+                                await supplementVM.unlogSupplement(supplement, date: selectedDate, userId: userId)
+                            } else {
+                                await supplementVM.logSupplement(supplement, date: selectedDate, userId: userId)
+                            }
+                        }
+                    }
+                },
+                onTap: { selectedSupplement = supplement }
+            )
+            .id(item.id)
+        }
     }
 
     // MARK: - Body
@@ -545,9 +599,8 @@ struct DailyActionsView: View {
                             dateBrowser
                             priorityCard
                             ReadinessCardView(vm: readinessVM) { showReadiness = true }
-                            if !allSortedItems.isEmpty {
-                                AuroraSectionLabel(text: firstIncompleteItem == nil ? "Done today" : "Still to do",
-                                                   trailing: "\(completedItemCount) of \(allSortedItems.count)")
+                            if !openItems.isEmpty {
+                                AuroraSectionLabel(text: "Still to do", trailing: "\(openItems.count) left")
                                     .padding(.horizontal, 24)
                                     .padding(.top, 4)
                             }
@@ -618,7 +671,6 @@ struct DailyActionsView: View {
                 ReadinessView(vm: readinessVM)
             }
             .onChange(of: selectedDate) {
-                showCompleted = false
                 Task { await loadAttendance() }
             }
             .task {
@@ -656,6 +708,7 @@ struct DailyActionsView: View {
 
                 groupsById = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, $0) })
                 groupIds = groups.map { $0.id }
+                hasLoadedOnce = true
                 await loadAttendance()
                 await readinessVM.refresh(userId: userId, nextIncompleteItemName: firstIncompleteItemName.isEmpty ? nil : firstIncompleteItemName)
                 progressVM.updateDailySummary(completed: completedItemCount, total: allSortedItems.count)
@@ -722,11 +775,7 @@ struct DailyActionsView: View {
                     Button { showingAddHabit = true } label: { Label("Add Habit", systemImage: "plus.circle.fill") }
                     Button { showCreateChallenge = true } label: { Label("Challenge", systemImage: "trophy.fill") }
                 } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundStyle(Aurora.accentInk)
-                        .frame(width: Aurora.tapTarget, height: Aurora.tapTarget)
-                        .background(Circle().fill(Aurora.accent))
+                    AuroraAddLabel()
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel("Add habit or challenge")
@@ -750,18 +799,19 @@ struct DailyActionsView: View {
                     VStack(spacing: 4) {
                         Text(shortWeekday(date).prefix(1))
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(isSelected ? Aurora.accentInk.opacity(0.7) : Aurora.textTertiary)
+                            .foregroundStyle(isSelected ? Aurora.textSecondary : Aurora.textTertiary)
                         Text(dayNumber(date))
                             .font(.system(size: 17, weight: .bold))
-                            .foregroundStyle(isSelected ? Aurora.accentInk : Aurora.text)
+                            .foregroundStyle(Aurora.text)
                         Circle()
-                            .fill(isTodayDate ? (isSelected ? Aurora.accentInk : Aurora.accent) : .clear)
+                            .fill(isTodayDate ? Aurora.accent : .clear)
                             .frame(width: 4, height: 4)
                     }
                     .frame(maxWidth: .infinity, minHeight: 58)
                     .background {
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(isSelected ? Aurora.accent : .clear)
+                            // Frosted, not mint: picking a day is not an action. The mint dot marks today.
+                            .fill(isSelected ? Color.white.opacity(0.2) : .clear)
                     }
                     .contentShape(Rectangle())
                 }

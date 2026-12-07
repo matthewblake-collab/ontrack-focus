@@ -8,6 +8,8 @@ final class GroupViewModel {
     var groupMembers: [UUID: [Profile]] = [:]
     var nextSessions: [UUID: AppSession] = [:]
     var nextSessionMyRSVPs: [UUID: String] = [:]  // groupId → user's RSVP status
+    /// True once the user's RSVPs have been read. Until then the list must not say "RSVP needed".
+    var rsvpsLoaded = false
     var sessionFreezes: [StreakFreeze] = []
     var isLoading: Bool = false
     var errorMessage: String? = nil
@@ -16,8 +18,15 @@ final class GroupViewModel {
     var inviteCodeInput: String = ""
 
     func fetchGroups() async {
-        isLoading = true
+        // Loading cards only when there is nothing to show yet. A revisit keeps the list on screen and
+        // refreshes behind it.
+        if groups.isEmpty { isLoading = true }
         errorMessage = nil
+        // All three requests leave together. Members and next sessions do not need the group ids first:
+        // row security already limits both tables to this user's groups. The server can take a second
+        // or more per request, so one round trip instead of two is what the user feels.
+        async let members: Void = fetchMembersForMyGroups()
+        async let sessions: Void = fetchNextSessions()
         do {
             let result: [AppGroup] = try await supabase
                 .from("groups")
@@ -25,21 +34,17 @@ final class GroupViewModel {
                 .execute()
                 .value
             self.groups = result
-            // Members for every group in one query, alongside next sessions, instead of one request per group.
-            async let members: Void = fetchMembers(forGroups: result.map(\.id))
-            async let sessions: Void = fetchNextSessions()
-            _ = await (members, sessions)
         } catch {
             errorMessage = error.localizedDescription
             SentrySDK.capture(error: error)
         }
+        _ = await (members, sessions)
         isLoading = false
     }
 
-    /// Batched version of fetchMembers(for:): one request for all groups not already cached.
-    func fetchMembers(forGroups groupIds: [UUID]) async {
-        let missing = groupIds.filter { groupMembers[$0] == nil }
-        guard !missing.isEmpty else { return }
+    /// Members of every group this user belongs to, in one request, refreshed on every call so counts
+    /// stay current. Row security on group_members limits the rows to the user's own groups.
+    func fetchMembersForMyGroups() async {
         do {
             struct MemberProfileRow: Decodable {
                 let groupId: UUID
@@ -52,14 +57,13 @@ final class GroupViewModel {
             let rows: [MemberProfileRow] = try await supabase
                 .from("group_members")
                 .select("group_id, profiles(*)")
-                .in("group_id", values: missing.map(\.uuidString))
                 .execute()
                 .value
-            var byGroup: [UUID: [Profile]] = Dictionary(uniqueKeysWithValues: missing.map { ($0, []) })
+            var byGroup: [UUID: [Profile]] = [:]
             for row in rows { byGroup[row.groupId, default: []].append(row.profiles) }
-            for (id, profiles) in byGroup { groupMembers[id] = profiles }
+            groupMembers.merge(byGroup) { _, fresh in fresh }
         } catch {
-            print("[GroupViewModel] fetchMembers(forGroups:) error: \(error.localizedDescription)")
+            print("[GroupViewModel] fetchMembersForMyGroups error: \(error.localizedDescription)")
         }
     }
 
@@ -82,14 +86,15 @@ final class GroupViewModel {
     }
 
     func fetchNextSessions() async {
-        guard !groups.isEmpty else { return }
         let now = ISO8601DateFormatter().string(from: Date())
-        let groupIds = groups.map { $0.id.uuidString }
         do {
+            // No group filter, so this can run alongside the groups request: row security returns only
+            // sessions this user may see, and the list looks each one up by its group id.
             let sessions: [AppSession] = try await supabase
                 .from("sessions")
                 .select()
-                .in("group_id", values: groupIds)
+                .not("group_id", operator: .is, value: "null")
+                .neq("status", value: "cancelled")
                 .gte("proposed_at", value: now)
                 .order("proposed_at", ascending: true)
                 .execute()
@@ -109,7 +114,10 @@ final class GroupViewModel {
 
     func fetchNextSessionRSVPs(userId: UUID) async {
         let sessionEntries = nextSessions.filter { $0.value.proposedAt != nil }
-        guard !sessionEntries.isEmpty else { return }
+        guard !sessionEntries.isEmpty else {
+            rsvpsLoaded = true
+            return
+        }
         let sessionIds = sessionEntries.map { $0.value.id.uuidString }
         do {
             struct RSVPRow: Decodable {
@@ -136,6 +144,7 @@ final class GroupViewModel {
                 }
             }
             self.nextSessionMyRSVPs = result
+            rsvpsLoaded = true
         } catch {
             print("[GroupViewModel] fetchNextSessionRSVPs error: \(error.localizedDescription)")
             SentrySDK.capture(error: error)

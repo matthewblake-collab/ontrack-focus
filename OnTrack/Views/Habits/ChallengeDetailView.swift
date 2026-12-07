@@ -15,7 +15,7 @@ struct ChallengeDetailView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.92).ignoresSafeArea()
+            AuroraBackground()
 
             ScrollView {
                 VStack(spacing: 20) {

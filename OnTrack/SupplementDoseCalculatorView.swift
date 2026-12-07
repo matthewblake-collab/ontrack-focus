@@ -27,9 +27,9 @@ struct SupplementDoseCalculatorView: View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ScrollView {
-                VStack(spacing: 20) {
+                VStack(spacing: 14) {
                     headerCard
                     step1Card
                     step2Card
@@ -41,213 +41,207 @@ struct SupplementDoseCalculatorView: View {
                     }
                     Spacer(minLength: 40)
                 }
-                .padding()
-                .animation(.spring(response: 0.4, dampingFraction: 0.8), value: showResult)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .animation(.spring(response: 0.4, dampingFraction: 0.86), value: showResult)
             }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("Calculator")
+            .scrollDismissesKeyboard(.interactively)
+            .background(AuroraBackground())
+            .navigationTitle("Dose calculator")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
+                ToolbarItem(placement: .topBarLeading) {
                     Button("Done") { dismiss() }
+                        .tint(Aurora.text)
+                }
+                // The number pad has no return key and sits over the Calculate button.
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { hideKeyboard() }
+                        .fontWeight(.semibold)
+                        .tint(Aurora.text)
                 }
             }
         }
     }
 
     private var headerCard: some View {
-        VStack(spacing: 6) {
-            Image(systemName: "eyedropper.halffull")
-                .font(.system(size: 32))
-                .foregroundColor(.blue)
-            Text("Supplement Dose Calculator")
-                .font(.title2.bold())
-            Text("Enter your vial details to calculate the exact dose to draw")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .padding()
-        .frame(maxWidth: .infinity)
-        .background(Color(.systemBackground))
-        .cornerRadius(16)
-        .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 2)
+        Text("Enter your vial details to calculate the exact dose to draw.")
+            .font(.subheadline)
+            .foregroundStyle(Aurora.textSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 2)
     }
 
     private var step1Card: some View {
-        inputCard(title: "Step 1 — Vial Size", icon: "cylinder") {
-            HStack(spacing: 12) {
+        inputCard(title: "Vial size", step: 1, icon: "cylinder") {
+            HStack(spacing: 10) {
                 TextField("e.g. 10", text: $vialSize)
                     .keyboardType(.decimalPad)
-                    .textFieldStyle(.roundedBorder)
-                Picker("Unit", selection: $vialUnit) {
-                    ForEach(DoseUnit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .frame(width: 110)
+                    .foregroundStyle(Aurora.text)
+                    .auroraField()
+                unitPicker($vialUnit)
             }
-            Text("Total amount of supplement in the vial")
-                .font(.caption).foregroundColor(.secondary)
+            hint("Total amount of supplement in the vial")
         }
     }
 
     private var step2Card: some View {
-        inputCard(title: "Step 2 — BAC Water Added", icon: "drop") {
-            HStack {
+        inputCard(title: "BAC water added", step: 2, icon: "drop") {
+            HStack(spacing: 10) {
                 TextField("e.g. 2", text: $bacWater)
                     .keyboardType(.decimalPad)
-                    .textFieldStyle(.roundedBorder)
-                Text("ml").foregroundColor(.secondary).frame(width: 30)
+                    .foregroundStyle(Aurora.text)
+                    .auroraField()
+                Text("ml")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Aurora.textSecondary)
+                    .frame(width: 116)
             }
-            Text("How much bacteriostatic water you added")
-                .font(.caption).foregroundColor(.secondary)
+            hint("How much bacteriostatic water you added")
         }
     }
 
     private var step3Card: some View {
-        inputCard(title: "Step 3 — Desired Dose", icon: "syringe") {
-            HStack(spacing: 12) {
+        inputCard(title: "Desired dose", step: 3, icon: "syringe") {
+            HStack(spacing: 10) {
                 TextField("e.g. 5", text: $desiredDose)
                     .keyboardType(.decimalPad)
-                    .textFieldStyle(.roundedBorder)
-                Picker("Unit", selection: $doseUnit) {
-                    ForEach(DoseUnit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .frame(width: 110)
+                    .foregroundStyle(Aurora.text)
+                    .auroraField()
+                unitPicker($doseUnit)
             }
-            Text("The dose you want to inject")
-                .font(.caption).foregroundColor(.secondary)
+            hint("The dose you want to inject")
         }
+    }
+
+    private func unitPicker(_ selection: Binding<DoseUnit>) -> some View {
+        AuroraSegmented(options: DoseUnit.allCases.map { (label: $0.rawValue, value: $0) }, selection: selection)
+            .frame(width: 116)
+    }
+
+    private func hint(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(Aurora.textSecondary)
     }
 
     private var calculateButton: some View {
         Button(action: calculate) {
-            HStack {
-                Image(systemName: "function")
-                Text("Calculate").fontWeight(.semibold)
-            }
-            .frame(maxWidth: .infinity)
-            .padding()
-            .background(canCalculate ? Color.blue : Color.gray.opacity(0.3))
-            .foregroundColor(canCalculate ? .white : .secondary)
-            .cornerRadius(14)
+            Text("Calculate")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Aurora.accentInk)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(Aurora.accent.opacity(canCalculate ? 1 : 0.45), in: Capsule())
         }
+        .buttonStyle(.pressable)
         .disabled(!canCalculate)
+        .padding(.top, 4)
     }
 
-    @ViewBuilder
-    private func inputCard<Content: View>(title: String, icon: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+    private func inputCard<Content: View>(title: String, step: Int, icon: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Image(systemName: icon).foregroundColor(.blue).frame(width: 20)
-                Text(title).font(.headline)
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Aurora.textSecondary)
+                    .frame(width: 20)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Aurora.text)
+                Spacer()
+                Text("Step \(step) of 3")
+                    .font(.caption)
+                    .foregroundStyle(Aurora.textTertiary)
             }
             content()
         }
-        .padding()
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.systemBackground))
-        .cornerRadius(16)
-        .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 2)
+        .glass(radius: Aurora.radiusCard)
     }
 
-    @ViewBuilder
     private func resultCard(_ r: CalculationResult) -> some View {
-        VStack(spacing: 0) {
-            HStack {
-                Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
-                Text("Result").font(.headline)
+        let doseMcg = (Double(desiredDose) ?? 0) * doseUnit.toMcg
+        return VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(Aurora.accent)
+                    .accessibilityHidden(true)
+                Text("Result")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Aurora.text)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-            .background(Color.green.opacity(0.1))
-
-            Divider()
 
             HStack(spacing: 0) {
-                VStack(spacing: 4) {
-                    Text(formatDose((Double(desiredDose) ?? 0) * doseUnit.toMcg))
-                        .font(.system(size: 36, weight: .bold, design: .rounded))
-                        .foregroundColor(.blue)
-                    Text(doseLabel((Double(desiredDose) ?? 0) * doseUnit.toMcg))
-                        .font(.subheadline).foregroundColor(.secondary)
-                }
-                .frame(maxWidth: .infinity)
-
-                Divider().frame(height: 70)
-
-                VStack(spacing: 4) {
-                    Text(formatUnits(r.units))
-                        .font(.system(size: 36, weight: .bold, design: .rounded))
-                        .foregroundColor(.blue)
-                    Text("units")
-                        .font(.subheadline).foregroundColor(.secondary)
-                }
-                .frame(maxWidth: .infinity)
-
-                Divider().frame(height: 70)
-
-                VStack(spacing: 4) {
-                    Text(formatMl(r.ml))
-                        .font(.system(size: 36, weight: .bold, design: .rounded))
-                        .foregroundColor(.blue)
-                    Text("ml")
-                        .font(.subheadline).foregroundColor(.secondary)
-                }
-                .frame(maxWidth: .infinity)
+                resultFigure(formatDose(doseMcg), doseLabel(doseMcg))
+                figureDivider
+                resultFigure(formatUnits(r.units), "units")
+                figureDivider
+                resultFigure(formatMl(r.ml), "ml")
             }
-            .padding(.vertical, 20)
 
-            Divider()
-
-            VStack(spacing: 12) {
+            VStack(spacing: 10) {
                 resultRow(label: "Concentration", value: "\(formatNum(r.concentrationMcgPerMl)) mcg/ml")
                 resultRow(label: "Per unit (IU)", value: "\(formatNum(r.concentrationMcgPerUnit)) mcg")
                 resultRow(label: "Total in vial", value: "\(formatNum(r.totalMcg)) mcg")
             }
-            .padding()
+            .padding(.top, 14)
+            .overlay(alignment: .top) { Rectangle().fill(Aurora.glassStroke).frame(height: 1) }
 
-            Divider()
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text("How this was calculated:")
-                    .font(.caption.bold()).foregroundColor(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("How this was calculated")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Aurora.textSecondary)
                 Text(explanationText(r))
-                    .font(.caption).foregroundColor(.secondary)
+                    .font(.caption)
+                    .foregroundStyle(Aurora.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.systemGroupedBackground))
-
-            Divider()
 
             Button {
-                let doseMcg = (Double(desiredDose) ?? 0) * doseUnit.toMcg
                 resultDose = "\(formatDose(doseMcg)) \(doseLabel(doseMcg)) | \(formatUnits(r.units)) units | \(formatMl(r.ml)) ml"
                 dismiss()
             } label: {
-                HStack {
-                    Image(systemName: "checkmark.circle.fill")
-                    Text("Use this dose").fontWeight(.semibold)
-                }
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color.blue)
-                .foregroundColor(.white)
+                Text("Use this dose")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Aurora.text)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(Color.white.opacity(0.14), in: Capsule())
+                    .overlay(Capsule().strokeBorder(Aurora.glassStroke, lineWidth: 1))
             }
+            .buttonStyle(.pressable)
         }
-        .background(Color(.systemBackground))
-        .cornerRadius(16)
-        .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 2)
-        .clipped()
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glass(radius: Aurora.radiusCard)
+    }
+
+    private func resultFigure(_ value: String, _ unit: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(.system(size: 32, weight: .bold, design: .rounded))
+                .foregroundStyle(Aurora.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(unit)
+                .font(.subheadline)
+                .foregroundStyle(Aurora.textSecondary)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var figureDivider: some View {
+        Rectangle().fill(Aurora.glassStroke).frame(width: 1, height: 44)
     }
 
     private func resultRow(label: String, value: String) -> some View {
         HStack {
-            Text(label).foregroundColor(.secondary).font(.subheadline)
+            Text(label).font(.subheadline).foregroundStyle(Aurora.textSecondary)
             Spacer()
-            Text(value).font(.subheadline.bold())
+            Text(value).font(.subheadline.weight(.semibold)).foregroundStyle(Aurora.text)
         }
     }
 
@@ -312,7 +306,7 @@ struct SupplementDoseCalculatorView: View {
     }
 
     func formatNum(_ n: Double) -> String {
-        if n == n.rounded() && n < 10000 { return String(format: "%.0f", n) }
+        if n == n.rounded() { return String(format: "%.0f", n) }
         return String(format: "%.2f", n)
     }
 

@@ -186,7 +186,7 @@ struct AddSupplementView: View {
                             .font(.subheadline)
                             .fontWeight(.medium)
                     }
-                    .foregroundStyle(Aurora.accent)
+                    .foregroundStyle(Aurora.text)
                 }
                 .buttonStyle(.pressable)
 

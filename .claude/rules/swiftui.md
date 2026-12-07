@@ -36,6 +36,16 @@ Two observable patterns exist and must not be mixed.
 - Use Aurora tokens, never hard-coded colours. Data colours with meaning (gold/silver/bronze, readiness factors, cycle
   phases) may stay as they are.
 - No photo backgrounds, no `themeManager.currentBackgroundImage`, no white-card UI.
+- **Mint is a signal, not a surface (Matt, 2026-12-08).** `Aurora.accent` is only for the one main action on a screen,
+  progress, and "done". Switchers, filters, selected chips, header buttons, row icons, labels and values are glass or
+  white (`Color.white.opacity(0.2)` when selected, `Aurora.text` / `Aurora.textSecondary`). Filled avatars and your own
+  chat bubble are blue (`Aurora.glowBlue` to `Aurora.glowNight`). Chart lines, rings, readiness tiers, cycle phases and
+  good/warn colours keep their meaning.
+- A `Menu` in a header gets `.tint(Aurora.text)`, or the system paints its item icons mint.
+- Tab headers use `AuroraTabHeader(eyebrow:title:trailing:)`. A second-level switch under a frosted `AuroraSegmented`
+  uses `AuroraTextTabs` (quiet text with an underline). The add button is `AuroraAddLabel` (glass, not mint).
+- Every sheet and pushed screen sits on `AuroraBackground()`. No `Color.black` or `Color(.system…)` backdrops, no
+  `.roundedBorder` fields (use `.auroraField()`).
 
 ## Onboarding & tooltip systems
 Two distinct systems — do not confuse them.
@@ -44,7 +54,7 @@ Two distinct systems — do not confuse them.
 - Full-screen dimmed overlay with icon, title, message, and "Got it" button
 - Applied to NavigationStack-level views via `.onboardingTooltip(screen:title:message:icon:)`
 - Tracks via `OnboardingManager.shared` using `onboarding_seen_<screen>` keys
-- Applied to: home, groups, mentalhealth, friends, sessions
+- Applied in two places today: `SocialView` (screen `groups`) and `MentalHealthView` (screen `mentalhealth`)
 
 ### Button-level tooltips (`ButtonTooltip.swift`)
 - Small popover card with triangle arrow pointing at the target button
@@ -57,21 +67,17 @@ Two distinct systems — do not confuse them.
 - **Placement rule:** Apply `.buttonTooltip` to the outermost container (ZStack or NavigationStack-level view), never to a button inside a ScrollView or toolbar — overlays on inner views are clipped by scroll content and UIKit nav bars
 - For toolbar buttons specifically, use an inline `@State + .onAppear + .overlay` pattern on the NavigationStack's VStack instead of `.buttonTooltip` directly
 - Do NOT apply `.buttonTooltip` directly to a `Menu` — apply it to the containing HStack/VStack instead
-- Currently applied to:
-  - Groups header HStack (contains `+` menu) → `tooltip_seen_groups_add`
-  - DailyActions `+` button → `tooltip_seen_home_add`
-  - MentalHealth outermost ZStack → `tooltip_seen_checkin`
-  - Supplement timing icon → `tooltip_seen_supplement_stock`
+- Not applied anywhere at present (checked 2026-12-08). The modifier still exists for future use.
 
 ## Key feature behaviours
-- Daily check-in asks only how you feel: wellbeing, mood, stress (`DailyCheckInView`, opened from the "Trends and check-in" row via `CheckInInsightsView`). There is no check-in card on `MentalHealthView` any more. `DailyCheckInViewModel.submit()` still writes `checkin_completed_date`.
+- Daily check-in asks only how you feel: wellbeing, mood, stress (`DailyCheckInView`). It opens from the "Daily check-in" card, the first card on `MentalHealthView` (mint "Start"; once done it shows today's three scores and a glass "Update"), and from the "Log today's check-in" row inside `CheckInInsightsView` (reached by the "Trends" row). The card reads today's row itself and never flips to done on a failed read. `DailyCheckInViewModel.submit()` still writes `checkin_completed_date`.
 - Sleep and energy on `daily_checkins` are NOT self-reported: `Core/HealthCheckInAutofill.swift` fills them from Apple Health (sleep hours for the night you woke from; energy from the day's active calories, else exercise minutes, else steps, finished days only). It runs after each accepted Health sync flush and on app foreground. Days before its first run for a user are only topped up where empty, never replaced.
 - Both writers upsert ONLY their own columns (`onConflict: "user_id,checkin_date"`). Never add `sleep`/`energy` to the check-in payload, never send a null, or one writer wipes the other.
 - Any of `sleep`, `energy`, `wellbeing`, `mood`, `stress` can be null on a row. Decode them as `Int?` and skip gaps in graphs; a non-optional field makes the whole fetch fail, and `?? 0` draws a false zero.
 - A sleep sample counts towards the wake-up day (`HealthDay.sleepDay`, 6pm cutover). The `health_metrics` upload (`sleepDailyRows`) still files each stage sample by its own end date.
-- `GroupViewModel` fetches next upcoming session per group into `nextSessions: [UUID: AppSession]` — called at end of `fetchGroups()`, displayed as "Session today/tomorrow/in N days" in `GroupListView` group cards
+- `GroupViewModel` fetches next upcoming session per group into `nextSessions: [UUID: AppSession]` — fetched alongside the member lists inside `fetchGroups()` (`async let`), displayed as "Session today/tomorrow/in N days" in `GroupListView` group cards
 - On onboarding completion, an auto friend request is sent from Matt's user ID (`d4513d7c-0acc-4917-83b3-cb350a09a5f7`) to every new user — skipped if the new user IS Matt
-- `FeedView` empty state shows "Share Friend Code" and "Invite via Messages" CTAs — `FriendCodeSheet` is presented directly from `FeedView` using `appState.currentUser?.id.uuidString`
+- `FeedView` empty state shows "Share Friend Code" and "Invite via Messages" CTAs — `FriendCodeSheet` is presented from `FeedView` with the 6-character code from `friend_codes` (`FriendsViewModel.friendCode`). The friend code is never the user's UUID. `ProfileView` shows the same code under the name (read only, tap to copy)
 - `GroupDetailView` leave/delete: the Leave button is disabled until members load (`membersLoaded`). `leaveGroup()` never deletes. A sole admin gets a "Delete <name>?" confirmation; deleting always goes through that alert. (An empty unloaded list once read as "sole member" and deleted a live group, 2026-12-06.)
 
 ## Auth features
@@ -83,20 +89,22 @@ Two distinct systems — do not confuse them.
 - `listRowBackground`, `listRowSeparator`, `listRowInsets` are List-only modifiers — do not use them here
 - Habit rows use `.contextMenu { }` for Archive action (not `.swipeActions` — those require `List`)
 - Each row has `.id(item.id)` so `ScrollViewReader.scrollTo()` works for the "Complete Now" button
+- All rows come from ONE `ForEach(homeEntries)` ("Still to do", then a collapsible "Done" group). Two sibling `ForEach`s sharing row ids in a `LazyVStack` keep stale row looks.
 - `HabitRowView` background order: `.padding(.vertical, 6)` → `.background(RoundedRectangle...)` — no outer `.padding(.horizontal)` since `LazyVStack` provides the 16pt screen-edge gap
 - `DailySupplementRowView` background order: `.padding(.horizontal, 16).padding(.vertical, 6)` → `.background(RoundedRectangle...)` — internal content padding, card fills `LazyVStack` width
 
 ## App structure rules
-- Main tabs are:
+- Main tabs (`MainTabView`), in order:
   1. Home (`DailyActionsView`)
-  2. Groups (`GroupListView`)
-  3. Supplements (`SupplementsView`)
+  2. Social (`SocialView`)
+  3. Quick Log, the round `+` button (not a page)
   4. Wellbeing (`MentalHealthView`)
-  5. Friends (`FriendsTabView`)
+  5. Supps (`SupplementsView`)
+- `SocialView` owns the Social header, the Groups / Friends switch, the ONE `NavigationStack` for both pages, the create/join/friend-code/scan sheet state and the `groups` onboarding overlay. `GroupListView` and `FriendsTabView` take that state as bindings and must not add their own `NavigationStack`: a pushed group or friend profile has to cover the Social header.
 - Notifications is NOT a tab — it is presented as a sheet via a bell button in the header of each tab
 - Profile is a sheet from a header button, not a tab
-- Supplements is a full tab — do not present it as a sheet. Internal sub-tabs are: Protocol / My Stack / Stock (formerly Today / My Stack / Stock). "Today" tab was removed — supplements in DailyActionsView are driven by `inProtocol = true` supplements only.
-- Friends is a full tab with three sub-tabs: Feed / Friends / Requests
+- Supplements is a full tab — do not present it as a sheet. Internal sub-tabs are: Protocol / My Stack / Stock (formerly Today / My Stack / Stock). "Today" tab was removed — supplements in DailyActionsView are driven by `inProtocol = true` supplements only. The header is title, bell, a "more" menu (Import a stack, Dose calculator) and the add button; the Knowledge library is a row under the protocol list, not a banner on top.
+- Friends is a page inside Social with three text tabs: Feed / People / Requests
 - `DailyCheckInViewModel` is lifted and reused, not recreated on every sheet open — defined inside `Views/Shared/DailyCheckInView.swift`, not a standalone file
 - `OnboardingView` is at `Views/Auth/OnboardingView.swift`, not `Views/Onboarding/`
 

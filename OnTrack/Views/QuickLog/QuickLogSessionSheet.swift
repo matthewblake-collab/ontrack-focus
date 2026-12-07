@@ -98,8 +98,8 @@ struct QuickLogSessionSheet: View {
                                         .minimumScaleFactor(0.8)
                                 }
                                 .frame(maxWidth: .infinity, minHeight: 64)
-                                .background(selectedType == type ? Aurora.accent : Aurora.glassFill)
-                                .foregroundStyle(selectedType == type ? Aurora.accentInk : Aurora.text.opacity(0.8))
+                                .background(selectedType == type ? Color.white.opacity(0.2) : Aurora.glassFill)
+                                .foregroundStyle(selectedType == type ? Aurora.text : Aurora.text.opacity(0.8))
                                 .clipShape(RoundedRectangle(cornerRadius: Aurora.radiusTile, style: .continuous))
                             }
                             .buttonStyle(.pressable)

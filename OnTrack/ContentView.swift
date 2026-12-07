@@ -106,7 +106,7 @@ struct AppLockView: View {
             VStack(spacing: 24) {
                 Image(systemName: "lock.fill")
                     .font(.largeTitle)
-                    .foregroundStyle(Aurora.accent)
+                    .foregroundStyle(Aurora.text)
                     .accessibilityHidden(true)
 
                 VStack(spacing: 6) {
@@ -152,17 +152,12 @@ struct BiometricEnrollmentSheet: View {
     let onSkip: () -> Void
 
     private let background    = Aurora.base
-    private let gradientStart = Aurora.accent
-    private let gradientEnd   = Aurora.glowDeep
 
     var body: some View {
         VStack(spacing: 20) {
             Image(systemName: biometricType == "Face ID" ? "faceid" : "touchid")
                 .font(.system(size: 48))
-                .foregroundStyle(
-                    LinearGradient(colors: [gradientStart, gradientEnd],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                )
+                .foregroundStyle(Aurora.text)
                 .padding(.top, 8)
 
             VStack(spacing: 6) {
@@ -181,13 +176,10 @@ struct BiometricEnrollmentSheet: View {
                 Button(action: onEnable) {
                     Text("Enable \(biometricType)")
                         .fontWeight(.semibold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Aurora.accentInk)
                         .frame(maxWidth: .infinity)
                         .padding(14)
-                        .background(
-                            LinearGradient(colors: [gradientStart, gradientEnd],
-                                           startPoint: .leading, endPoint: .trailing)
-                        )
+                        .background(Aurora.accent)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
 

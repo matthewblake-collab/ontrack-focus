@@ -66,12 +66,12 @@ struct KnowledgeDetailView: View {
                                 .fontWeight(.medium)
                         }
                         .font(.subheadline)
-                        .foregroundStyle(Aurora.accent)
+                        .foregroundStyle(Aurora.text)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
                         .background(Aurora.glassFill)
                         .clipShape(Capsule())
-                        .overlay(Capsule().strokeBorder(Aurora.accent.opacity(0.4), lineWidth: 1))
+                        .overlay(Capsule().strokeBorder(Aurora.glassStroke, lineWidth: 1))
                     }
                     .buttonStyle(.pressable)
                 }

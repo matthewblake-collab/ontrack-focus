@@ -9,8 +9,9 @@ struct FriendsTabView: View {
     @State private var searchText = ""
     @State private var searchResults: [Profile] = []
     @State private var isSearching = false
-    @State private var showFriendCode = false
-    @State private var showQRScanner = false
+    /// Owned by SocialView, whose header "+" opens these too.
+    @Binding var showFriendCode: Bool
+    @Binding var showQRScanner: Bool
     @State private var friendsExpanded = false
     @State private var searchTask: Task<Void, Never>? = nil
 
@@ -34,15 +35,14 @@ struct FriendsTabView: View {
             Color.clear
 
             VStack(spacing: 0) {
-                // Tab bar
-                AuroraSegmented(options: [
-                    ("Feed", 0),
-                    ("Friends", 1),
-                    (friendsVM.pendingReceived.isEmpty ? "Requests" : "Requests \(friendsVM.pendingReceived.count)", 2)
-                ], selection: $selectedTab, subtle: true)
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 4)
+                // Second level under the Groups / Friends switch: quiet text tabs, not another pill.
+                AuroraTextTabs(
+                    options: [("Feed", 0), ("People", 1), ("Requests", 2)],
+                    selection: $selectedTab,
+                    badges: [2: friendsVM.pendingReceived.count]
+                )
+                .padding(.horizontal, 22)
+                .padding(.top, 6)
 
                 // Content: pages stay built and cross-fade (no nested paging TabView).
                 ZStack {
@@ -90,7 +90,7 @@ struct FriendsTabView: View {
 
     var friendsContent: some View {
         VStack(spacing: 0) {
-            // Search bar (outside NavigationStack — stays sticky at top)
+            // Search bar stays put above the scrolling list.
             HStack {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(Aurora.textTertiary)
@@ -127,8 +127,8 @@ struct FriendsTabView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
 
-            // NavigationStack wraps scrollable content for friend profile navigation
-            NavigationStack {
+            // Friend profiles push on SocialView's NavigationStack and cover the whole Social screen.
+            Group {
                 ScrollView {
                     VStack(spacing: 12) {
                         if !searchText.isEmpty {
@@ -162,8 +162,6 @@ struct FriendsTabView: View {
                         .padding(.bottom, 120)
                 }
                 .scrollIndicators(.hidden)
-                .navigationBarHidden(true)
-                .auroraNavigationBackground()
             }
         }
     }
@@ -265,7 +263,7 @@ struct FriendsTabView: View {
                         .frame(width: 7, height: 7)
                     Text("Active")
                         .font(.caption2)
-                        .foregroundColor(Aurora.accent)
+                        .foregroundColor(Aurora.textSecondary)
                 }
             }
             Image(systemName: "chevron.right")

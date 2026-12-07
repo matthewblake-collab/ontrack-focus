@@ -105,7 +105,7 @@ struct FeedView: View {
                         .font(.caption)
                         .foregroundColor(.white.opacity(0.7))
                 case .streak:
-                    Label { Text("\(item.streakCount ?? 0) day streak") } icon: { Image(systemName: "flame.fill").foregroundStyle(Aurora.accent) }
+                    Label { Text("\(item.streakCount ?? 0) day streak") } icon: { Image(systemName: "flame.fill").foregroundStyle(Aurora.warn) }
                         .font(.caption)
                         .foregroundColor(.white.opacity(0.7))
                 case .habitLog:
@@ -113,7 +113,7 @@ struct FeedView: View {
                         .font(.caption)
                         .foregroundColor(.white.opacity(0.7))
                 case .personalBest:
-                    Label { Text("New PB: \(item.pbEventName ?? "Personal Best") · \(formattedPBValue(item))") } icon: { Image(systemName: "trophy.fill").foregroundStyle(Aurora.accent) }
+                    Label { Text("New PB: \(item.pbEventName ?? "Personal Best") · \(formattedPBValue(item))") } icon: { Image(systemName: "trophy.fill").foregroundStyle(Aurora.warn) }
                         .font(.caption)
                         .foregroundColor(.white.opacity(0.7))
                 }
@@ -129,12 +129,12 @@ struct FeedView: View {
                     } label: {
                         Text("Join")
                             .font(.caption)
-                            .foregroundColor(Aurora.accent)
+                            .foregroundColor(Aurora.text)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 6)
-                                    .stroke(Aurora.accent, lineWidth: 1)
+                                    .stroke(Aurora.glassStroke, lineWidth: 1)
                             )
                     }
                     .buttonStyle(.pressable)
@@ -149,7 +149,7 @@ struct FeedView: View {
                         Image(systemName: vm.likedItemIDs.contains(item.id) ? "heart.fill" : "heart")
                             .foregroundColor(
                                 vm.likedItemIDs.contains(item.id)
-                                    ? Aurora.accent
+                                    ? Aurora.danger
                                     : .white.opacity(0.5)
                             )
                             .font(.system(size: 16))

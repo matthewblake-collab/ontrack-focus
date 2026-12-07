@@ -198,8 +198,8 @@ struct GroupStatsView: View {
     let group: AppGroup
     @State private var vm = GroupStatsViewModel()
 
-    private let gradientStart = Aurora.glowGreen
-    private let gradientEnd   = Aurora.glowDeep
+    private let gradientStart = Color.white.opacity(0.35)
+    private let gradientEnd   = Color.white.opacity(0.8)
 
     private var gradient: LinearGradient {
         LinearGradient(colors: [gradientStart, gradientEnd], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -279,7 +279,7 @@ struct GroupStatsView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: icon)
-                    .foregroundStyle(gradientStart)
+                    .foregroundStyle(Aurora.textSecondary)
                 Text(title)
                     .font(.subheadline)
                     .fontWeight(.semibold)
@@ -350,7 +350,7 @@ private struct MemberAttendanceRow: View {
 
     private var rateColor: Color {
         switch stat.rate {
-        case 0.75...: return gradientEnd
+        case 0.75...: return Aurora.accent
         case 0.5..<0.75: return .orange
         default: return .red
         }
@@ -398,7 +398,7 @@ private struct SessionRSVPRow: View {
                 .lineLimit(1)
             HStack(spacing: 14) {
                 Label("\(item.going)", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(gradientEnd)
+                    .foregroundStyle(Aurora.accent)
                 Label("\(item.maybe)", systemImage: "questionmark.circle.fill")
                     .foregroundStyle(.orange)
                 Label("\(item.notGoing)", systemImage: "xmark.circle.fill")

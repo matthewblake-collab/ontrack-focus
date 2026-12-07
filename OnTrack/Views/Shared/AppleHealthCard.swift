@@ -27,10 +27,10 @@ struct AppleHealthCard: View {
                         .fontWeight(.semibold)
                 }
                 .font(.subheadline)
-                .foregroundStyle(Aurora.accentInk)
+                .foregroundStyle(Aurora.text.opacity(appState.currentUser == nil ? 0.5 : 1.0))
                 .padding(.horizontal, 18)
                 .frame(minHeight: 44)
-                .background(Capsule().fill(Aurora.accent.opacity(appState.currentUser == nil ? 0.4 : 1.0)))
+                .glass(radius: 22)
             }
             .buttonStyle(.pressable)
             .disabled(hk.syncStatus.isBusy || appState.currentUser == nil)
@@ -78,10 +78,37 @@ struct AppleHealthCard: View {
         }
     }
 
+    /// Not connected yet: one quiet row, not a card with a big green button. Connecting is optional,
+    /// so it must not outrank the day's own actions.
+    private var connectRow: some View {
+        Button {
+            Task { await hk.requestAuthorization() }
+        } label: {
+            AuroraNavRow(
+                icon: "heart.fill",
+                iconColor: Self.heart,
+                title: "Connect Apple Health",
+                subtitle: "Fills in your sleep and energy trends"
+            )
+        }
+        .buttonStyle(.pressable)
+        .padding(.horizontal, 20)
+    }
+
+    private static let heart = Color(red: 1.0, green: 0.36, blue: 0.45)
+
     var body: some View {
+        if hk.isAuthorized {
+            connectedCard
+        } else {
+            connectRow
+        }
+    }
+
+    private var connectedCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                AuroraIconTile(systemName: "heart.fill", color: Color(red: 1.0, green: 0.36, blue: 0.45))
+                AuroraIconTile(systemName: "heart.fill", color: Self.heart)
                 Text("Apple Health")
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Aurora.text)
@@ -95,24 +122,7 @@ struct AppleHealthCard: View {
                 }
             }
 
-            if !hk.isAuthorized {
-                VStack(spacing: 10) {
-                    Text("See sleep, steps and heart rate here, and fill in your sleep and energy trends automatically.")
-                        .font(.system(size: 15))
-                        .foregroundStyle(Aurora.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    Button(action: { Task { await hk.requestAuthorization() } }) {
-                        Text("Connect Apple Health")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(Aurora.accentInk)
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(Capsule().fill(Aurora.accent))
-                    }
-                    .buttonStyle(.pressable)
-                }
-            } else {
+            Group {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                     if let v = hk.sleepHours {
                         HealthStatTile(icon: "moon.fill", color: .indigo, label: "Sleep", value: String(format: "%.1fh", v))

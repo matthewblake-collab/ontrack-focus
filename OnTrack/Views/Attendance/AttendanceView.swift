@@ -37,7 +37,7 @@ struct AttendanceView: View {
                         Text("\(viewModel.members.count)")
                             .font(.title)
                             .fontWeight(.bold)
-                            .foregroundStyle(Aurora.accent)
+                            .foregroundStyle(Aurora.text)
                         Text("Total")
                             .font(.caption)
                             .foregroundStyle(.secondary)

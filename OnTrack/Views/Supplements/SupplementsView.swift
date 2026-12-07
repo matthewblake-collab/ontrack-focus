@@ -18,65 +18,28 @@ struct SupplementsView: View {
                 AuroraBackground()
 
                 VStack(spacing: 0) {
-                    // HEADER — three secondary buttons + one primary "+" with explicit
-                    // visual hierarchy (was: four undifferentiated white icons). 44×44pt
-                    // tap target enforced via .contentShape on the outer button frame.
-                    //
-                    // The title is the short "Supps" (same as the tab) because four 44pt buttons
-                    // leave about 150pt on a 402pt phone: "Supplements" was cut to "Suppleme…".
-                    // The tagline sits on its own full-width line for the same reason.
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(alignment: .center) {
-                            Text("Supps")
-                                .font(Aurora.title())
-                                .tracking(-0.5)
+                    // HEADER: the same quiet header as every tab. The seldom-used tools (import,
+                    // dose calculator) sit behind one "more" button instead of two extra icons.
+                    AuroraTabHeader(title: "Supps") {
+                        AuroraHeaderIcon(systemName: "bell", label: "Notifications") { showNotifications = true }
+                        Menu {
+                            Button { showImport = true } label: { Label("Import a stack", systemImage: "square.and.arrow.down") }
+                            Button { showCalculator = true } label: { Label("Dose calculator", systemImage: "eyedropper.halffull") }
+                        } label: {
+                            Image(systemName: "ellipsis")
+                                .font(.system(size: 17, weight: .semibold))
                                 .foregroundStyle(Aurora.text)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                            Spacer(minLength: 8)
-                            HStack(spacing: 8) {
-                                secondaryHeaderButton(icon: "bell") { showNotifications = true }
-                                secondaryHeaderButton(icon: "square.and.arrow.down") { showImport = true }
-                                // Bug 1: Share Stack moved to the Share Stack page itself.
-                                // Single-supplement share is now on SupplementDetailView.
-                                secondaryHeaderButton(icon: "eyedropper.halffull") { showCalculator = true }
-                                primaryHeaderButton(icon: "plus") { showAddSupplement = true }
-                            }
+                                .glassCircle()
                         }
-                        Text("A little consistency, every day")
-                            .font(.system(size: 15))
-                            .foregroundStyle(Aurora.textSecondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                        .buttonStyle(.pressable)
+                        // The system tints menu icons with the app accent; keep them white.
+                        .tint(Aurora.text)
+                        .accessibilityLabel("More: import a stack, dose calculator")
+                        Button { showAddSupplement = true } label: { AuroraAddLabel() }
+                            .buttonStyle(.pressable)
+                            .accessibilityLabel("Add a supplement")
                     }
-                    .padding(.horizontal, 20)
                     .padding(.bottom, 14)
-
-                    // KNOWLEDGE LIBRARY BANNER
-                    NavigationLink(destination: KnowledgeLibraryView()) {
-                        HStack(spacing: 14) {
-                            AuroraIconTile(systemName: "book.fill")
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Knowledge library")
-                                    .font(.system(size: 17, weight: .semibold))
-                                    .foregroundStyle(Aurora.text)
-                                Text("Research-backed protocols and guides")
-                                    .font(.system(size: 13))
-                                    .foregroundStyle(Aurora.textSecondary)
-                                    .lineLimit(1)
-                            }
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(Aurora.textTertiary)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 12)
-                        .glass()
-                    }
-                    .buttonStyle(.pressable)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 12)
 
                     // TAB PICKER
                     AuroraSegmented(options: [("Protocol", 0), ("My Stack", 1), ("Stock", 2)], selection: $selectedTab)
@@ -127,33 +90,6 @@ struct SupplementsView: View {
             NotificationsView()
         }
     }
-
-    // MARK: - Header button helpers
-
-    /// Secondary action — muted fill + 1pt stroke for definition against the dark background.
-    @ViewBuilder
-    private func secondaryHeaderButton(icon: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Aurora.text)
-                .glassCircle()
-        }
-        .buttonStyle(.pressable)
-    }
-
-    /// Primary action — accent gradient fill, white icon, no stroke. Highest visual weight.
-    @ViewBuilder
-    private func primaryHeaderButton(icon: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(Aurora.accentInk)
-                .frame(width: Aurora.tapTarget, height: Aurora.tapTarget)
-                .background(Circle().fill(Aurora.accent))
-        }
-        .buttonStyle(.pressable)
-    }
 }
 
 // MARK: - Protocol View
@@ -184,9 +120,17 @@ struct ProtocolView: View {
                 } else {
                     groupedList
                 }
+
+                // Reading comes after doing: the library sits under the day's protocol.
+                NavigationLink(destination: KnowledgeLibraryView()) {
+                    AuroraNavRow(icon: "book.fill", title: "Knowledge library",
+                                 subtitle: "Research-backed protocols and guides")
+                }
+                .buttonStyle(.pressable)
+                .padding(.horizontal, 20)
             }
             .padding(.top, 8)
-            .padding(.bottom, 80)
+            .padding(.bottom, 120)
         }
         .background(Color.clear)
         .sheet(isPresented: $showManageProtocol) {
@@ -368,13 +312,11 @@ struct ProtocolView: View {
             Button {
                 showManageProtocol = true
             } label: {
-                Label("Manage Protocol", systemImage: "list.bullet")
-                    .fontWeight(.semibold)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(themeManager.currentTheme.gradient)
+                Label("Manage protocol", systemImage: "slider.horizontal.3")
+                    .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Aurora.accentInk)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(Capsule().fill(Aurora.accent))
             }
             .buttonStyle(.pressable)
             .padding(.horizontal, 32)
@@ -413,7 +355,7 @@ struct ProtocolView: View {
                             Label(SupplementTiming(rawValue: timing)?.label ?? timing.capitalized,
                                   systemImage: SupplementTiming(rawValue: timing)?.icon ?? "clock")
                                 .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(Aurora.accent)
+                                .foregroundStyle(Aurora.textSecondary)
                                 .padding(.horizontal, 24)
                         }
                         ForEach(supplements) { supplement in
@@ -542,7 +484,7 @@ struct ManageProtocolSheet: View {
                                         .frame(width: 40, height: 40)
                                     Image(systemName: SupplementTiming(rawValue: supplement.timing)?.icon ?? "pills.fill")
                                         .font(.system(size: 16))
-                                        .foregroundStyle(themeManager.currentTheme.primary)
+                                        .foregroundStyle(Aurora.text)
                                 }
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(supplement.name)
@@ -595,7 +537,7 @@ struct ManageProtocolSheet: View {
                                         .frame(width: 40, height: 40)
                                     Image(systemName: SupplementTiming(rawValue: supplement.timing)?.icon ?? "pills.fill")
                                         .font(.system(size: 16))
-                                        .foregroundStyle(themeManager.currentTheme.primary)
+                                        .foregroundStyle(Aurora.text)
                                 }
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(supplement.name)
@@ -754,9 +696,9 @@ private struct StackRowView: View {
                         if supplement.inProtocol {
                             Text("In protocol")
                                 .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(Aurora.accent)
+                                .foregroundStyle(Aurora.textSecondary)
                                 .padding(.horizontal, 8).padding(.vertical, 3)
-                                .background(Capsule().fill(Aurora.accentTint))
+                                .background(Capsule().fill(Aurora.glassFill))
                         }
                         if let stock = stockLine, stock.low {
                             HStack(spacing: 4) {
@@ -801,8 +743,8 @@ struct StackAnalysisCard: View {
     let onAnalyse: () -> Void
     let onOpenKnowledge: (KnowledgeItem) -> Void
 
-    private let cardBg = Aurora.glassFill
-    private let purple = Aurora.accent
+    /// Neutral tone for "consider adding" and the library chips; warnings and good combos keep their colour.
+    private let quiet = Aurora.text
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -824,10 +766,11 @@ struct StackAnalysisCard: View {
                     Button(action: onAnalyse) {
                         Text("Analyse")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Aurora.accentInk)
+                            .foregroundStyle(Aurora.text)
                             .padding(.horizontal, 16)
                             .frame(minHeight: 40)
-                            .background(Capsule().fill(Aurora.accent))
+                            .background(Capsule().fill(Aurora.glassFill))
+                            .overlay(Capsule().stroke(Aurora.glassStroke, lineWidth: 1))
                     }
                     .buttonStyle(.pressable)
                 } else if analysis != nil {
@@ -843,7 +786,7 @@ struct StackAnalysisCard: View {
             if isLoading {
                 HStack(spacing: 10) {
                     ProgressView()
-                        .tint(purple)
+                        .tint(.white)
                         .scaleEffect(0.8)
                     Text("Analysing your stack...")
                         .font(.caption)
@@ -876,7 +819,7 @@ struct StackAnalysisCard: View {
                     if !analysis.suggestions.isEmpty {
                         analysisSection(
                             icon: "lightbulb.fill",
-                            color: purple,
+                            color: quiet,
                             title: "Consider Adding",
                             items: analysis.suggestions
                         )
@@ -954,10 +897,10 @@ struct StackAnalysisCard: View {
                             }
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .background(purple.opacity(0.15))
+                            .background(Aurora.glassFill)
                             .foregroundStyle(.white.opacity(0.85))
                             .clipShape(Capsule())
-                            .overlay(Capsule().stroke(purple.opacity(0.35), lineWidth: 1))
+                            .overlay(Capsule().stroke(Aurora.glassStroke, lineWidth: 1))
                         }
                         .buttonStyle(.pressable)
                     }

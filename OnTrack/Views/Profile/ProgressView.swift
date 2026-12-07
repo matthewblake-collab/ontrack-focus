@@ -75,12 +75,10 @@ struct UserProgressView: View {
     let vm: ProgressViewModel
     @State private var selectedTab: ProgressTab = .habits
 
-    private let bg = Aurora.glassFill
-    private let accent = Aurora.accent
 
     var body: some View {
         ZStack {
-            bg.ignoresSafeArea()
+            AuroraBackground()
             VStack(spacing: 0) {
                 Text("My Progress")
                     .font(.largeTitle).fontWeight(.bold).foregroundStyle(.white)
@@ -96,7 +94,7 @@ struct UserProgressView: View {
                                 Text(tab.label)
                                     .font(.subheadline).fontWeight(.medium)
                                     .padding(.horizontal, 16).padding(.vertical, 8)
-                                    .background(Capsule().fill(selectedTab == tab ? accent : Color.white.opacity(0.1)))
+                                    .background(Capsule().fill(selectedTab == tab ? Color.white.opacity(0.2) : Color.white.opacity(0.08)))
                                     .foregroundStyle(selectedTab == tab ? .white : Color.white.opacity(0.6))
                             }
                             .buttonStyle(.pressable)
@@ -146,14 +144,14 @@ struct UserProgressView: View {
 
     @ViewBuilder private var challengesContent: some View {
         VStack(spacing: 16) {
-            Image(systemName: "trophy").font(.system(size: 48)).foregroundStyle(Aurora.accent)
+            Image(systemName: "trophy").font(.system(size: 48)).foregroundStyle(Aurora.textSecondary)
             Text("Challenges coming soon").font(.title3).fontWeight(.medium).foregroundStyle(.white)
         }
         .frame(maxWidth: .infinity).padding(32)
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Aurora.glassFill)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Aurora.accent.opacity(0.6), lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Aurora.glassStroke, lineWidth: 1.5))
         )
     }
 }
@@ -164,11 +162,10 @@ struct TrophyRoomView: View {
     let vm: ProgressViewModel
     @State private var showAddPB = false
 
-    private let bg = Aurora.glassFill
 
     var body: some View {
         ZStack {
-            bg.ignoresSafeArea()
+            AuroraBackground()
             VStack(spacing: 0) {
                 Text("Trophy room")
                     .font(.largeTitle).fontWeight(.bold).foregroundStyle(.white)
@@ -180,7 +177,7 @@ struct TrophyRoomView: View {
                     Section {
                         Group {
                             if vm.isLoadingHealth {
-                                HStack { Spacer(); SwiftUI.ProgressView().tint(Aurora.accent); Spacer() }.padding(24)
+                                HStack { Spacer(); SwiftUI.ProgressView().tint(.white); Spacer() }.padding(24)
                             } else if vm.totalKmRun == 0 {
                                 StatCard(title: "Total Distance", value: "No HealthKit data — check permissions in Settings")
                             } else {
@@ -197,7 +194,7 @@ struct TrophyRoomView: View {
                     // PERSONAL BESTS
                     Section {
                         if vm.isLoadingPBs {
-                            HStack { Spacer(); SwiftUI.ProgressView().tint(Aurora.accent); Spacer() }
+                            HStack { Spacer(); SwiftUI.ProgressView().tint(.white); Spacer() }
                                 .listRowBackground(Color.clear).listRowSeparator(.hidden)
                         } else if vm.personalBests.isEmpty {
                             Text("No PBs yet — tap + to add your first")
@@ -228,7 +225,7 @@ struct TrophyRoomView: View {
                             Label("Personal bests", systemImage: "trophy.fill").font(.headline).foregroundStyle(.white).textCase(nil)
                             Spacer()
                             Button { showAddPB = true } label: {
-                                Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(Aurora.accent)
+                                Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(Aurora.text)
                             }
                         }
                     }
@@ -254,7 +251,7 @@ private struct PBCard: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(pb.eventName).font(.subheadline).fontWeight(.bold).foregroundStyle(.white)
-                    Text(pb.category).font(.caption).foregroundStyle(Aurora.accent.opacity(0.8))
+                    Text(pb.category).font(.caption).foregroundStyle(Aurora.textSecondary)
                 }
                 Spacer()
                 if pb.isVerified {
@@ -269,7 +266,7 @@ private struct PBCard: View {
                 Text(pb.loggedAt).font(.caption).foregroundStyle(.gray)
                 Spacer()
                 if let urlStr = pb.proofUrl, let url = URL(string: urlStr) {
-                    Link("View Proof", destination: url).font(.caption).foregroundStyle(Aurora.accent)
+                    Link("View Proof", destination: url).font(.caption).foregroundStyle(Aurora.text)
                 }
             }
         }
@@ -277,7 +274,7 @@ private struct PBCard: View {
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Aurora.glassFill)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Aurora.accent.opacity(0.6), lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Aurora.glassStroke, lineWidth: 1.5))
         )
     }
 
@@ -327,7 +324,6 @@ struct AddPBView: View {
     @State private var isUploadingProof: Bool = false
     @State private var isSaving: Bool = false
 
-    private let bg = Aurora.glassFill
 
     private var inputType: PBInputType {
         guard let cat = selectedCategory, !selectedEvent.isEmpty else { return .weight }
@@ -365,7 +361,7 @@ struct AddPBView: View {
 
     var body: some View {
         ZStack {
-            bg.ignoresSafeArea()
+            AuroraBackground()
             VStack(spacing: 0) {
                 // Nav bar
                 HStack {
@@ -375,7 +371,7 @@ struct AddPBView: View {
                     Text("Add Personal Best").font(.headline).fontWeight(.semibold).foregroundStyle(.white)
                     Spacer()
                     if isSaving {
-                        SwiftUI.ProgressView().tint(Aurora.accent)
+                        SwiftUI.ProgressView().tint(.white)
                     } else {
                         Button("Save") { Task { await save() } }
                             .fontWeight(.semibold)
@@ -404,7 +400,7 @@ struct AddPBView: View {
                                             .font(.subheadline).fontWeight(.medium)
                                             .padding(.horizontal, 16).padding(.vertical, 8)
                                             .background(Capsule().fill(
-                                                selectedCategory == cat ? Aurora.accent : Color.white.opacity(0.1)
+                                                selectedCategory == cat ? Color.white.opacity(0.22) : Color.white.opacity(0.1)
                                             ))
                                             .foregroundStyle(selectedCategory == cat ? .white : Color.white.opacity(0.6))
                                     }
@@ -427,7 +423,7 @@ struct AddPBView: View {
                                                 .font(.subheadline).fontWeight(.medium)
                                                 .padding(.horizontal, 16).padding(.vertical, 8)
                                                 .background(Capsule().fill(
-                                                    selectedMachine == machine.rawValue ? Aurora.accent : Color.white.opacity(0.1)
+                                                    selectedMachine == machine.rawValue ? Color.white.opacity(0.22) : Color.white.opacity(0.1)
                                                 ))
                                                 .foregroundStyle(selectedMachine == machine.rawValue ? .white : Color.white.opacity(0.6))
                                         }
@@ -452,7 +448,7 @@ struct AddPBView: View {
                                 .background(
                                     RoundedRectangle(cornerRadius: 10)
                                         .fill(Color.white.opacity(0.08))
-                                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Aurora.accent.opacity(0.4), lineWidth: 1))
+                                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Aurora.glassStroke, lineWidth: 1))
                                 )
                             }
                         }
@@ -523,12 +519,12 @@ struct AddPBView: View {
                 Button { showImagePicker = true } label: {
                     HStack {
                         if isUploadingProof {
-                            SwiftUI.ProgressView().tint(Aurora.accent)
+                            SwiftUI.ProgressView().tint(.white)
                         } else if proofUrl != nil {
                             Image(systemName: "checkmark.circle.fill").foregroundStyle(Aurora.accent)
                             Text("Proof Added")
                         } else {
-                            Image(systemName: "photo.badge.plus").foregroundStyle(Aurora.accent)
+                            Image(systemName: "photo.badge.plus").foregroundStyle(Aurora.text)
                             Text("Add Proof Photo")
                         }
                     }
@@ -537,7 +533,7 @@ struct AddPBView: View {
                     .background(
                         RoundedRectangle(cornerRadius: 10)
                             .fill(Color.white.opacity(0.08))
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Aurora.accent.opacity(0.4), lineWidth: 1))
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Aurora.glassStroke, lineWidth: 1))
                     )
                 }
                 .buttonStyle(.pressable)
@@ -562,7 +558,7 @@ struct AddPBView: View {
     // MARK: - Helpers
 
     private func fieldLabel(_ text: String) -> some View {
-        Text(text).font(.caption).fontWeight(.semibold).foregroundStyle(Aurora.accent.opacity(0.8))
+        Text(text).font(.caption).fontWeight(.semibold).foregroundStyle(Aurora.textSecondary)
     }
 
     private func uploadProof(data: Data) async {
@@ -643,7 +639,7 @@ struct StatCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.caption).fontWeight(.semibold).foregroundStyle(Aurora.accent.opacity(0.8))
+                .font(.caption).fontWeight(.semibold).foregroundStyle(Aurora.textSecondary)
             Text(value)
                 .font(.title2).fontWeight(.bold).foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
@@ -653,7 +649,7 @@ struct StatCard: View {
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(Aurora.glassFill)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Aurora.accent.opacity(0.6), lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Aurora.glassStroke, lineWidth: 1.5))
         )
     }
 }
@@ -667,7 +663,7 @@ private extension View {
             .background(
                 RoundedRectangle(cornerRadius: 10)
                     .fill(Color.white.opacity(0.08))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Aurora.accent.opacity(0.4), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Aurora.glassStroke, lineWidth: 1))
             )
             .foregroundStyle(.white)
     }
@@ -781,7 +777,7 @@ struct PersonalProgressSheet: View {
                                             Text("Save")
                                                 .font(.caption).fontWeight(.semibold)
                                                 .padding(.horizontal, 12).padding(.vertical, 6)
-                                                .background(Capsule().fill(Aurora.accent.opacity(0.85)))
+                                                .background(Capsule().fill(Color.white.opacity(0.18)))
                                                 .foregroundStyle(.white)
                                         }
                                         .buttonStyle(.pressable)
@@ -890,7 +886,7 @@ struct PersonalProgressSheet: View {
                                 Button { showAddPB = true } label: {
                                     Label("Log PB", systemImage: "plus.circle.fill")
                                         .font(.subheadline)
-                                        .foregroundStyle(Aurora.accent)
+                                        .foregroundStyle(Aurora.text)
                                 }
                             }
                             .padding(.horizontal)

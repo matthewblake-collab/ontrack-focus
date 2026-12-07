@@ -1,8 +1,19 @@
 import SwiftUI
 import Supabase
 
+/// What the groups list already knows about a group. The group screen opens with this instead of
+/// blank placeholders, because the server can take a second or more to answer.
+struct GroupPreview {
+    var nextSession: AppSession? = nil
+    /// The user's RSVP for `nextSession`; only meaningful when `rsvpKnown` is true.
+    var myRSVP: String? = nil
+    var rsvpKnown = false
+    var memberCount: Int? = nil
+}
+
 struct GroupDetailView: View {
     let group: AppGroup
+    var preview: GroupPreview? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var members: [GroupMember] = []
     @State private var profiles: [Profile] = []
@@ -25,6 +36,8 @@ struct GroupDetailView: View {
     @State private var showDeleteError = false
     @State private var deleteErrorMessage = ""
     @State private var upcomingSessions: [AppSession] = []
+    /// False until the first sessions answer arrives, so the screen never claims "No upcoming sessions" early.
+    @State private var sessionsLoaded = false
     @State private var showCreateSession = false
     @State private var sessionViewModel = SessionViewModel()
     @State private var friendsViewModel = FriendsViewModel()
@@ -310,6 +323,9 @@ struct GroupDetailView: View {
         }
         .task {
             coverImageURL = group.coverImageURL
+            if upcomingSessions.isEmpty, let known = preview?.nextSession {
+                upcomingSessions = [known]
+            }
             async let membersTask: () = fetchMembersAndProfiles()
             async let insightsTask: () = insightsVM.fetchInsights(groupId: group.id)
             async let sessionsTask: () = fetchUpcomingSessions()
@@ -342,8 +358,17 @@ struct GroupDetailView: View {
         .sheet(isPresented: $showAssignAdminSheet) {
             assignAdminSheet
         }
-        .sheet(isPresented: $showCreateSession) {
+        .sheet(isPresented: $showCreateSession, onDismiss: {
+            // Safety net: reload from the server once the sheet has gone.
+            Task { await fetchUpcomingSessions() }
+        }) {
             CreateSessionView(viewModel: sessionViewModel, group: group)
+        }
+        // The create sheet saves through its own view model, then reloads that model's list. This screen
+        // keeps a separate upcoming list, so copy the fresh one across; the new session is then already
+        // showing as the sheet slides away. (It used to appear only after leaving and re-entering.)
+        .onChange(of: sessionViewModel.sessions.map(\.id)) { _, _ in
+            showUpcoming(from: sessionViewModel.sessions)
         }
         .alert("You're the group admin", isPresented: $showLeaveAlert) {
             Button("Assign New Admin") { showAssignAdminSheet = true }
@@ -385,7 +410,10 @@ struct GroupDetailView: View {
             .padding(.horizontal)
             .padding(.bottom, 8)
 
-            if upcomingSessions.isEmpty {
+            if upcomingSessions.isEmpty && !sessionsLoaded {
+                AuroraSkeletonCard(height: 76)
+                    .padding(.horizontal)
+            } else if upcomingSessions.isEmpty {
                 Text("No upcoming sessions")
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.5))
@@ -396,7 +424,13 @@ struct GroupDetailView: View {
                     .padding(.horizontal)
             } else {
                 ForEach(upcomingSessions) { session in
-                    SessionLifecycleLoader(session: session, userId: appState.currentUser!.id, group: group)
+                    SessionLifecycleLoader(
+                        session: session,
+                        userId: appState.currentUser!.id,
+                        group: group,
+                        knownRSVP: session.id == preview?.nextSession?.id && preview?.rsvpKnown == true
+                            ? .some(preview?.myRSVP) : nil
+                    )
                         .padding(.horizontal)
                         .padding(.vertical, 2)
                 }
@@ -415,7 +449,7 @@ struct GroupDetailView: View {
                 }
             } label: {
                 HStack {
-                    Text("Members (\(members.count))")
+                    Text(memberCountLabel)
                         .font(.subheadline)
                         .fontWeight(.semibold)
                         .foregroundStyle(.white)
@@ -538,6 +572,24 @@ struct GroupDetailView: View {
 
     // MARK: - Helpers
 
+    /// Never shows "(0)" while the members are still on their way.
+    private var memberCountLabel: String {
+        if membersLoaded { return "Members (\(members.count))" }
+        if let known = preview?.memberCount { return "Members (\(known))" }
+        return "Members"
+    }
+
+    /// The next five sessions that are still ahead and not cancelled, soonest first.
+    private func showUpcoming(from all: [AppSession]) {
+        let now = Date()
+        upcomingSessions = Array(
+            all.filter { $0.status != "cancelled" && ($0.proposedAt ?? .distantPast) >= now }
+                .sorted { ($0.proposedAt ?? .distantFuture) < ($1.proposedAt ?? .distantFuture) }
+                .prefix(5)
+        )
+        sessionsLoaded = true
+    }
+
     func profileName(for userId: UUID) -> String {
         profiles.first { $0.id == userId }?.displayName ?? "Unknown"
     }
@@ -588,6 +640,7 @@ struct GroupDetailView: View {
         } catch {
             // Non-critical; silently ignore
         }
+        sessionsLoaded = true
     }
 
     // MARK: - Image
@@ -825,7 +878,7 @@ struct MemberRowView: View {
     var friendStatusView: some View {
         if isFriend {
             Image(systemName: "person.fill.checkmark")
-                .foregroundStyle(.green.opacity(0.8))
+                .foregroundStyle(Aurora.textSecondary)
                 .font(.caption)
         } else if isPending {
             Text("Pending")
@@ -874,39 +927,32 @@ struct GroupInsightsGridView: View {
     private let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
 
     var body: some View {
-        if vm.isLoading {
-            HStack {
-                Spacer()
-                ProgressView().tint(.white)
-                Spacer()
-            }
-            .padding()
-        } else {
-            LazyVGrid(columns: columns, spacing: 8) {
-                GroupInsightCard(
-                    value: "\(vm.totalSessions)",
-                    label: "Sessions\nHeld",
-                    icon: "calendar.circle.fill"
-                )
-                GroupInsightCard(
-                    value: "\(vm.attendanceRate)%",
-                    label: "Avg\nAttendance",
-                    icon: "person.fill.checkmark"
-                )
-                GroupInsightCard(
-                    value: vm.mostAttendedMember ?? "—",
-                    label: "Most\nAttended",
-                    icon: "star.fill",
-                    isText: true
-                )
-                GroupInsightCard(
-                    value: "\(vm.totalRSVPs)",
-                    label: "Total\nRSVPs",
-                    icon: "hand.raised.fill"
-                )
-            }
-            .padding(.horizontal)
+        // The grid is always laid out; until the first answer arrives each card shows a dash. A spinner
+        // here made everything below jump down when the numbers landed.
+        LazyVGrid(columns: columns, spacing: 8) {
+            GroupInsightCard(
+                value: vm.hasLoaded ? "\(vm.totalSessions)" : "—",
+                label: "Sessions\nHeld",
+                icon: "calendar.circle.fill"
+            )
+            GroupInsightCard(
+                value: vm.hasLoaded ? "\(vm.attendanceRate)%" : "—",
+                label: "Avg\nAttendance",
+                icon: "person.fill.checkmark"
+            )
+            GroupInsightCard(
+                value: vm.mostAttendedMember ?? "—",
+                label: "Most\nAttended",
+                icon: "star.fill",
+                isText: true
+            )
+            GroupInsightCard(
+                value: vm.hasLoaded ? "\(vm.totalRSVPs)" : "—",
+                label: "Total\nRSVPs",
+                icon: "hand.raised.fill"
+            )
         }
+        .padding(.horizontal)
     }
 }
 
@@ -940,7 +986,8 @@ struct GroupInsightCard: View {
                 .foregroundStyle(.white.opacity(0.6))
                 .multilineTextAlignment(.leading)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // Fills the row so the two cards in a row are the same height.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(14)
         .glass(radius: 18)
     }

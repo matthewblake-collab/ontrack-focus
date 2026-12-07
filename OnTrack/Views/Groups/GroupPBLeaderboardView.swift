@@ -49,7 +49,7 @@ struct GroupPBLeaderboardView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            AuroraBackground()
             if isLoading {
                 ProgressView()
                     .tint(Aurora.accent)
@@ -57,7 +57,7 @@ struct GroupPBLeaderboardView: View {
                 VStack(spacing: 12) {
                     Image(systemName: "trophy")
                         .font(.system(size: 44))
-                        .foregroundColor(.green.opacity(0.5))
+                        .foregroundStyle(Aurora.textTertiary)
                     Text("No personal bests recorded yet")
                         .foregroundStyle(Aurora.textTertiary)
                         .multilineTextAlignment(.center)
@@ -82,7 +82,7 @@ struct GroupPBLeaderboardView: View {
                                 Spacer()
                                 Text(row.valueDisplay)
                                     .font(.system(size: 15, weight: .bold))
-                                    .foregroundColor(Aurora.accent)
+                                    .foregroundColor(Aurora.text)
                             }
                             .padding(.horizontal, 16)
                             .padding(.vertical, 12)

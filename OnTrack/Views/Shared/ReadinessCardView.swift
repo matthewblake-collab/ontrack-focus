@@ -15,31 +15,29 @@ struct ReadinessCardView: View {
     }
 
     var body: some View {
+        // One slim row: the score ring carries the colour, the words stay white. Home's main card is
+        // the day's progress; readiness supports it rather than competing with it.
         Button(action: onTap) {
-            HStack(spacing: 16) {
+            HStack(spacing: 14) {
                 ZStack {
-                    AuroraRing(progress: vm.snapshot != nil ? Double(score) / 100 : 0, lineWidth: 7, color: tierColor)
+                    AuroraRing(progress: vm.snapshot != nil ? Double(score) / 100 : 0, lineWidth: 5, color: tierColor)
                     Text(vm.snapshot != nil ? "\(score)" : "–")
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 15, weight: .bold))
+                        .monospacedDigit()
                         .foregroundStyle(Aurora.text)
                         .contentTransition(.numericText())
                 }
-                .frame(width: 60, height: 60)
+                .frame(width: 44, height: 44)
 
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text("Readiness")
-                        .font(Aurora.eyebrow())
-                        .foregroundStyle(tierColor)
-                    Text(vm.snapshot?.sentence ?? "Open the app to work out today's score.")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Aurora.text)
+                    Text(vm.snapshot?.sentence ?? "Open the app to work out today's score.")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Aurora.textSecondary)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
-                    if let computed = vm.snapshot?.computedAt {
-                        Text("Updated \(Self.relativeTime(from: computed))")
-                            .font(.system(size: 12))
-                            .foregroundStyle(Aurora.textTertiary)
-                    }
                 }
 
                 Spacer(minLength: 0)
@@ -48,20 +46,12 @@ struct ReadinessCardView: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Aurora.textTertiary)
             }
-            .padding(16)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
             .glass()
             .padding(.horizontal, 20)
         }
         .buttonStyle(.pressable)
         .accessibilityLabel("Readiness \(vm.snapshot != nil ? "\(score)" : "not ready"). \(vm.snapshot?.sentence ?? "")")
-    }
-
-    private static func relativeTime(from date: Date) -> String {
-        let now = Date()
-        // Under a minute (or a clock a hair ahead) reads "Just now", not "in 0 secs".
-        if now.timeIntervalSince(date) < 60 { return "Just now" }
-        let fmt = RelativeDateTimeFormatter()
-        fmt.unitsStyle = .short
-        return fmt.localizedString(for: date, relativeTo: now)
     }
 }

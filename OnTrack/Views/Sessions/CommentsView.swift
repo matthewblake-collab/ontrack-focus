@@ -80,7 +80,7 @@ struct CommentsView: View {
                         .foregroundStyle(
                             viewModel.newComment.trimmingCharacters(in: .whitespaces).isEmpty
                             ? Color.secondary
-                            : Aurora.glowGreen
+                            : Aurora.accent
                         )
                 }
                 .buttonStyle(.pressable)
@@ -120,7 +120,7 @@ struct CommentBubble: View {
                     .padding(.vertical, 8)
                     .background(
                         isCurrentUser
-                        ? Aurora.glowGreen
+                        ? Aurora.glowBlue
                         : Color.white.opacity(0.08)
                     )
                     .foregroundStyle(isCurrentUser ? .white : .primary)

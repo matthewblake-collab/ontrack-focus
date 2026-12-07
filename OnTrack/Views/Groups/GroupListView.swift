@@ -4,11 +4,9 @@ struct GroupListView: View {
     @State private var viewModel = GroupViewModel()
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var themeManager: ThemeManager
-    @State private var showCreateGroup = false
-    @State private var showJoinGroup = false
-    @State private var showProfile = false
-    @State private var showNotifications = false
-    @State private var pendingCount: Int = 0
+    /// Owned by SocialView, whose header "+" opens these too.
+    @Binding var showCreateGroup: Bool
+    @Binding var showJoinGroup: Bool
 
     // TODO: sort by check-in status once async state is available
     var sortedGroups: [AppGroup] {
@@ -42,6 +40,16 @@ struct GroupListView: View {
             .clipShape(Capsule())
     }
 
+    /// Hands the group screen what this list already has, so it opens with real content.
+    private func preview(for group: AppGroup) -> GroupPreview {
+        GroupPreview(
+            nextSession: viewModel.nextSessions[group.id],
+            myRSVP: viewModel.nextSessionMyRSVPs[group.id],
+            rsvpKnown: viewModel.rsvpsLoaded,
+            memberCount: viewModel.groupMembers[group.id]?.count
+        )
+    }
+
     private func nextSessionLabel(for date: Date) -> String {
         let calendar = Calendar.current
         let now = Date()
@@ -54,53 +62,16 @@ struct GroupListView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ZStack(alignment: .top) {
-                // Background comes from SocialView behind the pager, so the two never show a seam.
-                Color.clear
-
-                // CONTENT
-                VStack(spacing: 0) {
-                    // HEADER
-                    HStack(alignment: .bottom) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Hi, \(appState.currentUser?.displayName.components(separatedBy: " ").first ?? "there")")
-                                .font(Aurora.eyebrow())
-                                .tracking(0.4)
-                                .foregroundStyle(Aurora.textSecondary)
-                                .lineLimit(1)
-                            Text("Groups")
-                                .font(Aurora.title())
-                                .tracking(-0.5)
-                                .foregroundStyle(Aurora.text)
-                        }
-                        Spacer()
-                        HStack(spacing: 10) {
-                            AuroraHeaderIcon(systemName: "bell", label: "Notifications", showsDot: pendingCount > 0) {
-                                showNotifications = true
-                            }
-                            AuroraHeaderIcon(systemName: "person", label: "Profile") {
-                                showProfile = true
-                            }
-                            Menu {
-                                Button { showCreateGroup = true } label: { Label("Create Group", systemImage: "plus.circle") }
-                                Button { showJoinGroup = true } label: { Label("Join Group", systemImage: "arrow.right.circle") }
-                            } label: {
-                                AuroraAddLabel()
-                            }
-                            .accessibilityLabel("Create or join a group")
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 16)
-                    .padding(.bottom, 16)
-
+        // The title, buttons and Groups / Friends switch live in SocialView, which also owns the
+        // NavigationStack. The backdrop comes from there too, so the two pages never show a seam.
+        VStack(spacing: 0) {
                     // GROUPS
-                    if viewModel.isLoading {
+                    if viewModel.isLoading && viewModel.groups.isEmpty {
                         VStack(spacing: 10) {
                             ForEach(0..<3, id: \.self) { _ in AuroraSkeletonCard() }
                         }
                         .padding(.horizontal, 20)
+                        .padding(.top, 12)
                         Spacer()
                     } else if viewModel.groups.isEmpty {
                         Spacer()
@@ -144,7 +115,7 @@ struct GroupListView: View {
                         ScrollView {
                             LazyVStack(spacing: 10) {
                                 ForEach(sortedGroups) { group in
-                                    NavigationLink(destination: GroupDetailView(group: group)) {
+                                    NavigationLink(destination: GroupDetailView(group: group, preview: preview(for: group))) {
                                         HStack(spacing: 12) {
                                             GroupAvatarStackView(members: viewModel.groupMembers[group.id] ?? [], size: 30)
                                             VStack(alignment: .leading, spacing: 2) {
@@ -161,7 +132,10 @@ struct GroupListView: View {
                                                     Text(proposed.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()))
                                                         .font(.system(size: 13))
                                                         .foregroundStyle(Aurora.textTertiary)
+                                                    // Holds its place while RSVPs load, so the row never jumps and
+                                                    // never claims "RSVP needed" before the answer is known.
                                                     rsvpBadge(viewModel.nextSessionMyRSVPs[group.id])
+                                                        .opacity(viewModel.rsvpsLoaded ? 1 : 0)
                                                 }
                                             }
                                             Spacer()
@@ -177,46 +151,26 @@ struct GroupListView: View {
                                 }
                             }
                             .padding(.horizontal, 20)
+                            .padding(.top, 12)
                             .padding(.bottom, 120)
                         }
                         .scrollIndicators(.hidden)
                     }
-                }
+        }
+        .task {
+            await viewModel.fetchGroups()
+            if let userId = appState.currentUser?.id {
+                await viewModel.fetchNextSessionRSVPs(userId: userId)
             }
-            .navigationBarHidden(true)
-                .auroraNavigationBackground()
-            .task {
-                await viewModel.fetchGroups()
-                if let userId = appState.currentUser?.id {
-                    await viewModel.fetchNextSessionRSVPs(userId: userId)
-                    pendingCount = await fetchPendingNotificationCount(userId: userId)
-                }
-            }
-            .sheet(isPresented: $showCreateGroup) {
-                CreateGroupView(viewModel: viewModel)
-            }
-            .sheet(isPresented: $showJoinGroup) {
-                JoinGroupView(viewModel: viewModel)
-            }
-            .sheet(isPresented: $showProfile) {
-                ProfileView()
-            }
-            .sheet(isPresented: $showNotifications) {
-                NotificationsView()
-            }
-            .onChange(of: showNotifications) { _, isShowing in
-                if !isShowing {
-                    Task {
-                        if let userId = appState.currentUser?.id {
-                            pendingCount = await fetchPendingNotificationCount(userId: userId)
-                        }
-                    }
-                }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .groupMembershipChanged)) { _ in
-                Task { await viewModel.fetchGroups() }
-            }
-            .onboardingTooltip(screen: "groups", title: "Your Groups", message: "Create or join groups with friends and teammates. Share sessions, track attendance and stay accountable together.", icon: "person.3.fill")
+        }
+        .sheet(isPresented: $showCreateGroup) {
+            CreateGroupView(viewModel: viewModel)
+        }
+        .sheet(isPresented: $showJoinGroup) {
+            JoinGroupView(viewModel: viewModel)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .groupMembershipChanged)) { _ in
+            Task { await viewModel.fetchGroups() }
         }
         .onAppear {
             AnalyticsManager.shared.screen("GroupList")

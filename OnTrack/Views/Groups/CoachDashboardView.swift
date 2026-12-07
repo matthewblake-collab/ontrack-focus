@@ -47,7 +47,7 @@ struct CoachDashboardView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             Image(systemName: "sparkles")
-                                .foregroundStyle(Aurora.accent)
+                                .foregroundStyle(Aurora.text)
                             Text("AI Team Summary")
                                 .font(.headline)
                             Spacer()
@@ -68,7 +68,7 @@ struct CoachDashboardView: View {
                             Button(action: { vm.generateTeamInsight() }) {
                                 Label("Refresh", systemImage: "arrow.clockwise")
                                     .font(.caption)
-                                    .foregroundStyle(Aurora.accent)
+                                    .foregroundStyle(Aurora.textSecondary)
                             }
                         } else {
                             Button(action: { vm.generateTeamInsight() }) {

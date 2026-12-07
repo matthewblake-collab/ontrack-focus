@@ -113,8 +113,8 @@ struct MemberStatsDetailView: View {
                             .font(.system(size: 60))
                             .foregroundStyle(
                                 LinearGradient(
-                                    colors: [Aurora.glowGreen,
-                                             Aurora.glowDeep],
+                                    colors: [Color.white.opacity(0.85),
+                                             Color.white.opacity(0.45)],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 )

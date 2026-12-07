@@ -3,6 +3,11 @@ import SwiftUI
 /// Aurora: the app-wide glass design system (dark). One place for colour, radius and the
 /// glass surface, so every screen reads as one product. Values come from the approved
 /// "OnTrack Focus: glass rebuild mockups" canvas (6 Dec 2026).
+///
+/// Mint (`accent`) is a signal, not a surface. It is for the one main action on a screen, for
+/// progress, and for "done". Switchers, filters, header buttons, row icons and labels stay
+/// glass and white, and the backdrop stays night blue, so mint still means something when it
+/// shows up. (Matt, 8 Dec 2026: "there is too much green through the app".)
 enum Aurora {
     // MARK: Colour
     static let accent = Color(red: 0x3D / 255, green: 0xF2 / 255, blue: 0xA6 / 255)      // #3DF2A6
@@ -11,6 +16,8 @@ enum Aurora {
     static let glowGreen = Color(red: 0x1F / 255, green: 0x8A / 255, blue: 0x70 / 255)   // #1F8A70
     static let glowBlue = Color(red: 0x2B / 255, green: 0x4C / 255, blue: 0x9B / 255)    // #2B4C9B
     static let glowDeep = Color(red: 0x0E / 255, green: 0x6B / 255, blue: 0x5C / 255)    // #0E6B5C
+    /// Backdrop only: the night-blue glow at the top of every screen.
+    static let glowNight = Color(red: 0x1B / 255, green: 0x2C / 255, blue: 0x66 / 255)   // #1B2C66
     /// Brand mark only: the blue end of the app icon's ring. The other end is `accent`.
     static let brandBlue = Color(red: 0x0A / 255, green: 0x84 / 255, blue: 0xFF / 255)   // #0A84FF
 
@@ -45,11 +52,13 @@ struct AuroraSheetBackground: View {
     var body: some View {
         ZStack {
             Aurora.base
-            RadialGradient(colors: [Aurora.glowGreen, .clear], center: UnitPoint(x: 0.12, y: 0.08),
+            // Night blue carries the screen. Green is one quiet breath at the bottom edge, so the
+            // backdrop no longer tints every card and competes with the mint accent.
+            RadialGradient(colors: [Aurora.glowNight, .clear], center: UnitPoint(x: 0.12, y: 0.08),
                            startRadius: 0, endRadius: 420)
-            RadialGradient(colors: [Aurora.glowBlue, .clear], center: UnitPoint(x: 0.95, y: 0.38),
+            RadialGradient(colors: [Aurora.glowBlue.opacity(0.8), .clear], center: UnitPoint(x: 0.95, y: 0.38),
                            startRadius: 0, endRadius: 460)
-            RadialGradient(colors: [Aurora.glowDeep, .clear], center: UnitPoint(x: 0.35, y: 0.98),
+            RadialGradient(colors: [Aurora.glowDeep.opacity(0.4), .clear], center: UnitPoint(x: 0.35, y: 0.98),
                            startRadius: 0, endRadius: 480)
         }
         // No drawingGroup: it rendered at the size measured before a floating sheet settled, leaving a strip.
@@ -179,10 +188,11 @@ extension View {
     }
 }
 
-/// Icon in a soft mint tile, leading every list row.
+/// Icon in a soft glass tile, leading every list row. White by default; pass a colour only when
+/// the colour carries meaning (a heart, a warning, a done state).
 struct AuroraIconTile: View {
     let systemName: String
-    var color: Color = Aurora.accent
+    var color: Color = Aurora.text
 
     var body: some View {
         Image(systemName: systemName)
@@ -283,7 +293,8 @@ struct AuroraSectionLabel: View {
     }
 }
 
-/// Mint pill segmented control (Protocol / My Stack / Stock, 7 / 30 days).
+/// Glass segmented control (Protocol / My Stack / Stock, 7 / 30 days). The selected pill is
+/// frosted white, never mint: choosing a view is not an action.
 struct AuroraSegmented<T: Hashable>: View {
     let options: [(label: String, value: T)]
     @Binding var selection: T
@@ -301,11 +312,11 @@ struct AuroraSegmented<T: Hashable>: View {
                 } label: {
                     Text(option.label)
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(isOn ? (subtle ? Aurora.text : Aurora.accentInk) : Aurora.textSecondary)
+                        .foregroundStyle(isOn ? Aurora.text : Aurora.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: subtle ? 36 : 40)
                         .background {
                             if isOn {
-                                Capsule().fill(subtle ? Color.white.opacity(0.16) : Aurora.accent)
+                                Capsule().fill(Color.white.opacity(subtle ? 0.16 : 0.2))
                                     .matchedGeometryEffect(id: "pill", in: pill)
                             }
                         }
@@ -346,14 +357,94 @@ struct AuroraHeaderIcon: View {
     }
 }
 
-/// Mint 44pt round "+" used as the primary add action in every tab header.
+/// The one header every tab uses: optional small line, big title, glass buttons on the right.
+struct AuroraTabHeader<Trailing: View>: View {
+    var eyebrow: String? = nil
+    let title: String
+    @ViewBuilder var trailing: () -> Trailing
+
+    var body: some View {
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 2) {
+                if let eyebrow {
+                    Text(eyebrow)
+                        .font(Aurora.eyebrow())
+                        .tracking(0.4)
+                        .foregroundStyle(Aurora.textSecondary)
+                        .lineLimit(1)
+                }
+                Text(title)
+                    .font(Aurora.title())
+                    .tracking(-0.5)
+                    .foregroundStyle(Aurora.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            Spacer(minLength: 8)
+            HStack(spacing: 10) { trailing() }
+        }
+        .padding(.horizontal, 20)
+    }
+}
+
+/// Quiet text tabs for a second level under a frosted switch ("Feed · People · Requests").
+/// The chosen one is white with a thin underline; nothing here is mint.
+struct AuroraTextTabs<T: Hashable>: View {
+    let options: [(label: String, value: T)]
+    @Binding var selection: T
+    /// Small red count beside a tab, for things waiting on you.
+    var badges: [T: Int] = [:]
+    @Namespace private var line
+
+    var body: some View {
+        HStack(spacing: 22) {
+            ForEach(options.indices, id: \.self) { i in
+                let option = options[i]
+                let isOn = option.value == selection
+                Button {
+                    selection = option.value
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(option.label)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(isOn ? Aurora.text : Aurora.textSecondary)
+                        if let count = badges[option.value], count > 0 {
+                            Text("\(count)")
+                                .font(.system(size: 11, weight: .bold))
+                                .monospacedDigit()
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 5).frame(minWidth: 18, minHeight: 18)
+                                .background(Capsule().fill(Aurora.danger))
+                        }
+                    }
+                    .frame(minHeight: Aurora.tapTarget)
+                    .overlay(alignment: .bottom) {
+                        if isOn {
+                            Capsule().fill(Aurora.text).frame(height: 2)
+                                .padding(.bottom, 6)
+                                .matchedGeometryEffect(id: "line", in: line)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.pressable)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
+        }
+        .sensoryFeedback(.selection, trigger: selection)
+        .animation(.spring(response: 0.3, dampingFraction: 0.86), value: selection)
+    }
+}
+
+/// 44pt round glass "+" for a tab header. Glass, not mint: the one mint + on screen is Quick Log.
 struct AuroraAddLabel: View {
     var body: some View {
         Image(systemName: "plus")
-            .font(.system(size: 18, weight: .bold))
-            .foregroundStyle(Aurora.accentInk)
-            .frame(width: Aurora.tapTarget, height: Aurora.tapTarget)
-            .background(Circle().fill(Aurora.accent))
+            .font(.system(size: 17, weight: .bold))
+            .foregroundStyle(Aurora.text)
+            .glassCircle()
     }
 }
 
@@ -375,8 +466,11 @@ struct AuroraSkeletonCard: View {
         .padding(16)
         .frame(height: height)
         .glass()
-        .opacity(dim ? 0.55 : 1)
-        .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: dim)
+        // The pulse is scoped to opacity only. A plain .animation(value:) here also animated the card's
+        // first layout, so loading cards slid in from the corner.
+        .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { content in
+            content.opacity(dim ? 0.55 : 1)
+        }
         .onAppear { dim = true }
         .accessibilityHidden(true)
     }
@@ -417,7 +511,7 @@ extension View {
 /// Used for Profile entries, dashboards and any "open this" card.
 struct AuroraNavRow: View {
     let icon: String
-    var iconColor: Color = Aurora.accent
+    var iconColor: Color = Aurora.text
     let title: String
     var subtitle: String? = nil
     var detail: String? = nil
