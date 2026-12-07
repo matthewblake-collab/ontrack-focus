@@ -158,7 +158,7 @@ struct OnboardingView: View {
                 featureRow(
                     icon: "heart.text.square.fill",
                     title: "Daily Wellbeing",
-                    subtitle: "Check in on sleep, energy and mood every day"
+                    subtitle: "Sleep and energy from Apple Health, plus a quick daily check-in"
                 )
             }
             .padding(.horizontal, 24)

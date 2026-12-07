@@ -64,7 +64,11 @@ Two distinct systems — do not confuse them.
   - Supplement timing icon → `tooltip_seen_supplement_stock`
 
 ## Key feature behaviours
-- `MentalHealthView` check-in card shows green "Completed today ✓" state by reading `checkin_completed_date` from UserDefaults — same key written by `DailyCheckInViewModel.submit()`
+- Daily check-in asks only how you feel: wellbeing, mood, stress (`DailyCheckInView`, opened from the "Trends and check-in" row via `CheckInInsightsView`). There is no check-in card on `MentalHealthView` any more. `DailyCheckInViewModel.submit()` still writes `checkin_completed_date`.
+- Sleep and energy on `daily_checkins` are NOT self-reported: `Core/HealthCheckInAutofill.swift` fills them from Apple Health (sleep hours for the night you woke from; energy from the day's active calories, else exercise minutes, else steps, finished days only). It runs after each accepted Health sync flush and on app foreground. Days before its first run for a user are only topped up where empty, never replaced.
+- Both writers upsert ONLY their own columns (`onConflict: "user_id,checkin_date"`). Never add `sleep`/`energy` to the check-in payload, never send a null, or one writer wipes the other.
+- Any of `sleep`, `energy`, `wellbeing`, `mood`, `stress` can be null on a row. Decode them as `Int?` and skip gaps in graphs; a non-optional field makes the whole fetch fail, and `?? 0` draws a false zero.
+- A sleep sample counts towards the wake-up day (`HealthDay.sleepDay`, 6pm cutover). The `health_metrics` upload (`sleepDailyRows`) still files each stage sample by its own end date.
 - `GroupViewModel` fetches next upcoming session per group into `nextSessions: [UUID: AppSession]` — called at end of `fetchGroups()`, displayed as "Session today/tomorrow/in N days" in `GroupListView` group cards
 - On onboarding completion, an auto friend request is sent from Matt's user ID (`d4513d7c-0acc-4917-83b3-cb350a09a5f7`) to every new user — skipped if the new user IS Matt
 - `FeedView` empty state shows "Share Friend Code" and "Invite via Messages" CTAs — `FriendCodeSheet` is presented directly from `FeedView` using `appState.currentUser?.id.uuidString`

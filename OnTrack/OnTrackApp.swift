@@ -93,6 +93,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             // running this on every activation is cheap.
             if let userId = supabase.auth.currentUser?.id {
                 await HealthKitManager.shared.syncOnForeground(userId: userId)
+                await HealthCheckInAutofill.run(userId: userId)
             }
 
             await NotificationManager.shared.refreshCheckInReminderIfNeeded()

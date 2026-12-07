@@ -499,31 +499,33 @@ final class NotificationManager: NSObject {
             let sleep: Int?
             let energy: Int?
             let wellbeing: Int?
-            let created_at: String
         }
 
         do {
-            let sevenDaysAgo = ISO8601DateFormatter().string(
+            // By the day the score is for, not when the row was created: Apple Health fills in
+            // past days, and those rows are all created today.
+            let dayFormatter = DateFormatter.cached("yyyy-MM-dd")
+            let sevenDaysAgo = dayFormatter.string(
                 from: Calendar.current.date(byAdding: .day, value: -7, to: Date())!
             )
-            let fourteenDaysAgo = ISO8601DateFormatter().string(
+            let fourteenDaysAgo = dayFormatter.string(
                 from: Calendar.current.date(byAdding: .day, value: -14, to: Date())!
             )
 
             let thisWeek: [WellnessRow] = try await supabase
                 .from("daily_checkins")
-                .select("sleep, energy, wellbeing, created_at")
-                .eq("user_id", value: userId.uuidString)
-                .gte("created_at", value: sevenDaysAgo)
+                .select("sleep, energy, wellbeing")
+                .eq("user_id", value: userId.uuidString.lowercased())
+                .gte("checkin_date", value: sevenDaysAgo)
                 .execute()
                 .value
 
             let lastWeek: [WellnessRow] = try await supabase
                 .from("daily_checkins")
-                .select("sleep, energy, wellbeing, created_at")
-                .eq("user_id", value: userId.uuidString)
-                .gte("created_at", value: fourteenDaysAgo)
-                .lt("created_at", value: sevenDaysAgo)
+                .select("sleep, energy, wellbeing")
+                .eq("user_id", value: userId.uuidString.lowercased())
+                .gte("checkin_date", value: fourteenDaysAgo)
+                .lt("checkin_date", value: sevenDaysAgo)
                 .execute()
                 .value
 

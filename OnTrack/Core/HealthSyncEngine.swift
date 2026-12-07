@@ -388,6 +388,10 @@ nonisolated final class HealthSyncEngine: @unchecked Sendable {
             lock.lock(); firstPendingAt = nil; lock.unlock()
             print("[HealthSync] flush ACCEPTED by Supabase: \(report.rowCount) rows, \(report.metricTypeCount) keys, at \(HealthSyncEngine.isoFormatter.string(from: now))")
             await MainActor.run { HealthKitManager.shared.syncStatus = .succeeded(at: now, report: report) }
+
+            // Health changed, so the check-in's sleep and energy may have too. Runs inside the
+            // background assertion above, so a background wake-up finishes the write.
+            await HealthCheckInAutofill.run(userId: userId)
         } catch {
             // The queue is left intact so the next fire, foreground or manual
             // refresh retries it. Never silently swallowed.

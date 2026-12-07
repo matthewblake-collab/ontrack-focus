@@ -184,7 +184,7 @@ class AIInsightViewModel {
         return """
         You are a supportive wellness coach. Based on the user's check-in data (including sleep, energy, wellbeing, mood, and stress levels), session attendance, habit completion, and supplement adherence, give a short, warm, personalised insight (3-5 sentences). Highlight one strength and one area to focus on. Do not use markdown formatting — plain text only, no bullet points, no asterisks, no bold.
 
-        Check-ins:
+        Check-ins (Sleep and Energy are worked out from Apple Health: hours slept and how active the day was. Wellbeing, Mood and Stress are the user's own ratings. N/A means no data for that day, not a low score):
         \(checkInSummary)
 
         Activity data (last \(days) days):

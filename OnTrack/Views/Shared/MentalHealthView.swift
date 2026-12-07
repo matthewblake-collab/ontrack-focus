@@ -109,7 +109,7 @@ struct MentalHealthView: View {
             .onboardingTooltip(
                 screen: "mentalhealth",
                 title: "Mental Health",
-                message: "Check in daily with your sleep, energy and wellbeing. Track trends over time and get AI-powered wellness insights.",
+                message: "Sleep and energy come in from Apple Health. Check in daily on how you feel, track trends over time and get AI-powered wellness insights.",
                 icon: "brain.head.profile"
             )
         }
@@ -298,9 +298,9 @@ private struct WellbeingTrendCard: View {
     private struct WellbeingRecord: Decodable, Identifiable {
         let id: UUID
         let checkinDate: String
-        let sleep: Int
-        let energy: Int
-        let wellbeing: Int
+        let sleep: Int?
+        let energy: Int?
+        let wellbeing: Int?
         let mood: Int?
         let stress: Int?
         enum CodingKeys: String, CodingKey {
@@ -318,15 +318,28 @@ private struct WellbeingTrendCard: View {
     @State private var isLoading = false
     @State private var selectedMetric: String = "Sleep"
 
-    private func metricValue(for record: WellbeingRecord) -> Int {
+    /// `nil` when that day has no value for the chosen measure. A gap is never drawn as 0.
+    private func metricValue(for record: WellbeingRecord) -> Int? {
         switch selectedMetric {
         case "Sleep": return record.sleep
         case "Energy": return record.energy
         case "Wellbeing": return record.wellbeing
-        case "Mood": return record.mood ?? 0
-        case "Stress": return record.stress ?? 0
+        case "Mood": return record.mood
+        case "Stress": return record.stress
         default: return record.wellbeing
         }
+    }
+
+    /// The days that have a value for the chosen measure, oldest first.
+    private var points: [(record: WellbeingRecord, value: Int)] {
+        records.compactMap { record in
+            metricValue(for: record).map { (record: record, value: $0) }
+        }
+    }
+
+    /// Sleep and energy are filled in from Apple Health; the rest is the daily check-in.
+    private var emptyMessage: String {
+        selectedMetric == "Sleep" || selectedMetric == "Energy" ? "Nothing from Apple Health yet" : "No check-ins yet"
     }
 
     var body: some View {
@@ -364,30 +377,30 @@ private struct WellbeingTrendCard: View {
                 ProgressView()
                     .tint(Aurora.accent)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if records.isEmpty {
-                Text("No check-ins yet")
+            } else if points.isEmpty {
+                Text(emptyMessage)
                     .foregroundStyle(Aurora.textTertiary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 Chart {
-                    ForEach(records) { record in
+                    ForEach(points, id: \.record.id) { point in
                         LineMark(
-                            x: .value("Date", record.date, unit: .day),
-                            y: .value(selectedMetric, metricValue(for: record))
+                            x: .value("Date", point.record.date, unit: .day),
+                            y: .value(selectedMetric, point.value)
                         )
                         .interpolationMethod(.catmullRom)
                         .foregroundStyle(Aurora.accent)
                         .lineStyle(StrokeStyle(lineWidth: 2))
 
                         AreaMark(
-                            x: .value("Date", record.date, unit: .day),
-                            y: .value(selectedMetric, metricValue(for: record))
+                            x: .value("Date", point.record.date, unit: .day),
+                            y: .value(selectedMetric, point.value)
                         )
                         .foregroundStyle(Aurora.accent.opacity(0.15))
 
                         PointMark(
-                            x: .value("Date", record.date, unit: .day),
-                            y: .value(selectedMetric, metricValue(for: record))
+                            x: .value("Date", point.record.date, unit: .day),
+                            y: .value(selectedMetric, point.value)
                         )
                         .foregroundStyle(Aurora.accent)
                         .symbolSize(30)
@@ -419,10 +432,14 @@ private struct WellbeingTrendCard: View {
             guard let userId else { return }
             await fetchData(userId: userId)
         }
+        .onReceive(NotificationCenter.default.publisher(for: .checkInDataDidChange)) { _ in
+            guard let userId else { return }
+            Task { await fetchData(userId: userId) }
+        }
     }
 
     private func fetchData(userId: UUID) async {
-        isLoading = true
+        isLoading = records.isEmpty
         let formatter = DateFormatter.cached("yyyy-MM-dd")
         let cutoff = formatter.string(
             from: Calendar.current.date(byAdding: .day, value: -days, to: Date()) ?? Date()

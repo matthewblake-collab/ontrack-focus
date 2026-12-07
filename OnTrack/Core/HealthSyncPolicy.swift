@@ -45,6 +45,15 @@ nonisolated enum HealthDay {
         calendar.date(byAdding: .day, value: days, to: date) ?? date
     }
 
+    /// The day a sleep sample counts towards: the day you woke up. Anything ending after 6pm
+    /// belongs to the next day, so the part of a night before midnight stays with that night
+    /// instead of being split off into the day before. A daytime nap stays on its own day.
+    static let sleepDayCutoverHour = 18
+
+    static func sleepDay(forSampleEnding end: Date) -> Date {
+        startOfDay(for: end.addingTimeInterval(TimeInterval((24 - sleepDayCutoverHour) * 3600)))
+    }
+
     /// `yyyy-MM-dd` in Brisbane. Used for the sync gate and for day labels.
     static func dayString(for date: Date) -> String {
         let components = calendar.dateComponents([.year, .month, .day], from: date)

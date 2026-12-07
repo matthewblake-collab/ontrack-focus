@@ -185,10 +185,10 @@ struct FriendProfileView: View {
                         Text(shortDay(record.checkinDate))
                             .font(.caption2)
                             .foregroundColor(.white.opacity(0.45))
-                        scoreDot(value: record.mood ?? record.energy, max: 5, color: Color.purple)
-                        scoreDot(value: record.energy, max: 5, color: Color.orange)
-                        scoreDot(value: record.sleep, max: 5, color: Color.blue)
-                        scoreDot(value: record.wellbeing, max: 5, color: Aurora.accent)
+                        scoreDot(value: record.mood ?? record.energy ?? 0, max: 5, color: Color.purple)
+                        scoreDot(value: record.energy ?? 0, max: 5, color: Color.orange)
+                        scoreDot(value: record.sleep ?? 0, max: 5, color: Color.blue)
+                        scoreDot(value: record.wellbeing ?? 0, max: 5, color: Aurora.accent)
                     }
                     .frame(maxWidth: .infinity)
                 }

@@ -67,10 +67,12 @@ final class ReadinessViewModel {
 
     // MARK: - Supabase fetches
 
+    // Any of the three can be missing: sleep and energy come from Apple Health, wellbeing from
+    // the daily check-in.
     private struct CheckinRow: Decodable {
-        let sleep: Int
-        let energy: Int
-        let wellbeing: Int
+        let sleep: Int?
+        let energy: Int?
+        let wellbeing: Int?
     }
 
     private struct AttendanceCountRow: Decodable {
@@ -88,7 +90,9 @@ final class ReadinessViewModel {
                 .execute()
                 .value
             guard let row = rows.first else { return nil }
-            return Double(row.sleep + row.energy + row.wellbeing) / 3.0
+            let values = [row.sleep, row.energy, row.wellbeing].compactMap { $0 }
+            guard !values.isEmpty else { return nil }
+            return Double(values.reduce(0, +)) / Double(values.count)
         } catch {
             SentrySDK.capture(error: error)
             return nil

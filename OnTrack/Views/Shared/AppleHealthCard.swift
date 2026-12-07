@@ -97,7 +97,7 @@ struct AppleHealthCard: View {
 
             if !hk.isAuthorized {
                 VStack(spacing: 10) {
-                    Text("See sleep, steps and heart rate here, and pre-fill your daily check-in.")
+                    Text("See sleep, steps and heart rate here, and fill in your sleep and energy trends automatically.")
                         .font(.system(size: 15))
                         .foregroundStyle(Aurora.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)

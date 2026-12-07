@@ -23,9 +23,9 @@ class FriendProfileViewModel {
     struct FriendCheckIn: Decodable, Identifiable {
         let id: UUID
         let checkinDate: String
-        let sleep: Int
-        let energy: Int
-        let wellbeing: Int
+        let sleep: Int?
+        let energy: Int?
+        let wellbeing: Int?
         let mood: Int?
         let stress: Int?
         enum CodingKeys: String, CodingKey {

@@ -9,7 +9,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>OnTrack uses Face ID to sign you in quickly and securely.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>OnTrack uses your health data to personalise your wellness insights and pre-fill your daily check-in.</string>
+	<string>OnTrack uses your health data to personalise your wellness insights and fill in your sleep and energy trends.</string>
 	<key>PostHogAPIKey</key>
 	<string>phc_oS8hXJyseHs6FhRYKYBC6PsnyeD6uQNz4uGizFnd3EDa</string>
 	<key>PostHogHost</key>

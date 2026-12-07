@@ -1,103 +1,26 @@
 import SwiftUI
 import Supabase
-import HealthKit
 import UserNotifications
 
 // MARK: - ViewModel
 
 @Observable
 final class DailyCheckInViewModel {
-    var sleep = 0
-    var energy = 0
+    // Sleep and energy come from Apple Health (HealthCheckInAutofill). Only how you feel is asked.
     var wellbeing = 0
     var mood: Int = 5
     var stress: Int = 5
     var isSubmitting = false
     var errorMessage: String? = nil
-    var healthKitPrefilled = false
 
     var canSubmit: Bool {
-        sleep > 0 && energy > 0 && wellbeing > 0 && !isSubmitting
-    }
-
-    func prefillFromHealthKit() async {
-        guard !healthKitPrefilled else { return }
-        let hk = HealthKitManager.shared
-        if hk.isAuthorized {
-            await hk.fetchAll()
-        } else {
-            await hk.requestAuthorization()
-        }
-
-        var didPrefill = false
-
-        if let score = hk.sleepScore(), sleep == 0 {
-            sleep = score
-            didPrefill = true
-        }
-
-        if energy == 0 {
-            let energyScore: Int?
-            if let cals = hk.activeEnergy {
-                switch cals {
-                case ..<100:  energyScore = 1
-                case ..<200:  energyScore = 2
-                case ..<300:  energyScore = 3
-                case ..<400:  energyScore = 4
-                case ..<500:  energyScore = 5
-                case ..<650:  energyScore = 6
-                case ..<800:  energyScore = 7
-                case ..<1000: energyScore = 8
-                case ..<1300: energyScore = 9
-                default:      energyScore = 10
-                }
-            } else if let mins = hk.exerciseMinutes {
-                switch mins {
-                case ..<10:  energyScore = 2
-                case ..<20:  energyScore = 4
-                case ..<30:  energyScore = 5
-                case ..<45:  energyScore = 6
-                case ..<60:  energyScore = 7
-                case ..<90:  energyScore = 8
-                default:     energyScore = 9
-                }
-            } else if let steps = hk.stepCount {
-                switch steps {
-                case ..<1_000:  energyScore = 1
-                case ..<2_500:  energyScore = 2
-                case ..<4_000:  energyScore = 3
-                case ..<5_500:  energyScore = 4
-                case ..<7_000:  energyScore = 5
-                case ..<8_500:  energyScore = 6
-                case ..<10_000: energyScore = 7
-                case ..<12_000: energyScore = 8
-                case ..<15_000: energyScore = 9
-                default:        energyScore = 10
-                }
-            } else {
-                energyScore = nil
-            }
-            if let score = energyScore {
-                energy = score
-                didPrefill = true
-            }
-        }
-
-        if wellbeing == 0, let snapshot = ReadinessSnapshot.load(), snapshot.score > 0 {
-            wellbeing = min(10, max(1, Int((Double(snapshot.score) / 10.0).rounded())))
-            didPrefill = true
-        }
-
-        healthKitPrefilled = didPrefill
+        wellbeing > 0 && !isSubmitting
     }
 
     func reset() {
-        sleep = 0
-        energy = 0
         wellbeing = 0
         mood = 5
         stress = 5
-        healthKitPrefilled = false
         errorMessage = nil
     }
 
@@ -105,19 +28,17 @@ final class DailyCheckInViewModel {
         isSubmitting = true
         errorMessage = nil
 
+        // Sleep and energy are deliberately absent: an upsert updates only the columns it is
+        // sent, so the Apple Health values already on today's row are left alone.
         struct CheckInInsert: Encodable {
             let userId: UUID
             let checkinDate: String
-            let sleep: Int
-            let energy: Int
             let wellbeing: Int
             let mood: Int
             let stress: Int
             enum CodingKeys: String, CodingKey {
                 case userId = "user_id"
                 case checkinDate = "checkin_date"
-                case sleep
-                case energy
                 case wellbeing
                 case mood
                 case stress
@@ -133,8 +54,6 @@ final class DailyCheckInViewModel {
                 .upsert(CheckInInsert(
                     userId: userId,
                     checkinDate: today,
-                    sleep: sleep,
-                    energy: energy,
                     wellbeing: wellbeing,
                     mood: mood,
                     stress: stress
@@ -143,6 +62,7 @@ final class DailyCheckInViewModel {
             UserDefaults.standard.set(today, forKey: "checkin_completed_date")
             AnalyticsManager.shared.track(.checkinSubmitted)
             NotificationCenter.default.post(name: .readinessShouldRefresh, object: nil, userInfo: ["userId": userId])
+            NotificationCenter.default.post(name: .checkInDataDidChange, object: nil)
             isSubmitting = false
             return true
         } catch {
@@ -181,31 +101,15 @@ struct DailyCheckInView: View {
                         Text(todayLabel())
                             .font(.subheadline)
                             .foregroundColor(.white.opacity(0.65))
-                        if vm.healthKitPrefilled {
-                            Label("Pre-filled from Health", systemImage: "heart.fill")
-                                .font(.caption)
-                                .foregroundColor(.white.opacity(0.55))
-                                .padding(.top, 2)
-                        }
+                        Label("Sleep and energy come from Apple Health", systemImage: "heart.fill")
+                            .font(.caption)
+                            .foregroundStyle(Aurora.textSecondary)
+                            .padding(.top, 2)
                     }
                     .padding(.top, 48)
 
                     // Rating rows
                     VStack(spacing: 16) {
-                        CheckInRatingRow(
-                            label: "Sleep",
-                            icon: "moon.fill",
-                            rating: $vm.sleep,
-                            gradientStart: gradientStart,
-                            gradientEnd: gradientEnd
-                        )
-                        CheckInRatingRow(
-                            label: "Energy",
-                            icon: "bolt.fill",
-                            rating: $vm.energy,
-                            gradientStart: gradientStart,
-                            gradientEnd: gradientEnd
-                        )
                         CheckInRatingRow(
                             label: "Wellbeing",
                             icon: "heart.fill",
@@ -286,7 +190,6 @@ struct DailyCheckInView: View {
         }
         .onAppear {
             AnalyticsManager.shared.screen("DailyCheckIn")
-            Task { await vm.prefillFromHealthKit() }
         }
     }
 

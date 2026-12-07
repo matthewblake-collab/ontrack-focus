@@ -110,8 +110,13 @@ class HealthKitManager {
     /// 3. Overlapping samples were added, so an `asleepUnspecified` block from
     ///    one writer double-counted the Core/Deep/REM it overlapped.
     ///
-    /// Now: one night, bucketed by night-ending day exactly as `sleepDailyRows`
-    /// does; one source; overlapping intervals unioned rather than summed.
+    /// Now: one night; one source; overlapping intervals unioned rather than summed.
+    ///
+    /// A fourth: a night was cut at midnight. The Watch writes one sample per sleep
+    /// stage, and each was filed under its own end date, so the hours before midnight
+    /// were dropped from last night (and added to the night before). The night is now
+    /// the wake-up day from `HealthDay.sleepDay`. `sleepDailyRows` (the `health_metrics`
+    /// upload) still files by end date.
     private func fetchSleep() async -> Double? {
         guard let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return nil }
 
@@ -130,16 +135,42 @@ class HealthKitManager {
                     return
                 }
 
-                // Night-ending day, matching the sleepDailyRows convention: a
-                // session that crosses midnight belongs to the wake-up day.
+                // Wake-up day: the whole night, including the hours before midnight.
                 let lastNight = samples.filter {
-                    Self.isAsleep($0) && calendar.startOfDay(for: $0.endDate) == targetNight
+                    Self.isAsleep($0) && HealthDay.sleepDay(forSampleEnding: $0.endDate) == targetNight
                 }
 
                 let chosen = Self.samplesFromPreferredSource(lastNight)
                 let seconds = Self.mergedDuration(of: chosen.map { ($0.startDate, $0.endDate) })
                 let hours = seconds / 3600
                 continuation.resume(returning: hours > 0 ? hours : nil)
+            }
+            store.execute(query)
+        }
+    }
+
+    /// Hours asleep per night over a range, keyed by the wake-up day (`HealthDay.sleepDay`).
+    /// Same one-source and overlap rules as `fetchSleep`, applied night by night.
+    func sleepHoursByDay(from: Date, to: Date) async -> [Date: Double] {
+        guard let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return [:] }
+        let predicate = HKQuery.predicateForSamples(withStart: from, end: to)
+
+        return await withCheckedContinuation { continuation in
+            let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, _ in
+                guard let samples = samples as? [HKCategorySample] else {
+                    continuation.resume(returning: [:])
+                    return
+                }
+                let nights = Dictionary(grouping: samples.filter { Self.isAsleep($0) }) {
+                    HealthDay.sleepDay(forSampleEnding: $0.endDate)
+                }
+                var out: [Date: Double] = [:]
+                for (day, night) in nights {
+                    let chosen = Self.samplesFromPreferredSource(night)
+                    let hours = Self.mergedDuration(of: chosen.map { ($0.startDate, $0.endDate) }) / 3600
+                    if hours > 0 { out[day] = hours }
+                }
+                continuation.resume(returning: out)
             }
             store.execute(query)
         }
@@ -304,25 +335,6 @@ class HealthKitManager {
                 continuation.resume(returning: stats?.mostRecentQuantity()?.doubleValue(for: unit))
             }
             store.execute(query)
-        }
-    }
-
-    // MARK: - Sleep Score Helper (converts hours to 1-10 scale)
-
-    /// Maps total sleep hours to a 1–10 score for daily check-in pre-fill.
-    func sleepScore() -> Int? {
-        guard let hours = sleepHours else { return nil }
-        switch hours {
-        case ..<4: return 1
-        case 4..<5: return 2
-        case 5..<5.5: return 3
-        case 5.5..<6: return 4
-        case 6..<6.5: return 5
-        case 6.5..<7: return 6
-        case 7..<7.5: return 7
-        case 7.5..<8: return 8
-        case 8..<9: return 9
-        default: return 10
         }
     }
 

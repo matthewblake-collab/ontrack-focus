@@ -15,9 +15,9 @@ struct CheckInInsightsView: View {
     struct CheckInRecord: Decodable, Identifiable {
         let id: UUID
         let checkinDate: String
-        let sleep: Int
-        let energy: Int
-        let wellbeing: Int
+        let sleep: Int?
+        let energy: Int?
+        let wellbeing: Int?
         let mood: Int?
         let stress: Int?
         enum CodingKeys: String, CodingKey {
@@ -93,6 +93,13 @@ struct CheckInInsightsView: View {
                     await fetchCheckIns(userId: userId)
                 }
             }
+            .onReceive(NotificationCenter.default.publisher(for: .checkInDataDidChange)) { _ in
+                Task {
+                    if let userId = appState.currentUser?.id {
+                        await fetchCheckIns(userId: userId)
+                    }
+                }
+            }
         }
     }
 
@@ -101,25 +108,18 @@ struct CheckInInsightsView: View {
     private var todaysCheckIn: CheckInRecord? {
         let f = DateFormatter.cached("yyyy-MM-dd")
         let today = f.string(from: Date())
-        return checkIns.last(where: { $0.checkinDate == today })
+        return checkIns.last(where: { $0.checkinDate == today && $0.wellbeing != nil })
     }
 
     private var checkInCard: some View {
         Button {
             checkInVM.reset()
             if let record = todaysCheckIn {
-                checkInVM.sleep = record.sleep
-                checkInVM.energy = record.energy
-                checkInVM.wellbeing = record.wellbeing
+                checkInVM.wellbeing = record.wellbeing ?? 0
                 checkInVM.mood = record.mood ?? 5
                 checkInVM.stress = record.stress ?? 5
-                showCheckIn = true
-            } else {
-                Task {
-                    await checkInVM.prefillFromHealthKit()
-                    showCheckIn = true
-                }
             }
+            showCheckIn = true
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: todaysCheckIn == nil ? "heart.text.square" : "checkmark.circle.fill")
@@ -129,7 +129,7 @@ struct CheckInInsightsView: View {
                     Text(todaysCheckIn == nil ? "Log today's check-in" : "Update today's check-in")
                         .font(.subheadline.bold())
                         .foregroundStyle(.white)
-                    Text(todaysCheckIn == nil ? "Sleep, energy, wellbeing, mood, stress" : "Done today")
+                    Text(todaysCheckIn == nil ? "Wellbeing, mood and stress" : "Done today")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -180,25 +180,25 @@ struct CheckInInsightsView: View {
                 .padding(.horizontal)
                 .padding(.top, 14)
 
-            if checkIns.isEmpty {
-                Text("No data available")
+            if points.isEmpty {
+                Text(selectedTab < 2 ? "Nothing from Apple Health yet" : "No check-ins yet")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 40)
             } else {
                 Chart {
-                    ForEach(checkIns) { record in
+                    ForEach(points, id: \.record.id) { point in
                         LineMark(
-                            x: .value("Date", record.date, unit: .day),
-                            y: .value(metricLabel, metricValue(for: record))
+                            x: .value("Date", point.record.date, unit: .day),
+                            y: .value(metricLabel, point.value)
                         )
                         .foregroundStyle(Aurora.accent)
                         .interpolationMethod(.catmullRom)
 
                         PointMark(
-                            x: .value("Date", record.date, unit: .day),
-                            y: .value(metricLabel, metricValue(for: record))
+                            x: .value("Date", point.record.date, unit: .day),
+                            y: .value(metricLabel, point.value)
                         )
                         .foregroundStyle(Aurora.accent)
                     }
@@ -233,7 +233,7 @@ struct CheckInInsightsView: View {
             icon: "arrow.up.circle.fill",
             iconColor: Aurora.accent,
             valueColor: Aurora.accent,
-            record: checkIns.max(by: { metricValue(for: $0) < metricValue(for: $1) })
+            point: points.max(by: { $0.value < $1.value })
         )
     }
 
@@ -243,11 +243,11 @@ struct CheckInInsightsView: View {
             icon: "arrow.down.circle.fill",
             iconColor: Aurora.warn,
             valueColor: Aurora.warn,
-            record: checkIns.min(by: { metricValue(for: $0) < metricValue(for: $1) })
+            point: points.min(by: { $0.value < $1.value })
         )
     }
 
-    private func statCard(title: String, icon: String, iconColor: Color, valueColor: Color, record: CheckInRecord?) -> some View {
+    private func statCard(title: String, icon: String, iconColor: Color, valueColor: Color, point: (record: CheckInRecord, value: Int)?) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.title2)
@@ -256,13 +256,13 @@ struct CheckInInsightsView: View {
                 Text(title)
                     .font(.subheadline)
                     .fontWeight(.semibold)
-                Text(record.map { formattedDate($0.checkinDate) } ?? "No data")
+                Text(point.map { formattedDate($0.record.checkinDate) } ?? "No data")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            if let record {
-                Text("\(metricValue(for: record))/10")
+            if let point {
+                Text("\(point.value)/10")
                     .font(.title3)
                     .fontWeight(.bold)
                     .foregroundStyle(valueColor)
@@ -286,21 +286,29 @@ struct CheckInInsightsView: View {
         }
     }
 
-    private func metricValue(for record: CheckInRecord) -> Int {
+    /// `nil` when that day has no value for the chosen measure. A gap is never drawn as 0.
+    private func metricValue(for record: CheckInRecord) -> Int? {
         switch selectedTab {
         case 0: return record.sleep
         case 1: return record.energy
         case 2: return record.wellbeing
-        case 3: return record.mood ?? 0
-        case 4: return record.stress ?? 0
+        case 3: return record.mood
+        case 4: return record.stress
         default: return record.wellbeing
         }
     }
 
+    /// The days that have a value for the chosen measure, oldest first.
+    private var points: [(record: CheckInRecord, value: Int)] {
+        checkIns.compactMap { record in
+            metricValue(for: record).map { (record: record, value: $0) }
+        }
+    }
+
     private var sevenDayAverage: String {
-        let last7 = checkIns.suffix(7)
+        let last7 = points.suffix(7)
         guard !last7.isEmpty else { return "No data" }
-        let sum = last7.map { metricValue(for: $0) }.reduce(0, +)
+        let sum = last7.map(\.value).reduce(0, +)
         let avg = Double(sum) / Double(last7.count)
         return String(format: "%.1f", avg)
     }
@@ -315,7 +323,7 @@ struct CheckInInsightsView: View {
     // MARK: - Fetch
 
     private func fetchCheckIns(userId: UUID) async {
-        isLoading = true
+        isLoading = checkIns.isEmpty
         let formatter = DateFormatter.cached("yyyy-MM-dd")
         let cutoff = formatter.string(from: Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? Date())
 
