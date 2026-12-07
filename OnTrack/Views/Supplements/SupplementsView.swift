@@ -21,29 +21,33 @@ struct SupplementsView: View {
                     // HEADER — three secondary buttons + one primary "+" with explicit
                     // visual hierarchy (was: four undifferentiated white icons). 44×44pt
                     // tap target enforced via .contentShape on the outer button frame.
-                    HStack(alignment: .bottom) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Supplements")
+                    //
+                    // The title is the short "Supps" (same as the tab) because four 44pt buttons
+                    // leave about 150pt on a 402pt phone: "Supplements" was cut to "Suppleme…".
+                    // The tagline sits on its own full-width line for the same reason.
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .center) {
+                            Text("Supps")
                                 .font(Aurora.title())
                                 .tracking(-0.5)
                                 .foregroundStyle(Aurora.text)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
-                            Text("A little consistency, every day")
-                                .font(.system(size: 15))
-                                .foregroundStyle(Aurora.textSecondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
+                            Spacer(minLength: 8)
+                            HStack(spacing: 8) {
+                                secondaryHeaderButton(icon: "bell") { showNotifications = true }
+                                secondaryHeaderButton(icon: "square.and.arrow.down") { showImport = true }
+                                // Bug 1: Share Stack moved to the Share Stack page itself.
+                                // Single-supplement share is now on SupplementDetailView.
+                                secondaryHeaderButton(icon: "eyedropper.halffull") { showCalculator = true }
+                                primaryHeaderButton(icon: "plus") { showAddSupplement = true }
+                            }
                         }
-                        Spacer(minLength: 8)
-                        HStack(spacing: 8) {
-                            secondaryHeaderButton(icon: "bell") { showNotifications = true }
-                            secondaryHeaderButton(icon: "square.and.arrow.down") { showImport = true }
-                            // Bug 1: Share Stack moved to the Share Stack page itself.
-                            // Single-supplement share is now on SupplementDetailView.
-                            secondaryHeaderButton(icon: "eyedropper.halffull") { showCalculator = true }
-                            primaryHeaderButton(icon: "plus") { showAddSupplement = true }
-                        }
+                        Text("A little consistency, every day")
+                            .font(.system(size: 15))
+                            .foregroundStyle(Aurora.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 14)
