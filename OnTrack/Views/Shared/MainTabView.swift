@@ -23,8 +23,9 @@ struct MainTabView: View {
             // Global background — sits behind every tab's content
             AuroraBackground()
 
+            // The tab bar's selected item is white. Each page keeps the mint tint for its own controls.
             tabs
-            .tint(Aurora.accent)
+            .tint(Aurora.text)
             .onChange(of: selectedTab) { _, newValue in
                 if newValue == 2 {
                     selectedTab = previousTab
@@ -44,7 +45,7 @@ struct MainTabView: View {
                         Circle()
                             .fill(Aurora.accent)
                             .frame(width: 56, height: 56)
-                            .shadow(color: Aurora.accent.opacity(0.45), radius: 14, y: 6)
+                            .shadow(color: Color.black.opacity(0.35), radius: 12, y: 6)
                         Image(systemName: "plus")
                             .font(.system(size: 24, weight: .bold))
                             .foregroundStyle(Aurora.accentInk)
@@ -153,22 +154,24 @@ struct MainTabView: View {
     private var tabs: some View {
         if #available(iOS 27.0, *) {
             TabView(selection: $selectedTab) {
-                Tab("Home", systemImage: "house.fill", value: 0) { DailyActionsView() }
-                Tab("Social", systemImage: "person.2.fill", value: 1) { SocialView() }
-                Tab("Wellbeing", systemImage: "heart.fill", value: 3) { MentalHealthView() }
-                Tab("Supps", systemImage: "pills.fill", value: 4) { SupplementsView() }
+                Tab("Home", systemImage: "house.fill", value: 0) { DailyActionsView().tint(Aurora.accent) }
+                Tab("Social", systemImage: "person.2.fill", value: 1) { SocialView().tint(Aurora.accent) }
+                Tab("Wellbeing", systemImage: "heart.fill", value: 3) { MentalHealthView().tint(Aurora.accent) }
+                Tab("Supps", systemImage: "pills.fill", value: 4) { SupplementsView().tint(Aurora.accent) }
                 // Tapping it opens Quick Log; the onChange in body snaps selection back.
                 Tab("Quick Log", systemImage: "plus", value: 2, role: .prominent) { Color.clear }
             }
         } else {
             TabView(selection: $selectedTab) {
                 DailyActionsView()
+                    .tint(Aurora.accent)
                     .tabItem {
                         Label("Home", systemImage: "house.fill")
                     }
                     .tag(0)
 
                 SocialView()
+                    .tint(Aurora.accent)
                     .tabItem {
                         Label("Social", systemImage: "person.2.fill")
                     }
@@ -182,12 +185,14 @@ struct MainTabView: View {
                     .tag(2)
 
                 MentalHealthView()
+                    .tint(Aurora.accent)
                     .tabItem {
                         Label("Wellbeing", systemImage: "heart.fill")
                     }
                     .tag(3)
 
                 SupplementsView()
+                    .tint(Aurora.accent)
                     .tabItem {
                         Label("Supps", systemImage: "pills.fill")
                     }

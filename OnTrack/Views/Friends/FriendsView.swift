@@ -417,10 +417,7 @@ struct SearchResultRow: View {
                         .foregroundColor(.white)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .background(
-                            LinearGradient(colors: [Aurora.glowGreen, Aurora.glowDeep], startPoint: .leading, endPoint: .trailing)
-                        )
-                        .cornerRadius(8)
+                        .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .buttonStyle(.pressable)
             }

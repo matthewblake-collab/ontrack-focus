@@ -197,9 +197,9 @@ struct SessionLifecycleCard: View {
         if isPast {
             if attended == true {
                 return LifecycleStyle(
-                    icon: "checkmark.circle.fill", iconColor: .green,
+                    icon: "checkmark.circle.fill", iconColor: Self.teal,
                     subtitle: "Attended ✓",
-                    borderColor: .green.opacity(0.7), lineWidth: 2
+                    borderColor: .white.opacity(0.25), lineWidth: 2
                 )
             } else if attended == false {
                 return LifecycleStyle(
@@ -226,7 +226,7 @@ struct SessionLifecycleCard: View {
                 return LifecycleStyle(
                     icon: "checkmark.circle.fill", iconColor: Self.teal,
                     subtitle: "You're in ✓",
-                    borderColor: Self.teal.opacity(0.4), lineWidth: 2
+                    borderColor: .white.opacity(0.25), lineWidth: 2
                 )
             case "maybe":
                 return LifecycleStyle(
@@ -251,7 +251,6 @@ struct SessionLifecycleCard: View {
     }
 
     private var subtitleColor: Color {
-        if attended == true { return .green }
         if !isPast && rsvpStatus == nil && rsvpKnown { return .red.opacity(0.9) }
         if isPast && attended == false { return .red.opacity(0.7) }
         return .white.opacity(0.7)
@@ -265,14 +264,16 @@ struct SessionLifecycleCard: View {
                     onToggle?()
                 } label: {
                     Image(systemName: attended == true ? "checkmark.circle.fill" : "circle")
-                        .foregroundColor(attended == true ? .green : .white.opacity(0.6))
+                        .foregroundColor(attended == true ? Self.teal : .white.opacity(0.6))
                         .font(.title2)
                 }
                 .buttonStyle(.pressable)
             } else {
                 ZStack {
+                    // Frosted disc for every state: the glyph alone carries the colour (mint is a
+                    // signal, not a surface).
                     Circle()
-                        .fill(s.iconColor.opacity(0.15))
+                        .fill(Color.white.opacity(0.12))
                         .frame(width: 52, height: 52)
                     Image(systemName: s.icon)
                         .font(.title2)
@@ -337,7 +338,8 @@ struct SessionLifecycleCard: View {
             ZStack {
                 Aurora.glassFill
                 let stateColor: Color = {
-                    if showToggle { return attended == true ? .green : Color(red: 0.08, green: 0.55, blue: 0.65) }
+                    // Neutral in every state: the glyph carries the colour, the card stays glass.
+                    if showToggle { return .white.opacity(attended == true ? 0.3 : 0.18) }
                     return s.borderColor
                 }()
                 RadialGradient(colors: [stateColor.opacity(0.12), Color.clear], center: .leading, startRadius: 0, endRadius: 100)
@@ -386,7 +388,7 @@ struct SessionLifecycleLoader: View {
                     HStack(spacing: 4) {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.caption2)
-                            .foregroundStyle(.green.opacity(0.8))
+                            .foregroundStyle(Aurora.accent.opacity(0.9))
                         Text(goingNames.prefix(3).joined(separator: ", ") + (goingNames.count > 3 ? " +\(goingNames.count - 3) more" : ""))
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.6))

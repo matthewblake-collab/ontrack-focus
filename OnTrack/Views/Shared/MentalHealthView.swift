@@ -489,7 +489,7 @@ private struct WellbeingTrendCard: View {
                             x: .value("Date", point.record.date, unit: .day),
                             y: .value(selectedMetric, point.value)
                         )
-                        .foregroundStyle(LinearGradient(colors: [Aurora.accent.opacity(0.16), Aurora.accent.opacity(0)], startPoint: .top, endPoint: .bottom))
+                        .foregroundStyle(LinearGradient(colors: [Color.white.opacity(0.08), Color.white.opacity(0)], startPoint: .top, endPoint: .bottom))
 
                         PointMark(
                             x: .value("Date", point.record.date, unit: .day),
@@ -588,7 +588,7 @@ private struct SessionsTrendCard: View {
                             x: .value("Date", entry.date, unit: .day),
                             y: .value("Sessions", entry.count)
                         )
-                        .foregroundStyle(LinearGradient(colors: [Aurora.accent.opacity(0.16), Aurora.accent.opacity(0)], startPoint: .top, endPoint: .bottom))
+                        .foregroundStyle(LinearGradient(colors: [Color.white.opacity(0.08), Color.white.opacity(0)], startPoint: .top, endPoint: .bottom))
 
                         PointMark(
                             x: .value("Date", entry.date, unit: .day),

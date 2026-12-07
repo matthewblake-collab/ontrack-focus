@@ -8,11 +8,14 @@ import SwiftUI
 /// progress, and for "done". Switchers, filters, header buttons, row icons and labels stay
 /// glass and white, and the backdrop stays night blue, so mint still means something when it
 /// shows up. (Matt, 8 Dec 2026: "there is too much green through the app".)
+/// Second pass the same day ("way too much green"): the backdrop has NO green at all, a done
+/// tick is a small mint check on a frosted disc (not a solid mint disc), the tab bar selection is
+/// white, and chart area fills are neutral. Do not add green back to any of those.
 enum Aurora {
     // MARK: Colour
     static let accent = Color(red: 0x3D / 255, green: 0xF2 / 255, blue: 0xA6 / 255)      // #3DF2A6
     static let accentInk = Color(red: 0x04 / 255, green: 0x23 / 255, blue: 0x1A / 255)   // #04231A, text on accent
-    static let base = Color(red: 0x06 / 255, green: 0x12 / 255, blue: 0x1A / 255)        // #06121A
+    static let base = Color(red: 0x07 / 255, green: 0x0C / 255, blue: 0x1A / 255)        // #070C1A, navy with no green cast
     static let glowGreen = Color(red: 0x1F / 255, green: 0x8A / 255, blue: 0x70 / 255)   // #1F8A70
     static let glowBlue = Color(red: 0x2B / 255, green: 0x4C / 255, blue: 0x9B / 255)    // #2B4C9B
     static let glowDeep = Color(red: 0x0E / 255, green: 0x6B / 255, blue: 0x5C / 255)    // #0E6B5C
@@ -52,14 +55,14 @@ struct AuroraSheetBackground: View {
     var body: some View {
         ZStack {
             Aurora.base
-            // Night blue carries the screen. Green is one quiet breath at the bottom edge, so the
-            // backdrop no longer tints every card and competes with the mint accent.
+            // Night blue only. No green anywhere in the backdrop: it tinted the lower half of every
+            // screen and every glass card on top of it.
             RadialGradient(colors: [Aurora.glowNight, .clear], center: UnitPoint(x: 0.12, y: 0.08),
                            startRadius: 0, endRadius: 420)
             RadialGradient(colors: [Aurora.glowBlue.opacity(0.8), .clear], center: UnitPoint(x: 0.95, y: 0.38),
                            startRadius: 0, endRadius: 460)
-            RadialGradient(colors: [Aurora.glowDeep.opacity(0.4), .clear], center: UnitPoint(x: 0.35, y: 0.98),
-                           startRadius: 0, endRadius: 480)
+            RadialGradient(colors: [Aurora.glowNight.opacity(0.55), .clear], center: UnitPoint(x: 0.3, y: 1.0),
+                           startRadius: 0, endRadius: 460)
         }
         // No drawingGroup: it rendered at the size measured before a floating sheet settled, leaving a strip.
         .ignoresSafeArea()
@@ -204,7 +207,8 @@ struct AuroraIconTile: View {
     }
 }
 
-/// The 44pt round tick. Empty ring when open, solid mint with a dark check when done.
+/// The 44pt round tick. Empty ring when open; when done, a mint check on a frosted disc.
+/// Not a solid mint disc: a list of done rows turned the whole screen green.
 struct AuroraTick: View {
     let isOn: Bool
 
@@ -213,12 +217,13 @@ struct AuroraTick: View {
             Circle()
                 .strokeBorder(Color.white.opacity(isOn ? 0 : 0.55), lineWidth: 2)
             Circle()
-                .fill(Aurora.accent)
+                .fill(Color.white.opacity(0.12))
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.22), lineWidth: 1))
                 .scaleEffect(isOn ? 1 : 0.6)
                 .opacity(isOn ? 1 : 0)
             Image(systemName: "checkmark")
                 .font(.system(size: 17, weight: .heavy))
-                .foregroundStyle(Aurora.accentInk)
+                .foregroundStyle(Aurora.accent)
                 .opacity(isOn ? 1 : 0)
         }
         .frame(width: Aurora.tapTarget, height: Aurora.tapTarget)

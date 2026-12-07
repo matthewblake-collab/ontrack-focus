@@ -41,6 +41,12 @@ Two observable patterns exist and must not be mixed.
   white (`Color.white.opacity(0.2)` when selected, `Aurora.text` / `Aurora.textSecondary`). Filled avatars and your own
   chat bubble are blue (`Aurora.glowBlue` to `Aurora.glowNight`). Chart lines, rings, readiness tiers, cycle phases and
   good/warn colours keep their meaning.
+- **No green surfaces at all (Matt, second pass 2026-12-08, "way too much green").** The backdrop has no green
+  (`Aurora.base` is navy, the bottom glow is `glowNight`). A done tick is a mint check on a frosted disc (`AuroraTick`),
+  never a solid mint disc. The tab bar selection is white (`tabs.tint(Aurora.text)`; each page re-tints
+  `Aurora.accent`). Chart area fills are neutral white; only the line is mint. Session cards (`RSVPPickerView`) stay
+  glass in every state: the glyph carries the colour, never the border or the disc. The Quick Log button has a
+  neutral shadow, no mint glow. Do not add green back to any of these.
 - A `Menu` in a header gets `.tint(Aurora.text)`, or the system paints its item icons mint.
 - Tab headers use `AuroraTabHeader(eyebrow:title:trailing:)`. A second-level switch under a frosted `AuroraSegmented`
   uses `AuroraTextTabs` (quiet text with an underline). The add button is `AuroraAddLabel` (glass, not mint).
