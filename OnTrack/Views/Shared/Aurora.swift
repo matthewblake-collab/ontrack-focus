@@ -11,6 +11,8 @@ enum Aurora {
     static let glowGreen = Color(red: 0x1F / 255, green: 0x8A / 255, blue: 0x70 / 255)   // #1F8A70
     static let glowBlue = Color(red: 0x2B / 255, green: 0x4C / 255, blue: 0x9B / 255)    // #2B4C9B
     static let glowDeep = Color(red: 0x0E / 255, green: 0x6B / 255, blue: 0x5C / 255)    // #0E6B5C
+    /// Brand mark only: the blue end of the app icon's ring. The other end is `accent`.
+    static let brandBlue = Color(red: 0x0A / 255, green: 0x84 / 255, blue: 0xFF / 255)   // #0A84FF
 
     static let text = Color.white
     static let textSecondary = Color.white.opacity(0.74)
@@ -59,6 +61,74 @@ struct AuroraSheetBackground: View {
 
 struct AuroraBackground: View {
     var body: some View { AuroraSheetBackground() }
+}
+
+/// The OnTrack mark: the app icon's open ring and tick, drawn for the dark backdrop with no
+/// white tile behind it. Proportions are measured from the 1024pt app icon, so it reads as the
+/// same logo the person just tapped on their Home Screen.
+struct AuroraBrandMark: View {
+    var size: CGFloat = 96
+    /// Draws the ring round, then ticks it. Off: shown complete.
+    var animated: Bool = false
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var ring: CGFloat
+    @State private var tick: CGFloat
+
+    /// The ring is open at the top: 298 of 360 degrees.
+    private static let sweep: Double = 298
+
+    init(size: CGFloat = 96, animated: Bool = false) {
+        self.size = size
+        self.animated = animated
+        _ring = State(initialValue: animated ? 0 : 1)
+        _tick = State(initialValue: animated ? 0 : 1)
+    }
+
+    var body: some View {
+        let ringWidth = size * 0.164
+        ZStack {
+            Circle()
+                .trim(from: 0, to: Self.sweep / 360 * ring)
+                .stroke(
+                    AngularGradient(colors: [Aurora.accent, Aurora.brandBlue], center: .center,
+                                    startAngle: .degrees(0), endAngle: .degrees(Self.sweep)),
+                    style: StrokeStyle(lineWidth: ringWidth, lineCap: .round)
+                )
+                // Starts top right (mint) and runs clockwise round to top left (blue).
+                .rotationEffect(.degrees(301))
+                .padding(ringWidth / 2)
+            BrandTick()
+                .trim(from: 0, to: tick)
+                .stroke(Aurora.text,
+                        style: StrokeStyle(lineWidth: size * 0.137, lineCap: .round, lineJoin: .round))
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+        .onAppear {
+            guard animated else { return }
+            if reduceMotion {
+                ring = 1
+                tick = 1
+            } else {
+                withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.9)) { ring = 1 }
+                withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.35).delay(0.5)) { tick = 1 }
+            }
+        }
+    }
+}
+
+/// The tick inside the brand mark, as offsets from the centre of a square frame.
+private struct BrandTick: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = rect.width
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        var path = Path()
+        path.move(to: CGPoint(x: c.x - 0.166 * s, y: c.y + 0.011 * s))
+        path.addLine(to: CGPoint(x: c.x - 0.067 * s, y: c.y + 0.133 * s))
+        path.addLine(to: CGPoint(x: c.x + 0.189 * s, y: c.y - 0.121 * s))
+        return path
+    }
 }
 
 /// Frosted glass surface: faint white fill, hairline edge, a lit top edge and a soft drop.

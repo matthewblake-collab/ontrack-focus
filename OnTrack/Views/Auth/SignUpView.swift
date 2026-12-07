@@ -6,113 +6,103 @@ struct SignUpView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.dismiss) private var dismiss
+    @FocusState private var focus: Field?
+
+    private enum Field { case name, email, password }
 
     var body: some View {
         ZStack {
             AuroraBackground()
 
-            VStack(spacing: 32) {
-                Spacer()
-
-                VStack(spacing: 12) {
-                    Image(systemName: "figure.run.circle.fill")
-                        .font(.system(size: 80))
-                        .foregroundStyle(.white)
-
-                    Text("Create Account")
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
-                        .foregroundStyle(.white)
-
-                    Text("Join OnTrack and stay on top of your sessions")
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.8))
-                        .multilineTextAlignment(.center)
+            // Same frame as the sign-in screen: brand above, form below, scrolls for the keyboard.
+            GeometryReader { proxy in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        AuthBrandHeader(title: "Create account",
+                                        subtitle: "Join OnTrack and stay on top of your sessions",
+                                        markSize: 64)
+                            .frame(maxHeight: .infinity)
+                        form
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 16)
+                    .frame(minHeight: proxy.size.height)
                 }
-
-                Spacer()
-
-                VStack(spacing: 16) {
-                    TextField("Display Name", text: $viewModel.displayName)
-                        .auroraField()
-
-                    TextField("Email", text: $viewModel.email)
-                        .auroraField()
-                        .textInputAutocapitalization(.never)
-                        .keyboardType(.emailAddress)
-
-                    SecureField("Password", text: $viewModel.password)
-                        .auroraField()
-
-                    if let error = viewModel.errorMessage {
-                        Text(error)
-                            .foregroundStyle(.yellow)
-                            .font(.caption)
-                            .multilineTextAlignment(.center)
-                    }
-
-                    Button {
-                        Task {
-                            await viewModel.signUp(appState: appState)
-                        }
-                    } label: {
-                        if viewModel.isLoading {
-                            ProgressView()
-                                .tint(themeManager.currentTheme.primary)
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                        } else {
-                            Text("Create Account")
-                                .fontWeight(.semibold)
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .foregroundStyle(Aurora.accentInk)
-                        }
-                    }
-                    .buttonStyle(.pressable)
-                    .background(Aurora.accent)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .disabled(viewModel.isLoading)
-
-                    // "or" divider
-                    HStack(spacing: 12) {
-                        Rectangle()
-                            .frame(height: 1)
-                            .foregroundStyle(.white.opacity(0.2))
-                        Text("or")
-                            .font(.caption)
-                            .foregroundStyle(.white.opacity(0.8))
-                        Rectangle()
-                            .frame(height: 1)
-                            .foregroundStyle(.white.opacity(0.2))
-                    }
-
-                    // Sign up with Apple
-                    SignInWithAppleButton(.signUp) { request in
-                        request.requestedScopes = [.fullName, .email]
-                        request.nonce = viewModel.prepareAppleSignIn()
-                    } onCompletion: { result in
-                        Task {
-                            await viewModel.signInWithApple(result: result, appState: appState)
-                        }
-                    }
-                    .signInWithAppleButtonStyle(.white)
-                    .frame(height: 50)
-                    .cornerRadius(10)
-                    .disabled(viewModel.isLoading)
-                }
-                .padding(.horizontal)
-
-                Button("Already have an account? Sign In") {
-                    dismiss()
-                }
-                .foregroundStyle(.white.opacity(0.9))
-                .font(.subheadline)
-
-                Spacer()
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollDismissesKeyboard(.interactively)
             }
-            .padding()
         }
         .navigationBarBackButtonHidden(true)
+    }
+
+    private var form: some View {
+        VStack(spacing: 12) {
+            TextField("", text: $viewModel.displayName,
+                      prompt: Text("Display name").foregroundStyle(Aurora.textSecondary))
+                .textContentType(.name)
+                .submitLabel(.next)
+                .focused($focus, equals: .name)
+                .onSubmit { focus = .email }
+                .authField()
+
+            TextField("", text: $viewModel.email,
+                      prompt: Text("Email").foregroundStyle(Aurora.textSecondary))
+                .textContentType(.username)
+                .keyboardType(.emailAddress)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.next)
+                .focused($focus, equals: .email)
+                .onSubmit { focus = .password }
+                .authField()
+
+            SecureField("", text: $viewModel.password,
+                        prompt: Text("Password").foregroundStyle(Aurora.textSecondary))
+                .textContentType(.newPassword)
+                .submitLabel(.go)
+                .focused($focus, equals: .password)
+                .onSubmit { signUp() }
+                .authField()
+
+            if let error = viewModel.errorMessage {
+                AuthErrorText(message: error)
+            }
+
+            Button(action: signUp) {
+                AuthPrimaryLabel(title: "Create account", isLoading: viewModel.isLoading)
+            }
+            .buttonStyle(.pressable)
+            .disabled(viewModel.isLoading)
+            .padding(.top, 4)
+
+            AuthDivider()
+
+            SignInWithAppleButton(.signUp) { request in
+                request.requestedScopes = [.fullName, .email]
+                request.nonce = viewModel.prepareAppleSignIn()
+            } onCompletion: { result in
+                Task {
+                    await viewModel.signInWithApple(result: result, appState: appState)
+                }
+            }
+            .signInWithAppleButtonStyle(.white)
+            .frame(height: AuthMetrics.controlHeight)
+            .clipShape(Capsule())
+            .disabled(viewModel.isLoading)
+
+            Button {
+                dismiss()
+            } label: {
+                AuthSwitchLabel(question: "Already have an account?", action: "Sign in")
+            }
+            .buttonStyle(.pressable)
+        }
+    }
+
+    private func signUp() {
+        focus = nil
+        Task {
+            await viewModel.signUp(appState: appState)
+        }
     }
 }

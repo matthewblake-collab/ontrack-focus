@@ -19,7 +19,8 @@ struct ContentView: View {
         Group {
             if isLaunching {
                 LaunchScreenView(onComplete: {
-                    isLaunching = false
+                    // Fade into the app: the launch screen and what follows share one backdrop.
+                    withAnimation(.easeOut(duration: 0.3)) { isLaunching = false }
                     lockIfEnabled()
                 })
             } else if isLocked {

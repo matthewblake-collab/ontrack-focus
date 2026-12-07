@@ -61,70 +61,56 @@ struct LaunchScreenView: View {
     }
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                // Background image
-                AuroraBackground()
+        ZStack {
+            AuroraBackground()
 
-                VStack(spacing: 0) {
-                    // Brand mark at top
-                    VStack(spacing: 8) {
-                        Image("AppLogo")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 72, height: 72)
-                            .clipShape(RoundedRectangle(cornerRadius: 16))
-                            .shadow(color: .white.opacity(0.15), radius: 8)
-
-                        Text("OnTrack Focus")
-                            .font(.system(size: 18, weight: .semibold))
-                            .foregroundColor(.white.opacity(0.7))
-                    }
-                    .padding(.top, 60)
-
-                    Spacer()
-
-                    // Hero quote centred
-                    VStack(spacing: 16) {
-                        Rectangle()
-                            .fill(Color.white.opacity(0.3))
-                            .frame(height: 1)
-                            .padding(.horizontal, 60)
-
-                        VStack(spacing: 8) {
-                            Text(dailyQuoteText)
-                                .font(.system(size: 26, weight: .bold))
-                                .italic()
-                                .foregroundColor(.white)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 40)
-                            if let author = dailyQuoteAuthor {
-                                Text("— \(author)")
-                                    .font(.system(size: 13, weight: .medium))
-                                    .foregroundColor(.white.opacity(0.55))
-                                    .italic()
-                            }
-                        }
-
-                        Rectangle()
-                            .fill(Color.white.opacity(0.3))
-                            .frame(height: 1)
-                            .padding(.horizontal, 60)
-                    }
-
-                    Spacer()
-
-                    // Loading indicator at bottom
-                    ProgressView()
-                        .tint(.white.opacity(0.5))
-                        .padding(.bottom, 48)
+            VStack(spacing: 0) {
+                // The brand ends on the middle line of the screen, so the mark sits just above
+                // centre and stays in the same place however long today's line is.
+                VStack(spacing: 18) {
+                    Spacer(minLength: 0)
+                    AuroraBrandMark(size: 104, animated: true)
+                    Text("OnTrack Focus")
+                        .font(.system(size: 30, weight: .bold))
+                        .tracking(-0.4)
+                        .foregroundStyle(Aurora.text)
                 }
+                .frame(maxHeight: .infinity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("OnTrack Focus")
+
+                // Today's line, quieter than the brand.
+                VStack(spacing: 10) {
+                    Text(dailyQuoteText)
+                        .font(.system(size: 20, weight: .semibold))
+                        .lineSpacing(3)
+                        .foregroundStyle(Aurora.text.opacity(0.92))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let author = dailyQuoteAuthor {
+                        Text(author)
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(Aurora.textSecondary)
+                    }
+                    Spacer(minLength: 0)
+                    // The ring drawing in is the loading sign. A spinner only shows if the
+                    // sign-in check is still running after that.
+                    if minimumTimeElapsed && !authResolved {
+                        ProgressView()
+                            .tint(Aurora.textSecondary)
+                            .transition(.opacity)
+                    }
+                }
+                .frame(maxWidth: 320)
+                .padding(.top, 40)
+                .padding(.bottom, 28)
+                .frame(maxHeight: .infinity)
             }
+            .padding(.horizontal, 28)
         }
-        .ignoresSafeArea()
         .task {
             try? await Task.sleep(nanoseconds: 2_000_000_000)
-            minimumTimeElapsed = true
+            withAnimation(.easeOut(duration: 0.2)) { minimumTimeElapsed = true }
             checkAndComplete()
         }
         .onChange(of: appState.authCheckComplete) { _, _ in
