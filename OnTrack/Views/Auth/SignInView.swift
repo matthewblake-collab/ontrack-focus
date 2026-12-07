@@ -167,25 +167,6 @@ struct SignInView: View {
                         .buttonStyle(.pressable)
                         .disabled(viewModel.isLoading)
 
-                        // Face ID / Touch ID fallback (shown only when biometric is enrolled)
-                        if BiometricAuthManager.shared.isEnabled {
-                            Button {
-                                Task {
-                                    await viewModel.signInWithBiometric(appState: appState)
-                                }
-                            } label: {
-                                HStack(spacing: 8) {
-                                    Image(systemName: BiometricAuthManager.shared.biometricType == "Face ID" ? "faceid" : "touchid")
-                                    Text("Use \(BiometricAuthManager.shared.biometricType)")
-                                        .fontWeight(.medium)
-                                }
-                                .foregroundStyle(.white.opacity(0.8))
-                                .font(.subheadline)
-                            }
-                            .buttonStyle(.pressable)
-                            .disabled(viewModel.isLoading)
-                        }
-
                         // "or" divider
                         HStack(spacing: 12) {
                             Rectangle()

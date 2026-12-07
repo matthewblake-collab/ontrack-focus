@@ -11,22 +11,30 @@ struct ContentView: View {
     @EnvironmentObject var appState: AppState
     @State private var authViewModel = AuthViewModel()
     @State private var isLaunching = true
-    @State private var isAttemptingBiometric = false
+    @State private var isLocked = false
+    @State private var isUnlocking = false
     @State private var showBiometricEnrollment = false
-    @State private var pendingEmail = ""
-    @State private var pendingPassword = ""
 
     var body: some View {
         Group {
             if isLaunching {
                 LaunchScreenView(onComplete: {
                     isLaunching = false
-                    tryBiometricIfEnabled()
+                    lockIfEnabled()
                 })
-            } else if isAttemptingBiometric {
-                // Dark holding screen — prevents SignInView from flashing before Face ID resolves
-                Color(red: 0.06, green: 0.12, blue: 0.15)
-                    .ignoresSafeArea()
+            } else if isLocked {
+                // Stays up until Face ID, Touch ID or the phone passcode passes.
+                AppLockView(
+                    biometricType: BiometricAuthManager.shared.biometricType,
+                    isUnlocking: isUnlocking,
+                    onUnlock: { Task { await unlock() } },
+                    onUsePassword: {
+                        Task {
+                            await authViewModel.signOutFromLock(appState: appState)
+                            isLocked = false
+                        }
+                    }
+                )
             } else if appState.currentUser != nil {
                 if appState.hasCompletedOnboarding {
                     MainTabView()
@@ -41,7 +49,7 @@ struct ContentView: View {
             BiometricEnrollmentSheet(
                 biometricType: BiometricAuthManager.shared.biometricType,
                 onEnable: {
-                    authViewModel.enableBiometric(email: pendingEmail, password: pendingPassword)
+                    authViewModel.enableBiometric()
                     showBiometricEnrollment = false
                 },
                 onSkip: {
@@ -51,28 +59,86 @@ struct ContentView: View {
             .presentationDetents([.height(280)])
             .presentationDragIndicator(.visible)
         }
-        .onReceive(NotificationCenter.default.publisher(for: .biometricEnrollmentNeeded)) { notification in
+        .onReceive(NotificationCenter.default.publisher(for: .biometricEnrollmentNeeded)) { _ in
             let alreadyShown = UserDefaults.standard.bool(forKey: "biometric_prompt_shown")
             let bio = BiometricAuthManager.shared
             guard bio.isBiometricAvailable, !bio.isEnabled, !alreadyShown else { return }
-            guard
-                let email = notification.userInfo?["email"] as? String,
-                let password = notification.userInfo?["password"] as? String
-            else { return }
-            pendingEmail = email
-            pendingPassword = password
             UserDefaults.standard.set(true, forKey: "biometric_prompt_shown")
             showBiometricEnrollment = true
         }
     }
 
-    private func tryBiometricIfEnabled() {
+    /// Runs once the launch screen finishes, by which time AppState has checked the session.
+    /// Locks only when someone is signed in: there is nothing to protect on the sign-in screen.
+    private func lockIfEnabled() {
         let bio = BiometricAuthManager.shared
-        guard bio.isEnabled, bio.loadCredentials() != nil else { return }
-        isAttemptingBiometric = true
-        Task {
-            await authViewModel.signInWithBiometric(appState: appState)
-            isAttemptingBiometric = false
+        bio.purgeLegacyCredentials()
+        guard bio.isEnabled, bio.canAuthenticate, appState.currentUser != nil else { return }
+        isLocked = true
+        Task { await unlock() }
+    }
+
+    private func unlock() async {
+        guard !isUnlocking else { return }
+        isUnlocking = true
+        if await BiometricAuthManager.shared.authenticate() {
+            isLocked = false
+        }
+        isUnlocking = false
+    }
+}
+
+// MARK: - App Lock
+
+/// Shown on launch when the Face ID lock is on. The system prompt appears over it; the
+/// buttons are for a failed or cancelled prompt.
+struct AppLockView: View {
+    let biometricType: String
+    let isUnlocking: Bool
+    let onUnlock: () -> Void
+    let onUsePassword: () -> Void
+
+    var body: some View {
+        ZStack {
+            AuroraBackground()
+
+            VStack(spacing: 24) {
+                Image(systemName: "lock.fill")
+                    .font(.largeTitle)
+                    .foregroundStyle(Aurora.accent)
+                    .accessibilityHidden(true)
+
+                VStack(spacing: 6) {
+                    Text("OnTrack is locked")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Aurora.text)
+                    Text("Unlock to see your day.")
+                        .font(.subheadline)
+                        .foregroundStyle(Aurora.textSecondary)
+                }
+
+                VStack(spacing: 14) {
+                    Button(action: onUnlock) {
+                        Text("Unlock with \(biometricType)")
+                            .font(.headline)
+                            .foregroundStyle(Aurora.accentInk)
+                            .frame(maxWidth: .infinity)
+                            .padding(14)
+                            .background(Aurora.accent)
+                            .clipShape(RoundedRectangle(cornerRadius: Aurora.radiusTile))
+                    }
+                    .buttonStyle(.pressable)
+                    .disabled(isUnlocking)
+
+                    Button("Sign in with password instead", action: onUsePassword)
+                        .font(.subheadline)
+                        .foregroundStyle(Aurora.textSecondary)
+                        .frame(minHeight: Aurora.tapTarget)
+                        .buttonStyle(.pressable)
+                        .disabled(isUnlocking)
+                }
+                .padding(.horizontal, 32)
+            }
         }
     }
 }
@@ -104,7 +170,7 @@ struct BiometricEnrollmentSheet: View {
                     .fontWeight(.semibold)
                     .foregroundStyle(.white)
 
-                Text("Sign in faster next time using \(biometricType).")
+                Text("Open OnTrack with \(biometricType). Your password is never stored.")
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.6))
                     .multilineTextAlignment(.center)

@@ -8,6 +8,7 @@ struct SettingsView: View {
     @State private var showDeleteConfirm = false
     @State private var showDeleteFinalConfirm = false
     @State private var shareAnalytics: Bool = !UserDefaults.standard.bool(forKey: "analytics_opt_out")
+    @State private var requireBiometric: Bool = BiometricAuthManager.shared.isEnabled
     var body: some View {
         List {
             Section("Appearance") {
@@ -67,6 +68,12 @@ struct SettingsView: View {
             .listRowBackground(Aurora.glassFill)
 
             Section("Privacy") {
+                if BiometricAuthManager.shared.isBiometricAvailable || requireBiometric {
+                    Toggle("Require \(BiometricAuthManager.shared.biometricType) to open", isOn: $requireBiometric)
+                        .onChange(of: requireBiometric) { _, newValue in
+                            BiometricAuthManager.shared.isEnabled = newValue
+                        }
+                }
                 Toggle("Share anonymous usage data", isOn: $shareAnalytics)
                     .onChange(of: shareAnalytics) { _, newValue in
                         AnalyticsManager.shared.setOptOut(!newValue)

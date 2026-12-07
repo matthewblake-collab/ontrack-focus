@@ -2,16 +2,29 @@ import Foundation
 import LocalAuthentication
 import Security
 
+/// Face ID / Touch ID app lock.
+///
+/// The lock sits in front of the saved Supabase session. No password is stored:
+/// the session lives in the Supabase SDK's own Keychain entry, and unlocking only
+/// decides whether the app shows it.
 @MainActor
 final class BiometricAuthManager {
     static let shared = BiometricAuthManager()
     private init() {}
 
-    private let service = "com.blakeMatt.OnTrack"
-    private let account = "userCredentials"
+    /// Keychain entry that versions up to 1.6.1 used for the email and password.
+    private let legacyService = "com.blakeMatt.OnTrack"
+    private let legacyAccount = "userCredentials"
 
+    /// True when Face ID or Touch ID is set up. Gates the one-time "Enable Face ID?" prompt.
     var isBiometricAvailable: Bool {
         LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+    }
+
+    /// True when the phone can prove who is holding it (Face ID, Touch ID or the passcode).
+    /// The lock is skipped when this is false, so nobody can be shut out of their own app.
+    var canAuthenticate: Bool {
+        LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
     }
 
     var biometricType: String {
@@ -29,64 +42,27 @@ final class BiometricAuthManager {
         set { UserDefaults.standard.set(newValue, forKey: "biometric_auth_enabled") }
     }
 
+    /// Asks for Face ID or Touch ID, falling back to the phone passcode after failed tries.
     func authenticate() async -> Bool {
         let context = LAContext()
         return await withCheckedContinuation { continuation in
             context.evaluatePolicy(
-                .deviceOwnerAuthenticationWithBiometrics,
-                localizedReason: "Sign in to OnTrack"
+                .deviceOwnerAuthentication,
+                localizedReason: "Unlock OnTrack"
             ) { success, _ in
                 continuation.resume(returning: success)
             }
         }
     }
 
-    // MARK: - Keychain
-
-    private struct StoredCredentials: Codable {
-        let email: String
-        let password: String
-    }
-
-    func saveCredentials(email: String, password: String) {
-        guard let data = try? JSONEncoder().encode(StoredCredentials(email: email, password: password)) else { return }
+    /// Deletes the email and password that versions up to 1.6.1 kept in the Keychain.
+    /// Safe to call on every launch; it does nothing once the entry is gone.
+    func purgeLegacyCredentials() {
         let query: [String: Any] = [
             kSecClass as String:       kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account
-        ]
-        let status = SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary)
-        if status == errSecItemNotFound {
-            var addQuery = query
-            addQuery[kSecValueData as String] = data
-            SecItemAdd(addQuery as CFDictionary, nil)
-        }
-    }
-
-    func loadCredentials() -> (email: String, password: String)? {
-        let query: [String: Any] = [
-            kSecClass as String:       kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-            kSecReturnData as String:  true,
-            kSecMatchLimit as String:  kSecMatchLimitOne
-        ]
-        var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess,
-              let data = result as? Data,
-              let creds = try? JSONDecoder().decode(StoredCredentials.self, from: data)
-        else { return nil }
-        return (creds.email, creds.password)
-    }
-
-    func clearCredentials() {
-        let query: [String: Any] = [
-            kSecClass as String:       kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account
+            kSecAttrService as String: legacyService,
+            kSecAttrAccount as String: legacyAccount
         ]
         SecItemDelete(query as CFDictionary)
-        isEnabled = false
     }
 }

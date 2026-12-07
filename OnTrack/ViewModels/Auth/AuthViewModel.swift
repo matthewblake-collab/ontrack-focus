@@ -21,7 +21,7 @@ final class AuthViewModel {
             let user = try await supabase.auth.user()
             await appState.fetchProfile(userId: user.id)
             appState.isLoggedIn = true
-            postBiometricEnrollmentNotification(email: email, password: password)
+            postBiometricEnrollmentNotification()
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -110,49 +110,29 @@ final class AuthViewModel {
             await appState.fetchProfile(userId: user.id)
             appState.isLoggedIn = true
 
-            // Password is empty — signInWithBiometric will call checkSession() for Apple users.
-            postBiometricEnrollmentNotification(email: credential.email ?? "", password: "")
+            postBiometricEnrollmentNotification()
         } catch {
             errorMessage = error.localizedDescription
         }
         isLoading = false
     }
 
-    /// Saves credentials to Keychain and marks biometric as enabled.
-    func enableBiometric(email: String, password: String) {
-        BiometricAuthManager.shared.saveCredentials(email: email, password: password)
+    /// Turns on the Face ID / Touch ID lock. Nothing is saved: the lock sits in front of
+    /// the Supabase session, which the SDK already keeps in the Keychain.
+    func enableBiometric() {
         BiometricAuthManager.shared.isEnabled = true
     }
 
-    /// Called from ContentView on launch (auto) or from SignInView (manual fallback).
-    /// Loads stored credentials, authenticates with biometrics, then signs in.
-    func signInWithBiometric(appState: AppState) async {
-        let bio = BiometricAuthManager.shared
-        guard let (storedEmail, storedPassword) = bio.loadCredentials() else { return }
-
-        isLoading = true
-        errorMessage = nil
-
-        let success = await bio.authenticate()
-        guard success else {
-            isLoading = false
-            return
+    /// Lock-screen escape hatch: signs out so the person can sign in with their password
+    /// (or Apple) instead. Always ends signed out on this phone, even with no network.
+    func signOutFromLock(appState: AppState) async {
+        await appState.signOut()
+        if appState.currentUser != nil {
+            // The server call failed, so AppState kept its state. Drop the local session anyway.
+            try? await supabase.auth.signOut(scope: .local)
+            appState.isLoggedIn = false
+            appState.currentUser = nil
         }
-
-        do {
-            if storedPassword.isEmpty {
-                // Apple user — verify and refresh the existing Supabase session
-                await appState.checkSession()
-            } else {
-                try await supabase.auth.signIn(email: storedEmail, password: storedPassword)
-                let user = try await supabase.auth.user()
-                await appState.fetchProfile(userId: user.id)
-                appState.isLoggedIn = true
-            }
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isLoading = false
     }
 
     func deleteAccount(appState: AppState) async -> Bool {
@@ -192,12 +172,8 @@ final class AuthViewModel {
     /// Posts a notification that ContentView observes to present the biometric enrollment sheet.
     /// ContentView owns the gate logic (UserDefaults + availability check) so the sheet
     /// survives the navigation away from SignInView.
-    private func postBiometricEnrollmentNotification(email: String, password: String) {
-        NotificationCenter.default.post(
-            name: .biometricEnrollmentNeeded,
-            object: nil,
-            userInfo: ["email": email, "password": password]
-        )
+    private func postBiometricEnrollmentNotification() {
+        NotificationCenter.default.post(name: .biometricEnrollmentNeeded, object: nil)
     }
 
     private func randomNonceString(length: Int = 32) -> String {

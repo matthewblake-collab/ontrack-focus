@@ -101,15 +101,20 @@ struct ProfileView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
 
-                    // DASHBOARD ENTRY (visible to all; gated by premium internally)
-                    DashboardEntryCard(
-                        vm: dashboardVM,
-                        showSafari: $showDashboardSafari,
-                        showUpgrade: $showUpgradePrompt
-                    )
-                    .listRowInsets(EdgeInsets(top: 5, leading: 20, bottom: 5, trailing: 20))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                    // DASHBOARD ENTRY (premium only). Non-premium users used to see a locked
+                    // row that led to an "Upgrade" button with no billing behind it. It stays
+                    // hidden until in-app purchase is wired; DashboardUpgradePromptSheet is kept
+                    // for that day.
+                    if appState.currentUser?.isPremium == true {
+                        DashboardEntryCard(
+                            vm: dashboardVM,
+                            showSafari: $showDashboardSafari,
+                            showUpgrade: $showUpgradePrompt
+                        )
+                        .listRowInsets(EdgeInsets(top: 5, leading: 20, bottom: 5, trailing: 20))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    }
 
                     // MY PROTOCOL (premium only)
                     if appState.currentUser?.isPremium == true {
