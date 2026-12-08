@@ -255,7 +255,7 @@ struct KnowledgeDisclaimerView: View {
 
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 48))
-                    .foregroundStyle(.yellow)
+                    .foregroundStyle(Aurora.warn)
 
                 Text("Important Disclaimer")
                     .font(.title2)
@@ -275,16 +275,10 @@ struct KnowledgeDisclaimerView: View {
                 } label: {
                     Text("I Understand")
                         .scaledFont(size: 17, weight: .semibold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Aurora.accentInk)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
-                        .background(
-                            LinearGradient(
-                                colors: [Color(red: 0.3, green: 0.6, blue: 1.0), Color(red: 0.5, green: 0.3, blue: 0.9)],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
+                        .background(Aurora.accent)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
                 .buttonStyle(.pressable)
