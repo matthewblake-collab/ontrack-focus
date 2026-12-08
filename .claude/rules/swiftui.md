@@ -144,6 +144,7 @@ Two distinct systems — do not confuse them.
 - Sentry (sentry-cocoa 8.58.1) via SPM. DSN stored as `SentryDSN` key in Info.plist, read at runtime
 - Active in Release builds only — wrapped in `#if !DEBUG` guard in `AppDelegate.application(_:didFinishLaunchingWithOptions:)`
 - Tracing/profiling fully disabled — crash reporting + breadcrumbs only
+- `beforeSend` drops cancellations (Swift `CancellationError`, `NSURLErrorCancelled` -999): they are normal when a screen closes or refreshes mid-load. Added 2026-12-08 after the "escalating" APPLE-IOS-7 alert. Do not remove
 - User tagging: `SentrySDK.setUser(User(userId:))` after profile fetch in `AppState.fetchProfile`. Cleared via `setUser(nil)` in `signOut()`. User ID only — never email or display name
 - Sentry dashboard: https://ontrack-focus.sentry.io
 

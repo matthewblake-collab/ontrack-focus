@@ -30,6 +30,16 @@ class AppDelegate: NSObject, UIApplicationDelegate {
                 options.tracesSampleRate = 0
                 options.enableAutoPerformanceTracing = false
                 options.profilesSampleRate = 0
+                // A cancelled request is not a fault: leaving a screen, pulling to refresh or backgrounding the app
+                // stops loads that were in flight. The 67 capture sites send every error, so drop cancellations here
+                // (Swift CancellationError, and URLSession's NSURLErrorCancelled, -999).
+                options.beforeSend = { event in
+                    let isCancellation = event.exceptions?.contains { exception in
+                        exception.type.contains("CancellationError")
+                            || (exception.type == NSURLErrorDomain && exception.value.contains("\(NSURLErrorCancelled)"))
+                    } ?? false
+                    return isCancellation ? nil : event
+                }
             }
         }
         #endif
