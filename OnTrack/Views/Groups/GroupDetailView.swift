@@ -939,6 +939,32 @@ struct GroupInsightsGridView: View {
     private let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
 
     var body: some View {
+        // A group that has never held a session would show four zeros, which reads as broken. Say what
+        // fills these in instead. The add-session button already sits above this section.
+        if vm.hasLoaded && vm.totalSessions == 0 && vm.totalRSVPs == 0 {
+            HStack(spacing: 12) {
+                Image(systemName: "chart.bar.fill")
+                    .font(.system(size: 20))
+                    .foregroundStyle(Aurora.textSecondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("No sessions held yet")
+                        .scaledFont(size: 15, weight: .semibold)
+                        .foregroundStyle(Aurora.text)
+                    Text("Attendance and RSVP stats fill in after the first session.")
+                        .scaledFont(size: 13)
+                        .foregroundStyle(Aurora.textSecondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+            .glass(radius: 18)
+            .padding(.horizontal)
+        } else {
+            grid
+        }
+    }
+
+    private var grid: some View {
         // The grid is always laid out; until the first answer arrives each card shows a dash. A spinner
         // here made everything below jump down when the numbers landed.
         LazyVGrid(columns: columns, spacing: 8) {

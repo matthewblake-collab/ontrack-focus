@@ -12,6 +12,12 @@ struct ReadinessInputs {
         "sleep": 30, "hrv": 20, "rhr": 15, "checkin": 20, "attendance": 10, "workout": 5
     ]
 
+    /// Attendance and recent workout are always present (they default to 0), so on their own they would
+    /// score a new user without a watch or a check-in as 0. A score needs at least one body signal.
+    var hasBodyData: Bool {
+        sleepHours != nil || hrvMs != nil || rhrBpm != nil || checkinAvg != nil
+    }
+
     func computeScore() -> (Int, [String: Double]) {
         var subscores: [String: Double] = [:]
 

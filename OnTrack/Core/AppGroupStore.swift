@@ -18,6 +18,10 @@ struct ReadinessSnapshot: Codable {
         return try? JSONDecoder().decode(ReadinessSnapshot.self, from: data)
     }
 
+    static func clear() {
+        AppGroupStore.defaults?.removeObject(forKey: Self.key)
+    }
+
     func save() {
         guard let data = try? JSONEncoder().encode(self) else { return }
         AppGroupStore.defaults?.set(data, forKey: Self.key)

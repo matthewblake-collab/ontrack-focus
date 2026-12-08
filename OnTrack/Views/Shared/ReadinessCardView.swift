@@ -33,7 +33,9 @@ struct ReadinessCardView: View {
                     Text("Readiness")
                         .scaledFont(size: 15, weight: .semibold)
                         .foregroundStyle(Aurora.text)
-                    Text(vm.snapshot?.sentence ?? "Open the app to work out today's score.")
+                    Text(vm.snapshot?.sentence ?? (vm.needsData
+                         ? "Connect Apple Health or do today's check-in to get a score."
+                         : "Working out today's score."))
                         .scaledFont(size: 13)
                         .foregroundStyle(Aurora.textSecondary)
                         .lineLimit(2)

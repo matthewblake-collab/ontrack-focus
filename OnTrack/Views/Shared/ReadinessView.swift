@@ -109,7 +109,9 @@ struct ReadinessView: View {
                     )
                 )
 
-            Text(vm.snapshot?.sentence ?? "Not computed yet.")
+            Text(vm.snapshot?.sentence ?? (vm.needsData
+                 ? "No sleep, heart or check-in data yet. Connect Apple Health or do today's check-in to get a score."
+                 : "Not worked out yet."))
                 .font(.body)
                 .foregroundStyle(.white.opacity(0.85))
                 .multilineTextAlignment(.center)

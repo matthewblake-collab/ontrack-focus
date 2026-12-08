@@ -7,6 +7,8 @@ import Sentry
 final class ReadinessViewModel {
     var snapshot: ReadinessSnapshot?
     var isLoading = false
+    /// True when the last refresh found no sleep, heart or check-in data, so there is no honest score to show.
+    var needsData = false
     private var lastKnownNextItem: String?
 
     init() {
@@ -52,6 +54,15 @@ final class ReadinessViewModel {
             attendance7dCount: attCount,
             workoutLast12h: didWorkout
         )
+
+        guard inputs.hasBodyData else {
+            ReadinessSnapshot.clear()
+            self.snapshot = nil
+            self.needsData = true
+            WidgetCenter.shared.reloadAllTimelines()
+            return
+        }
+        self.needsData = false
 
         let (score, breakdown) = inputs.computeScore()
         let snap = ReadinessSnapshot(

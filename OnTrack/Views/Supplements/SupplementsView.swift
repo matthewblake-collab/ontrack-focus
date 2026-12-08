@@ -324,8 +324,17 @@ struct ProtocolView: View {
         .padding(.top, 60)
     }
 
+    /// Only what is due today, the same rule Home uses (`DailyActionsView`), so the two counts agree.
+    private var dueToday: [Supplement] {
+        viewModel.protocolSupplements.filter { $0.isScheduled(on: Date()) }
+    }
+
     private var takenCount: Int {
-        viewModel.protocolSupplements.filter { viewModel.isTaken($0) }.count
+        dueToday.filter { viewModel.isTaken($0) }.count
+    }
+
+    private var protocolCountText: String {
+        dueToday.isEmpty ? "Nothing due today" : "\(takenCount) of \(dueToday.count) taken today"
     }
 
     private func toggle(_ supplement: Supplement) {
@@ -345,7 +354,7 @@ struct ProtocolView: View {
         }
         return VStack(spacing: 14) {
             AuroraSectionLabel(text: "Daily protocol",
-                               trailing: "\(takenCount) of \(viewModel.protocolSupplements.count) taken")
+                               trailing: protocolCountText)
                 .padding(.horizontal, 24)
 
             ForEach(sortedKeys, id: \.self) { timing in
