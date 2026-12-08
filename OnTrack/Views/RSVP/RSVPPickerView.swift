@@ -267,6 +267,7 @@ struct SessionLifecycleCard: View {
                         .foregroundColor(attended == true ? Self.teal : .white.opacity(0.6))
                         .font(.title2)
                 }
+                .accessibilityLabel(attended == true ? "Mark as not attended" : "Mark as attended")
                 .buttonStyle(.pressable)
             } else {
                 ZStack {
@@ -282,15 +283,15 @@ struct SessionLifecycleCard: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(session.title)
-                    .font(.system(size: 18, weight: .bold))
+                    .scaledFont(size: 18, weight: .bold)
                     .foregroundStyle(.white)
                 if let proposedAt = session.proposedAt {
                     Text(proposedAt.formatted(date: .abbreviated, time: .shortened))
-                        .font(.system(size: 12))
+                        .scaledFont(size: 12)
                         .foregroundStyle(.white.opacity(0.55))
                 }
                 Text(s.subtitle)
-                    .font(.system(size: 14))
+                    .scaledFont(size: 14)
                     .foregroundStyle(subtitleColor)
             }
             Spacer()

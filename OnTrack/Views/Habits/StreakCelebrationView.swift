@@ -35,12 +35,12 @@ struct StreakCelebrationView: View {
             Spacer().frame(height: 28)
 
             Text("\(streakCount)")
-                .font(.system(size: 80, weight: .heavy, design: .rounded))
+                .scaledFont(size: 80, weight: .heavy, design: .rounded)
                 .foregroundColor(.white)
                 .accessibilityLabel("\(streakCount) days")
 
             Text("DAY STREAK")
-                .font(.system(size: 13, weight: .semibold))
+                .scaledFont(size: 13, weight: .semibold)
                 .tracking(4)
                 .foregroundColor(.white.opacity(0.6))
                 .padding(.top, 4)

@@ -19,7 +19,7 @@ struct SessionDetailView: View {
                 // DETAILS SECTION
                 VStack(alignment: .leading, spacing: 12) {
                     Text("DETAILS")
-                        .font(.system(size: 11, weight: .heavy))
+                        .scaledFont(size: 11, weight: .heavy)
                         .tracking(1.4)
                         .foregroundStyle(themeManager.currentTheme.primary.opacity(0.7))
                         .padding(.horizontal, 20)
@@ -59,7 +59,7 @@ struct SessionDetailView: View {
                 if session.status == "upcoming", let userId = appState.currentUser?.id {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("RSVP")
-                            .font(.system(size: 11, weight: .heavy))
+                            .scaledFont(size: 11, weight: .heavy)
                             .tracking(1.4)
                             .foregroundStyle(themeManager.currentTheme.primary.opacity(0.7))
                             .padding(.horizontal, 20)
@@ -76,7 +76,7 @@ struct SessionDetailView: View {
                 if session.status == "upcoming" {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("AVAILABILITY")
-                            .font(.system(size: 11, weight: .heavy))
+                            .scaledFont(size: 11, weight: .heavy)
                             .tracking(1.4)
                             .foregroundStyle(themeManager.currentTheme.primary.opacity(0.7))
                             .padding(.horizontal, 20)
@@ -140,7 +140,7 @@ struct SessionDetailView: View {
                 // COMMENTS SECTION
                 VStack(alignment: .leading, spacing: 12) {
                     Text("COMMENTS")
-                        .font(.system(size: 11, weight: .heavy))
+                        .scaledFont(size: 11, weight: .heavy)
                         .tracking(1.4)
                         .foregroundStyle(themeManager.currentTheme.primary.opacity(0.7))
                         .padding(.horizontal, 20)
@@ -162,7 +162,7 @@ struct SessionDetailView: View {
                 // ATTENDANCE SECTION
                 VStack(alignment: .leading, spacing: 12) {
                     Text("ATTENDANCE")
-                        .font(.system(size: 11, weight: .heavy))
+                        .scaledFont(size: 11, weight: .heavy)
                         .tracking(1.4)
                         .foregroundStyle(themeManager.currentTheme.primary.opacity(0.7))
                         .padding(.horizontal, 20)

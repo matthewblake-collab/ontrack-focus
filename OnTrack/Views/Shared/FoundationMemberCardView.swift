@@ -40,7 +40,7 @@ struct FoundationMemberCardView: View {
                     .multilineTextAlignment(.center)
 
                 Text("You were here before the doors opened. As a Foundation Member, you'll be first in line for exclusive prizes as the OnTrack community grows.")
-                    .font(.system(size: 15))
+                    .scaledFont(size: 15)
                     .foregroundStyle(.white.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
@@ -52,7 +52,7 @@ struct FoundationMemberCardView: View {
 
                 Button(action: onDismiss) {
                     Text("Let's go →")
-                        .font(.system(size: 16, weight: .bold))
+                        .scaledFont(size: 16, weight: .bold)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)

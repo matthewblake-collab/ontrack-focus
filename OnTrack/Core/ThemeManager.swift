@@ -153,8 +153,12 @@ final class ThemeManager: ObservableObject {
         let savedCardTheme = UserDefaults.standard.string(forKey: "cardTheme") ?? AppTheme.teal.rawValue
         let savedBgStyle = UserDefaults.standard.string(forKey: "backgroundStyle") ?? BackgroundStyle.appDefault.rawValue
 
-        self.currentTheme = AppTheme(rawValue: savedTheme) ?? .teal
-        self.colorSchemePreference = ColorSchemePreference(rawValue: savedScheme) ?? .system
+        // Aurora sets the look. The Settings accent and Light/Dark pickers are gone (2026-12-08), so an
+        // old saved choice is ignored: every view that still reads `currentTheme` gets the Aurora mint.
+        _ = savedTheme
+        _ = savedScheme
+        self.currentTheme = .teal
+        self.colorSchemePreference = .dark
         self.backgroundOpacity = savedOpacity == 0 ? 0.15 : savedOpacity
         self.cardOpacity = savedCardOpacity == 0 ? 0.05 : savedCardOpacity
         self.backgroundTheme = AppTheme(rawValue: savedBgTheme) ?? .teal

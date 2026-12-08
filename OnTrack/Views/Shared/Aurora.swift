@@ -257,13 +257,13 @@ struct AuroraSectionLabel: View {
     var body: some View {
         HStack {
             Text(text)
-                .font(Aurora.eyebrow())
+                .scaledFont(size: 13, weight: .semibold)
                 .tracking(0.4)
                 .foregroundStyle(Aurora.textSecondary)
             Spacer()
             if let trailing {
                 Text(trailing)
-                    .font(.system(size: 13, weight: .semibold))
+                    .scaledFont(size: 13, weight: .semibold)
                     .foregroundStyle(Aurora.textSecondary)
             }
         }
@@ -278,7 +278,7 @@ struct AuroraSectionLabel: View {
             HStack(spacing: 18) {
                 AuroraRing(progress: 4.0 / 7).frame(width: 76, height: 76)
                 VStack(alignment: .leading) {
-                    Text("4 of 7 done").font(.system(size: 28, weight: .bold)).foregroundStyle(.white)
+                    Text("4 of 7 done").scaledFont(size: 28, weight: .bold).foregroundStyle(.white)
                     Text("Next up: Gym").foregroundStyle(Aurora.textSecondary)
                 }
                 Spacer()
@@ -287,7 +287,7 @@ struct AuroraSectionLabel: View {
             .glass(radius: Aurora.radiusHero)
             HStack(spacing: 14) {
                 AuroraIconTile(systemName: "pills.fill")
-                Text("Creatine").font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                Text("Creatine").scaledFont(size: 17, weight: .semibold).foregroundStyle(.white)
                 Spacer()
                 AuroraTick(isOn: true)
             }
@@ -316,7 +316,7 @@ struct AuroraSegmented<T: Hashable>: View {
                     selection = option.value
                 } label: {
                     Text(option.label)
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(size: 15, weight: .semibold)
                         .foregroundStyle(isOn ? Aurora.text : Aurora.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: subtle ? 36 : 40)
                         .background {
@@ -373,13 +373,13 @@ struct AuroraTabHeader<Trailing: View>: View {
             VStack(alignment: .leading, spacing: 2) {
                 if let eyebrow {
                     Text(eyebrow)
-                        .font(Aurora.eyebrow())
+                        .scaledFont(size: 13, weight: .semibold)
                         .tracking(0.4)
                         .foregroundStyle(Aurora.textSecondary)
                         .lineLimit(1)
                 }
                 Text(title)
-                    .font(Aurora.title())
+                    .scaledFont(size: 34, weight: .bold)
                     .tracking(-0.5)
                     .foregroundStyle(Aurora.text)
                     .lineLimit(1)
@@ -412,11 +412,11 @@ struct AuroraTextTabs<T: Hashable>: View {
                 } label: {
                     HStack(spacing: 6) {
                         Text(option.label)
-                            .font(.system(size: 15, weight: .semibold))
+                            .scaledFont(size: 15, weight: .semibold)
                             .foregroundStyle(isOn ? Aurora.text : Aurora.textSecondary)
                         if let count = badges[option.value], count > 0 {
                             Text("\(count)")
-                                .font(.system(size: 11, weight: .bold))
+                                .scaledFont(size: 11, weight: .bold)
                                 .monospacedDigit()
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 5).frame(minWidth: 18, minHeight: 18)
@@ -530,7 +530,7 @@ struct AuroraNavRow: View {
                 .overlay(alignment: .topTrailing) {
                     if badge > 0 {
                         Text("\(badge)")
-                            .font(.system(size: 11, weight: .bold))
+                            .scaledFont(size: 11, weight: .bold)
                             .monospacedDigit()
                             .foregroundStyle(.white)
                             .padding(.horizontal, 5).frame(minWidth: 18, minHeight: 18)
@@ -542,7 +542,7 @@ struct AuroraNavRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(title)
-                        .font(.system(size: 17, weight: .semibold))
+                        .scaledFont(size: 17, weight: .semibold)
                         .foregroundStyle(Aurora.text)
                         .lineLimit(1)
                     if locked {
@@ -553,13 +553,13 @@ struct AuroraNavRow: View {
                 }
                 if let subtitle {
                     Text(subtitle)
-                        .font(.system(size: 13))
+                        .scaledFont(size: 13)
                         .foregroundStyle(Aurora.textSecondary)
                         .lineLimit(1)
                 }
                 if let detail {
                     Text(detail)
-                        .font(.system(size: 13, weight: .semibold))
+                        .scaledFont(size: 13, weight: .semibold)
                         .foregroundStyle(iconColor)
                         .lineLimit(1)
                 }

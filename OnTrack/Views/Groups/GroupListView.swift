@@ -61,6 +61,13 @@ struct GroupListView: View {
         }
     }
 
+    private func reload() async {
+        await viewModel.fetchGroups()
+        if let userId = appState.currentUser?.id {
+            await viewModel.fetchNextSessionRSVPs(userId: userId)
+        }
+    }
+
     var body: some View {
         // The title, buttons and Groups / Friends switch live in SocialView, which also owns the
         // NavigationStack. The backdrop comes from there too, so the two pages never show a seam.
@@ -90,7 +97,7 @@ struct GroupListView: View {
                                     showCreateGroup = true
                                 } label: {
                                     Text("Create")
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .scaledFont(size: 16, weight: .semibold)
                                         .foregroundStyle(Aurora.accentInk)
                                         .frame(maxWidth: .infinity, minHeight: 48)
                                         .background(Capsule().fill(Aurora.accent))
@@ -100,7 +107,7 @@ struct GroupListView: View {
                                     showJoinGroup = true
                                 } label: {
                                     Text("Join with code")
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .scaledFont(size: 16, weight: .semibold)
                                         .foregroundStyle(Aurora.text)
                                         .frame(maxWidth: .infinity, minHeight: 48)
                                         .glass(radius: 24)
@@ -120,17 +127,17 @@ struct GroupListView: View {
                                             GroupAvatarStackView(members: viewModel.groupMembers[group.id] ?? [], size: 30)
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(group.name)
-                                                    .font(.system(size: 17, weight: .semibold))
+                                                    .scaledFont(size: 17, weight: .semibold)
                                                     .foregroundStyle(Aurora.text)
                                                     .lineLimit(1)
                                                 if let members = viewModel.groupMembers[group.id] {
                                                     Text("\(members.count) member\(members.count == 1 ? "" : "s")")
-                                                        .font(.system(size: 13))
+                                                        .scaledFont(size: 13)
                                                         .foregroundStyle(Aurora.textSecondary)
                                                 }
                                                 if let next = viewModel.nextSessions[group.id], let proposed = next.proposedAt {
                                                     Text(proposed.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()))
-                                                        .font(.system(size: 13))
+                                                        .scaledFont(size: 13)
                                                         .foregroundStyle(Aurora.textTertiary)
                                                     // Holds its place while RSVPs load, so the row never jumps and
                                                     // never claims "RSVP needed" before the answer is known.
@@ -155,14 +162,11 @@ struct GroupListView: View {
                             .padding(.bottom, 120)
                         }
                         .scrollIndicators(.hidden)
+                        .auroraRefreshable { await reload() }
                     }
         }
-        .task {
-            await viewModel.fetchGroups()
-            if let userId = appState.currentUser?.id {
-                await viewModel.fetchNextSessionRSVPs(userId: userId)
-            }
-        }
+        .task { await reload() }
+        .onReconnect { await reload() }
         .sheet(isPresented: $showCreateGroup) {
             CreateGroupView(viewModel: viewModel)
         }

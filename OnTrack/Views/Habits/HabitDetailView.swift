@@ -40,12 +40,14 @@ struct HabitDetailView: View {
                         Image(systemName: "pencil")
                             .foregroundColor(themeManager.currentTheme.primary)
                     }
+                    .accessibilityLabel("Edit habit")
                     Button {
                         showingDeleteAlert = true
                     } label: {
                         Image(systemName: "trash")
                             .foregroundColor(.red)
                     }
+                    .accessibilityLabel("Delete habit")
                 }
             }
         }
@@ -113,7 +115,7 @@ struct HabitDetailView: View {
                             .foregroundColor(.orange)
                             .font(.title2)
                         Text("\(current)")
-                            .font(.system(size: 36, weight: .bold, design: .rounded))
+                            .scaledFont(size: 36, weight: .bold, design: .rounded)
                     }
                     Text("Current streak")
                         .font(.caption)
@@ -127,7 +129,7 @@ struct HabitDetailView: View {
                             .foregroundColor(.yellow)
                             .font(.title2)
                         Text("\(best)")
-                            .font(.system(size: 36, weight: .bold, design: .rounded))
+                            .scaledFont(size: 36, weight: .bold, design: .rounded)
                     }
                     Text("Best streak")
                         .font(.caption)
@@ -456,6 +458,7 @@ struct HabitCalendarGrid: View {
                         .foregroundColor(themeManager.currentTheme.primary)
                         .frame(width: 32, height: 32)
                 }
+                .accessibilityLabel("Earlier")
                 .buttonStyle(.pressable)
                 Spacer()
                 Text(periodLabel)
@@ -469,6 +472,7 @@ struct HabitCalendarGrid: View {
                         .foregroundColor(isAtCurrentWindow ? .secondary.opacity(0.4) : themeManager.currentTheme.primary)
                         .frame(width: 32, height: 32)
                 }
+                .accessibilityLabel("Later")
                 .buttonStyle(.pressable)
                 .disabled(isAtCurrentWindow)
                 if !isAtCurrentWindow {

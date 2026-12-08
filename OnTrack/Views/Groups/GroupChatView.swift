@@ -237,15 +237,11 @@ struct GroupChatView: View {
             // Messages
             ScrollViewReader { proxy in
                 List {
-                    if vm.isLoading {
-                        HStack {
-                            Spacer()
-                            ProgressView()
-                                .padding(.top, 40)
-                            Spacer()
-                        }
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
+                    if vm.isLoading && vm.messages.isEmpty {
+                        AuroraSkeletonList(height: 60)
+                            .padding(.top, 12)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                     } else if vm.messages.isEmpty {
                         VStack(spacing: 10) {
                             Image(systemName: "bubble.left.and.bubble.right")
@@ -325,6 +321,7 @@ struct GroupChatView: View {
                                 : AnyShapeStyle(Aurora.accent)
                         )
                 }
+                .accessibilityLabel("Send message")
                 .buttonStyle(.pressable)
                 .disabled(vm.inputText.trimmingCharacters(in: .whitespaces).isEmpty)
             }
@@ -420,7 +417,7 @@ private struct MessageBubble: View {
                                     .fill(LinearGradient(colors: [gradientStart, gradientEnd], startPoint: .topLeading, endPoint: .bottomTrailing))
                                     .frame(width: 18, height: 18)
                                 Text(initial)
-                                    .font(.system(size: 9, weight: .semibold))
+                                    .scaledFont(size: 9, weight: .semibold)
                                     .foregroundStyle(.white)
                             }
                         }

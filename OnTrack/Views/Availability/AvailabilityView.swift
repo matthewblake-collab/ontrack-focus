@@ -82,6 +82,7 @@ struct AvailabilityView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .accessibilityLabel("Add availability")
             }
         }
         .task {

@@ -43,6 +43,8 @@ struct GroupAvatarStackView: View {
             }
         }
         .frame(width: totalWidth, height: size, alignment: .leading)
+        // The letters sit in fixed-size circles, so they stay one size whatever the phone's text setting.
+        .dynamicTypeSize(.large)
     }
 
     @ViewBuilder

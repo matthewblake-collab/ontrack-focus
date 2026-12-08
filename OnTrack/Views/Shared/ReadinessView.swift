@@ -152,7 +152,7 @@ struct ReadinessView: View {
                 }
                 Spacer()
                 Text(available ? "\(Int(normalized.rounded()))" : "—")
-                    .font(.system(size: 17, weight: .bold))
+                    .scaledFont(size: 17, weight: .bold)
                     .foregroundStyle(.white)
                     .opacity(opacity)
             }

@@ -56,6 +56,7 @@ struct KnowledgeCardView: View {
                     .foregroundStyle(isSaved ? .yellow : .white.opacity(0.4))
                     .font(.system(size: 20))
             }
+            .accessibilityLabel(isSaved ? "Remove bookmark" : "Bookmark")
             .buttonStyle(.pressable)
         }
         .padding(16)

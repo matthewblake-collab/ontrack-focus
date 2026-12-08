@@ -63,13 +63,8 @@ struct FriendsTabView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .task {
-            await friendsVM.fetchFriends(userId: currentUserID)
-            await friendsVM.fetchOrCreateFriendCode(userId: currentUserID)
-            let ids = derivedFriendIDs
-            await friendsVM.fetchActiveTodayStatus(friendIds: ids)
-            await friendsVM.fetchMutualGroupCounts(currentUserId: currentUserID, friendIds: ids)
-        }
+        .task { await reloadFriends() }
+        .onReconnect { await reloadFriends() }
         .sheet(isPresented: $showFriendCode) {
             FriendCodeSheet(code: friendsVM.friendCode)
         }
@@ -84,6 +79,14 @@ struct FriendsTabView: View {
         .onAppear {
             AnalyticsManager.shared.screen("Friends")
         }
+    }
+
+    private func reloadFriends() async {
+        await friendsVM.fetchFriends(userId: currentUserID)
+        await friendsVM.fetchOrCreateFriendCode(userId: currentUserID)
+        let ids = derivedFriendIDs
+        await friendsVM.fetchActiveTodayStatus(friendIds: ids)
+        await friendsVM.fetchMutualGroupCounts(currentUserId: currentUserID, friendIds: ids)
     }
 
     // MARK: - Friends content
@@ -162,6 +165,7 @@ struct FriendsTabView: View {
                         .padding(.bottom, 120)
                 }
                 .scrollIndicators(.hidden)
+                .auroraRefreshable { await reloadFriends() }
             }
         }
     }
@@ -307,6 +311,7 @@ struct FriendsTabView: View {
             .padding(.bottom, 120)
         }
         .scrollIndicators(.hidden)
+        .auroraRefreshable { await reloadFriends() }
     }
 
     // MARK: - Helpers
@@ -315,7 +320,7 @@ struct FriendsTabView: View {
         VStack(spacing: 12) {
             AuroraIconTile(systemName: icon)
             Text(message)
-                .font(.system(size: 15))
+                .scaledFont(size: 15)
                 .foregroundStyle(Aurora.textSecondary)
                 .multilineTextAlignment(.center)
         }

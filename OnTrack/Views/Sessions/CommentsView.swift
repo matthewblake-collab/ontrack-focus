@@ -12,9 +12,9 @@ struct CommentsView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 12) {
-                        if viewModel.isLoading {
-                            ProgressView()
-                                .padding()
+                        if viewModel.isLoading && viewModel.comments.isEmpty {
+                            AuroraSkeletonList(count: 2, height: 64)
+                                .padding(.horizontal)
                         } else if viewModel.comments.isEmpty {
                             VStack(spacing: 12) {
                                 Image(systemName: "bubble.left.and.bubble.right")
@@ -83,6 +83,7 @@ struct CommentsView: View {
                             : Aurora.accent
                         )
                 }
+                .accessibilityLabel("Send comment")
                 .buttonStyle(.pressable)
                 .disabled(viewModel.newComment.trimmingCharacters(in: .whitespaces).isEmpty)
             }

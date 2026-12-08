@@ -157,7 +157,7 @@ struct GroupDetailView: View {
                                 Image(systemName: "person.badge.plus")
                                     .font(.system(size: 18, weight: .semibold))
                                 Text("Invite Members")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .scaledFont(size: 16, weight: .semibold)
                                 Spacer()
                                 Image(systemName: "chevron.right")
                                     .font(.caption)
@@ -197,7 +197,7 @@ struct GroupDetailView: View {
                                 Image(systemName: "trophy.fill")
                                     .foregroundColor(.yellow)
                                 Text("PB Leaderboard")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .scaledFont(size: 16, weight: .semibold)
                                     .foregroundColor(.white)
                                 Spacer()
                                 Image(systemName: "chevron.right")
@@ -300,6 +300,7 @@ struct GroupDetailView: View {
                     .padding(.bottom, 40)
                 }
             }
+            .auroraRefreshable { await reload() }
         }
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle("")
@@ -313,11 +314,13 @@ struct GroupDetailView: View {
                             Image(systemName: "plus.circle.fill")
                                 .foregroundStyle(.white)
                         }
+                        .accessibilityLabel("Add a session")
                     }
                     NavigationLink(destination: GroupChatView(group: group)) {
                         Image(systemName: "bubble.left.and.bubble.right.fill")
                             .foregroundStyle(.white)
                     }
+                    .accessibilityLabel("Group chat")
                 }
             }
         }
@@ -326,17 +329,9 @@ struct GroupDetailView: View {
             if upcomingSessions.isEmpty, let known = preview?.nextSession {
                 upcomingSessions = [known]
             }
-            async let membersTask: () = fetchMembersAndProfiles()
-            async let insightsTask: () = insightsVM.fetchInsights(groupId: group.id)
-            async let sessionsTask: () = fetchUpcomingSessions()
-            _ = await (membersTask, insightsTask, sessionsTask)
-            if let userId = appState.currentUser?.id {
-                await friendsViewModel.fetchFriends(userId: userId.uuidString)
-                if let myMember = members.first(where: { $0.userId == userId }) {
-                    await groupVM.fetchSessionFreezes(userId: userId, groupMemberId: myMember.id)
-                }
-            }
+            await reload()
         }
+        .onReconnect { await reload() }
         .sheet(isPresented: $showImagePicker) {
             ImagePickerView { data in
                 coverImageData = data
@@ -466,8 +461,10 @@ struct GroupDetailView: View {
             .buttonStyle(.pressable)
 
             if showMembers {
-                if isLoading {
-                    ProgressView().tint(.white).padding()
+                if isLoading && members.isEmpty {
+                    AuroraSkeletonList(count: 2, height: 64)
+                        .padding(.horizontal)
+                        .padding(.top, 8)
                 } else {
                     ForEach(members) { member in
                         let isCurrentUserRow = member.userId == appState.currentUser?.id
@@ -595,6 +592,20 @@ struct GroupDetailView: View {
     }
 
     // MARK: - Fetch
+
+    /// Everything this screen shows. Runs on open, on pull to refresh and when the connection returns.
+    private func reload() async {
+        async let membersTask: () = fetchMembersAndProfiles()
+        async let insightsTask: () = insightsVM.fetchInsights(groupId: group.id)
+        async let sessionsTask: () = fetchUpcomingSessions()
+        _ = await (membersTask, insightsTask, sessionsTask)
+        if let userId = appState.currentUser?.id {
+            await friendsViewModel.fetchFriends(userId: userId.uuidString)
+            if let myMember = members.first(where: { $0.userId == userId }) {
+                await groupVM.fetchSessionFreezes(userId: userId, groupMemberId: myMember.id)
+            }
+        }
+    }
 
     func fetchMembersAndProfiles() async {
         isLoading = true
@@ -916,6 +927,7 @@ struct MemberRowView: View {
             Image(systemName: "ellipsis.circle")
                 .foregroundStyle(.white.opacity(0.7))
         }
+        .accessibilityLabel("Member options")
     }
 }
 
@@ -977,7 +989,7 @@ struct GroupInsightCard: View {
                     .minimumScaleFactor(0.8)
             } else {
                 Text(value)
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .scaledFont(size: 28, weight: .bold, design: .rounded)
                     .foregroundStyle(.white)
             }
 
@@ -1078,6 +1090,7 @@ private struct InviteMembersSheet: View {
                                     Image(systemName: "doc.on.doc")
                                         .foregroundStyle(.white.opacity(0.7))
                                 }
+                                .accessibilityLabel("Copy invite code")
                                 .buttonStyle(.pressable)
                                 Button {
                                     shareItems = ["Join my group \"\(group.name)\" on OnTrack Focus! Add me with friend code #\(friendsViewModel.friendCode) to get an invite!"]
@@ -1086,6 +1099,7 @@ private struct InviteMembersSheet: View {
                                     Image(systemName: "square.and.arrow.up")
                                         .foregroundStyle(.white.opacity(0.7))
                                 }
+                                .accessibilityLabel("Share invite")
                                 .buttonStyle(.pressable)
                             }
                             .padding(14)
@@ -1128,7 +1142,7 @@ private struct InviteMembersSheet: View {
                 .frame(width: 38, height: 38)
                 .overlay(
                     Text(String(friend.displayName?.prefix(1) ?? "?").uppercased())
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(size: 15, weight: .semibold)
                         .foregroundStyle(.white)
                 )
             Text(friend.displayName ?? "Unknown")

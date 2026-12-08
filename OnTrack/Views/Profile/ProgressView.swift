@@ -227,6 +227,7 @@ struct TrophyRoomView: View {
                             Button { showAddPB = true } label: {
                                 Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(Aurora.text)
                             }
+                            .accessibilityLabel("Add a personal best")
                         }
                     }
                 }
@@ -789,6 +790,7 @@ struct PersonalProgressSheet: View {
                                                 .font(.caption)
                                                 .foregroundStyle(.white.opacity(0.4))
                                         }
+                                        .accessibilityLabel("Close")
                                         .buttonStyle(.pressable)
                                     }
                                     .padding(12)

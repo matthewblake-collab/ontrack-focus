@@ -202,7 +202,7 @@ struct ShareStackView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(code)
-                    .font(.system(size: 32, weight: .bold, design: .monospaced))
+                    .scaledFont(size: 32, weight: .bold, design: .monospaced)
                     .foregroundColor(themeManager.currentTheme.primary)
                     .padding()
                     .frame(maxWidth: .infinity)

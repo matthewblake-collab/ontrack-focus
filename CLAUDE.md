@@ -36,7 +36,15 @@ SwiftUI + MVVM iOS app on Supabase. Bundle ID `com.blakeMatt.OnTrack`. Source in
 - Text fields use `.auroraField()`. Navigation rows use `AuroraNavRow`. Tab pages cross-fade with `auroraPage(isActive:)`.
 - Buttons get `.buttonStyle(.pressable)`, except `List` rows (it shrinks the tap area and drops destructive red).
 - `.task` already reruns on every appear; do not add a matching `.onAppear` fetch.
-- The Settings Background and Card colour pickers were removed; Aurora sets both.
+- Settings has no Appearance section. Aurora is dark only and `ThemeManager` is locked to it (it ignores saved choices).
+  Never add a theme, accent or light/dark picker back.
+- Text uses `.scaledFont(size:weight:design:)` so it follows the phone's text size. Icons, and numbers inside a fixed
+  ring or disc, keep `.font(.system(size:))`. The app is capped at `.accessibility1` in `OnTrackApp`.
+- A screen that loads from the server gets `.auroraRefreshable { await reload() }` (never plain `.refreshable`: its
+  spinner is invisible with the nav bar hidden) and `.onReconnect { await reload() }`. Show `AuroraSkeletonList` only
+  when loading AND empty, so a refresh never blanks a list that is already on screen.
+- Every icon-only button needs an `.accessibilityLabel`. `List` rows with an icon use `AuroraRowLabel` (a plain `Label`
+  paints its icon mint). Helpers live in `Views/Shared/AuroraHelpers.swift`.
 - The simulator talks to the live Supabase project. Never blind-tap near Leave, Delete, Remove or Sign out while checking
   screens; wait for the screen to settle first.
 

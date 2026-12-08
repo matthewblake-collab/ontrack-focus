@@ -8,6 +8,8 @@ final class InsightsViewModel {
     var longestCurrentStreak: Int = 0
     var mostConsistentHabit: String? = nil
     var isLoading = false
+    /// True once the first fetch has finished, so a re-open keeps the numbers on screen.
+    var hasLoaded = false
 
     // MARK: - Minimal decode structs (only fields we need)
 
@@ -45,6 +47,7 @@ final class InsightsViewModel {
         supplementsTaken = s
         longestCurrentStreak = stats.0
         mostConsistentHabit = stats.1
+        hasLoaded = true
         isLoading = false
     }
 

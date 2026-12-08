@@ -31,10 +31,10 @@ struct ReadinessCardView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Readiness")
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(size: 15, weight: .semibold)
                         .foregroundStyle(Aurora.text)
                     Text(vm.snapshot?.sentence ?? "Open the app to work out today's score.")
-                        .font(.system(size: 13))
+                        .scaledFont(size: 13)
                         .foregroundStyle(Aurora.textSecondary)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)

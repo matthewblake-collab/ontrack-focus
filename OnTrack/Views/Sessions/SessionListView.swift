@@ -63,8 +63,16 @@ struct SessionListView: View {
 
     var body: some View {
         Group {
-            if viewModel.isLoading {
-                ProgressView()
+            // Loading cards only before the first load: a refresh keeps the list on screen.
+            if viewModel.isLoading && viewModel.sessions.isEmpty {
+                VStack {
+                    AuroraSkeletonList()
+                        .padding(.horizontal, 20)
+                        .padding(.top, 12)
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(AuroraBackground())
             } else {
                 List {
                     // TYPE FILTER CHIPS
@@ -200,6 +208,7 @@ struct SessionListView: View {
                 .searchable(text: $searchText, prompt: "Search sessions...")
                 .listStyle(.insetGrouped)
                 .themedList(themeManager)
+                .auroraRefreshable { await viewModel.fetchSessions(groupId: group.id) }
             }
         }
         .navigationTitle("Sessions")
@@ -210,6 +219,7 @@ struct SessionListView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .accessibilityLabel("Add a session")
             }
         }
         .task {

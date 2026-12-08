@@ -645,6 +645,7 @@ struct CustomSupplementDatePicker: View {
                 } label: {
                     Image(systemName: "chevron.left").foregroundStyle(.primary)
                 }
+                .accessibilityLabel("Previous month")
                 .buttonStyle(.pressable)
                 Spacer()
                 Text(monthTitle).font(.subheadline).fontWeight(.semibold)
@@ -654,6 +655,7 @@ struct CustomSupplementDatePicker: View {
                 } label: {
                     Image(systemName: "chevron.right").foregroundStyle(.primary)
                 }
+                .accessibilityLabel("Next month")
                 .buttonStyle(.pressable)
             }
 

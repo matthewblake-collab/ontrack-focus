@@ -36,7 +36,7 @@ struct AIInsightCard: View {
             HStack(spacing: 12) {
                 AuroraIconTile(systemName: "sparkles")
                 Text("Your week")
-                    .font(.system(size: 17, weight: .semibold))
+                    .scaledFont(size: 17, weight: .semibold)
                     .foregroundStyle(Aurora.text)
                 Spacer()
             }
@@ -51,7 +51,7 @@ struct AIInsightCard: View {
                 .accessibilityLabel("Writing your insight")
             } else if !viewModel.insight.isEmpty {
                 Text(viewModel.insight)
-                    .font(.system(size: 16))
+                    .scaledFont(size: 16)
                     .foregroundStyle(Aurora.text)
                     .lineSpacing(3)
                     .lineLimit(expanded ? nil : 2)
@@ -61,7 +61,7 @@ struct AIInsightCard: View {
                         withAnimation(Aurora.ease) { expanded.toggle() }
                     } label: {
                         Text(expanded ? "Show less" : "Read more")
-                            .font(.system(size: 14, weight: .semibold))
+                            .scaledFont(size: 14, weight: .semibold)
                             .foregroundStyle(Aurora.text)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
@@ -71,14 +71,14 @@ struct AIInsightCard: View {
                     if expanded {
                         Button { viewModel.load(userId: userId, forceRefresh: true) } label: {
                             Label("Refresh", systemImage: "arrow.clockwise")
-                                .font(.system(size: 13, weight: .semibold))
+                                .scaledFont(size: 13, weight: .semibold)
                                 .foregroundStyle(Aurora.textSecondary)
                                 .frame(minHeight: 44)
                         }
                         .buttonStyle(.pressable)
                     } else {
                         Text(nextRefreshText)
-                            .font(.system(size: 12))
+                            .scaledFont(size: 12)
                             .foregroundStyle(Aurora.textTertiary)
                     }
                 }
@@ -86,22 +86,22 @@ struct AIInsightCard: View {
                 .padding(.bottom, -8)
             } else if let error = viewModel.errorMessage {
                 Text(error)
-                    .font(.system(size: 15))
+                    .scaledFont(size: 15)
                     .foregroundStyle(Aurora.textSecondary)
                 Button { viewModel.load(userId: userId) } label: {
                     Label("Try again", systemImage: "arrow.clockwise")
-                        .font(.system(size: 14, weight: .semibold))
+                        .scaledFont(size: 14, weight: .semibold)
                         .foregroundStyle(Aurora.text)
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.pressable)
             } else {
                 Text("A short, personal read on your last 7 days.")
-                    .font(.system(size: 15))
+                    .scaledFont(size: 15)
                     .foregroundStyle(Aurora.textSecondary)
                 Button { viewModel.load(userId: userId) } label: {
                     Text("Get my insight")
-                        .font(.system(size: 16, weight: .semibold))
+                        .scaledFont(size: 16, weight: .semibold)
                         .foregroundStyle(Aurora.text)
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .glass(radius: 24)

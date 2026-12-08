@@ -14,7 +14,8 @@ struct FeedView: View {
     var body: some View {
         ZStack(alignment: .top) {
 
-            if vm.isLoading {
+            // Loading cards only when there is nothing to show yet: a pull to refresh keeps the list up.
+            if vm.isLoading && vm.feedItems.isEmpty {
                 VStack(spacing: 10) {
                     ForEach(0..<3, id: \.self) { _ in AuroraSkeletonCard() }
                     Spacer()
@@ -40,7 +41,7 @@ struct FeedView: View {
                             showFriendCode = true
                         } label: {
                             Label("Share friend code", systemImage: "person.badge.plus")
-                                .font(.system(size: 16, weight: .semibold))
+                                .scaledFont(size: 16, weight: .semibold)
                                 .foregroundStyle(Aurora.accentInk)
                                 .frame(maxWidth: .infinity, minHeight: 50)
                                 .background(Capsule().fill(Aurora.accent))
@@ -58,7 +59,7 @@ struct FeedView: View {
                             }
                         } label: {
                             Label("Invite via Messages", systemImage: "message.fill")
-                                .font(.system(size: 16, weight: .semibold))
+                                .scaledFont(size: 16, weight: .semibold)
                                 .foregroundStyle(Aurora.text)
                                 .frame(maxWidth: .infinity, minHeight: 50)
                                 .glass(radius: 25)
@@ -78,12 +79,16 @@ struct FeedView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
+                    .padding(.bottom, 120)
                 }
+                .scrollIndicators(.hidden)
+                .auroraRefreshable { await vm.fetchFeed(friendIDs: friendIDs, currentUserID: currentUserID) }
             }
         }
         .task(id: friendIDs) {
             await vm.fetchFeed(friendIDs: friendIDs, currentUserID: currentUserID)
         }
+        .onReconnect { await vm.fetchFeed(friendIDs: friendIDs, currentUserID: currentUserID) }
         .sheet(isPresented: $showFriendCode) {
             FriendCodeSheet(code: friendCode)
         }
@@ -154,6 +159,7 @@ struct FeedView: View {
                             )
                             .font(.system(size: 16))
                     }
+                    .accessibilityLabel(vm.likedItemIDs.contains(item.id) ? "Unlike" : "Like")
                     .buttonStyle(.pressable)
                 }
             }

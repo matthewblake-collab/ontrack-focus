@@ -404,6 +404,7 @@ struct CustomDatePickerView: View {
                     Image(systemName: "chevron.left")
                         .foregroundStyle(.primary)
                 }
+                .accessibilityLabel("Previous month")
                 .buttonStyle(.pressable)
 
                 Spacer()
@@ -420,6 +421,7 @@ struct CustomDatePickerView: View {
                     Image(systemName: "chevron.right")
                         .foregroundStyle(.primary)
                 }
+                .accessibilityLabel("Next month")
                 .buttonStyle(.pressable)
             }
 

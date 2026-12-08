@@ -126,7 +126,7 @@ struct KnowledgeLibraryView: View {
                                         .foregroundStyle(selectedCategory == category && !showFavouritesOnly && !showProtocols ? .white : .white.opacity(0.6))
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 8)
-                                        .background(selectedCategory == category && !showFavouritesOnly && !showProtocols ? themeManager.currentTheme.primary : Color.white.opacity(0.08))
+                                        .background(selectedCategory == category && !showFavouritesOnly && !showProtocols ? Color.white.opacity(0.2) : Color.white.opacity(0.08))
                                         .clipShape(Capsule())
                                 }
                                 .buttonStyle(.pressable)
@@ -140,8 +140,9 @@ struct KnowledgeLibraryView: View {
                     if showProtocols {
                         // Protocols view
                         if viewModel.isLoading {
-                            Spacer()
-                            ProgressView().tint(.white)
+                            AuroraSkeletonList()
+                                .padding(.horizontal, 20)
+                                .padding(.top, 12)
                             Spacer()
                         } else if viewModel.protocols.isEmpty {
                             Spacer()
@@ -169,8 +170,9 @@ struct KnowledgeLibraryView: View {
                             }
                         }
                     } else if viewModel.isLoading {
-                        Spacer()
-                        ProgressView().tint(.white)
+                        AuroraSkeletonList()
+                            .padding(.horizontal, 20)
+                            .padding(.top, 12)
                         Spacer()
                     } else if viewModel.items.isEmpty || (showFavouritesOnly && viewModel.savedItemIds.isEmpty) {
                         Spacer()
@@ -272,7 +274,7 @@ struct KnowledgeDisclaimerView: View {
                     onAccept()
                 } label: {
                     Text("I Understand")
-                        .font(.system(size: 17, weight: .semibold))
+                        .scaledFont(size: 17, weight: .semibold)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)

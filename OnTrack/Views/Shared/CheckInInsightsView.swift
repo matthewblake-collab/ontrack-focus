@@ -64,9 +64,9 @@ struct CheckInInsightsView: View {
                     .padding(.top, 4)
 
                     if isLoading {
-                        ProgressView()
-                            .tint(.white)
-                            .padding(.top, 60)
+                        AuroraSkeletonList(height: 120)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 12)
                     } else {
                         checkInCard
                         summaryCard
@@ -155,7 +155,7 @@ struct CheckInInsightsView: View {
                 .foregroundStyle(Aurora.textSecondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(sevenDayAverage)
-                    .font(.system(size: 36, weight: .bold, design: .rounded))
+                    .scaledFont(size: 36, weight: .bold, design: .rounded)
                     .foregroundStyle(Aurora.text)
                 Text("7-day avg · \(metricLabel)")
                     .font(.caption)

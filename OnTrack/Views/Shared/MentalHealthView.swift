@@ -38,6 +38,7 @@ struct MentalHealthView: View {
             ?? ["wellbeing", "sessions", "habits", "supplements"]
     }()
     @State private var progressVM = ProgressViewModel()
+    @State private var refreshTick = 0
 
     private var isCycleTrackerEnabled: Bool {
         UserDefaults.standard.bool(forKey: "cycle_tracker_enabled")
@@ -71,7 +72,11 @@ struct MentalHealthView: View {
                         .padding(.leading, 24)
                         .padding(.trailing, 20)
                         .padding(.top, 4)
+                        // A pull to refresh bumps the id, so each card runs its own load again.
                         cardCarousel
+                            .id(refreshTick)
+                            // Fixed-height chart cards: their labels grow only a little, or the axes collide.
+                            .dynamicTypeSize(...DynamicTypeSize.xLarge)
 
                         VStack(spacing: 10) {
                             wellbeingRow(icon: "chart.xyaxis.line", title: "Trends",
@@ -92,6 +97,7 @@ struct MentalHealthView: View {
                     .padding(.bottom, 120)
                 }
                 .scrollIndicators(.hidden)
+                .auroraRefreshable { await reload() }
             }
             .navigationBarHidden(true)
             .navigationDestination(isPresented: $showTrends) {
@@ -126,14 +132,8 @@ struct MentalHealthView: View {
                     CycleTrackerView(userId: userId)
                 }
             }
-            .task(id: days) {
-                guard let userId = appState.currentUser?.id else { return }
-                async let s = progressVM.fetchSessionsCompleted(userId: userId, days: days)
-                async let h = progressVM.fetchHabitAdherence(userId: userId, days: days)
-                async let su = progressVM.fetchSupplementAdherence(userId: userId, days: days)
-                sessionData = await s
-                (habitPct, supplementPct) = await (h, su)
-            }
+            .task(id: days) { await loadAdherence() }
+            .onReconnect { await reload() }
             .onChange(of: days) { _, newValue in
                 UserDefaults.standard.set(newValue, forKey: "wellbeing_chart_days")
             }
@@ -177,17 +177,17 @@ struct MentalHealthView: View {
                                color: checkedInToday ? Aurora.accent : Aurora.text)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(checkedInToday ? "Checked in today" : "Daily check-in")
-                        .font(.system(size: 17, weight: .semibold))
+                        .scaledFont(size: 17, weight: .semibold)
                         .foregroundStyle(Aurora.text)
                     Text(checkInSubtitle)
-                        .font(.system(size: 13))
+                        .scaledFont(size: 13)
                         .foregroundStyle(Aurora.textSecondary)
                         .lineLimit(2)
                 }
                 Spacer(minLength: 8)
                 if checkedInToday {
                     Text("Update")
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(size: 15, weight: .semibold)
                         .foregroundStyle(Aurora.text)
                         .padding(.horizontal, 16)
                         .frame(minHeight: 40)
@@ -195,7 +195,7 @@ struct MentalHealthView: View {
                         .overlay(Capsule().stroke(Aurora.glassStroke, lineWidth: 1))
                 } else {
                     Text("Start")
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(size: 15, weight: .semibold)
                         .foregroundStyle(Aurora.accentInk)
                         .padding(.horizontal, 18)
                         .frame(minHeight: 40)
@@ -220,6 +220,22 @@ struct MentalHealthView: View {
 
     /// Today's row, only the three self-reported columns. A row that only holds Apple Health
     /// sleep or energy does not count as a check-in.
+    private func loadAdherence() async {
+        guard let userId = appState.currentUser?.id else { return }
+        async let s = progressVM.fetchSessionsCompleted(userId: userId, days: days)
+        async let h = progressVM.fetchHabitAdherence(userId: userId, days: days)
+        async let su = progressVM.fetchSupplementAdherence(userId: userId, days: days)
+        sessionData = await s
+        (habitPct, supplementPct) = await (h, su)
+    }
+
+    /// Pull to refresh, and when the connection returns.
+    private func reload() async {
+        refreshTick += 1
+        await fetchTodaysCheckIn()
+        await loadAdherence()
+    }
+
     private func fetchTodaysCheckIn() async {
         guard let userId = appState.currentUser?.id else { return }
         do {
@@ -246,8 +262,8 @@ struct MentalHealthView: View {
             HStack(spacing: 14) {
                 AuroraIconTile(systemName: icon)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(Aurora.text)
-                    Text(subtitle).font(.system(size: 13)).foregroundStyle(Aurora.textSecondary).lineLimit(1)
+                    Text(title).scaledFont(size: 17, weight: .semibold).foregroundStyle(Aurora.text)
+                    Text(subtitle).scaledFont(size: 13).foregroundStyle(Aurora.textSecondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
@@ -278,10 +294,10 @@ struct MentalHealthView: View {
                 AuroraIconTile(systemName: "wind")
                 VStack(alignment: .leading, spacing: 2) {
                     Text(isBreathworkDoneToday ? "Calm, done today" : "Find your calm")
-                        .font(.system(size: 17, weight: .semibold))
+                        .scaledFont(size: 17, weight: .semibold)
                         .foregroundStyle(Aurora.text)
                     Text(isBreathworkDoneToday ? "Go again any time" : "Guided breathwork, a few minutes")
-                        .font(.system(size: 13))
+                        .scaledFont(size: 13)
                         .foregroundStyle(Aurora.textSecondary)
                         .lineLimit(1)
                 }
@@ -310,7 +326,7 @@ struct MentalHealthView: View {
                     days = option
                 } label: {
                     Text("\(option) days")
-                        .font(.system(size: 13, weight: .semibold))
+                        .scaledFont(size: 13, weight: .semibold)
                         .foregroundStyle(days == option ? Aurora.text : Aurora.textSecondary)
                         .padding(.horizontal, 12)
                         .frame(minHeight: 30)
@@ -435,7 +451,7 @@ private struct WellbeingTrendCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("How you've felt")
-                .font(.system(size: 17, weight: .semibold))
+                .scaledFont(size: 17, weight: .semibold)
                 .foregroundStyle(Aurora.text)
                 .lineLimit(1)
                 .padding(.horizontal, 16)
@@ -665,7 +681,7 @@ private struct HabitsTrendCard: View {
                         .frame(width: 120, height: 120)
                     }
                     Text("of days completed")
-                        .font(.system(size: 13))
+                        .scaledFont(size: 13)
                         .foregroundStyle(Aurora.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
@@ -724,7 +740,7 @@ private struct SupplementsTrendCard: View {
                         .frame(width: 120, height: 120)
                     }
                     Text("of days completed")
-                        .font(.system(size: 13))
+                        .scaledFont(size: 13)
                         .foregroundStyle(Aurora.textTertiary)
                 }
                 .frame(maxWidth: .infinity)

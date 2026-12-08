@@ -54,7 +54,7 @@ struct WhatsNewView: View {
                     dismiss()
                 } label: {
                     Text("Got it")
-                        .font(.system(size: 17, weight: .semibold))
+                        .scaledFont(size: 17, weight: .semibold)
                         .foregroundStyle(Aurora.accentInk)
                         .frame(maxWidth: .infinity, minHeight: 52)
                         .background(Aurora.accent, in: Capsule())

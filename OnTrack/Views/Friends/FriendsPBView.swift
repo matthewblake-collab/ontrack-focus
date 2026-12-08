@@ -50,7 +50,7 @@ struct FriendsPBView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Friends PB Leaderboard")
-                    .font(.system(size: 17, weight: .bold))
+                    .scaledFont(size: 17, weight: .bold)
                     .foregroundColor(.white)
                     .padding(.leading, 16)
                 Spacer()
@@ -77,7 +77,7 @@ struct FriendsPBView: View {
                             .font(.system(size: 32))
                             .foregroundColor(.green.opacity(0.4))
                         Text("No friend PBs yet")
-                            .font(.system(size: 14))
+                            .scaledFont(size: 14)
                             .foregroundStyle(Aurora.textTertiary)
                     }
                     Spacer()
@@ -91,15 +91,15 @@ struct FriendsPBView: View {
                             .frame(width: 24)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(row.eventName)
-                                .font(.system(size: 15, weight: .semibold))
+                                .scaledFont(size: 15, weight: .semibold)
                                 .foregroundColor(.white)
                             Text(row.winnerName)
-                                .font(.system(size: 13))
+                                .scaledFont(size: 13)
                                 .foregroundStyle(Aurora.textTertiary)
                         }
                         Spacer()
                         Text(row.valueDisplay)
-                            .font(.system(size: 15, weight: .bold))
+                            .scaledFont(size: 15, weight: .bold)
                             .foregroundColor(Aurora.text)
                     }
                     .padding(.horizontal, 16)

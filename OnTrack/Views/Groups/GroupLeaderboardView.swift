@@ -286,8 +286,9 @@ struct GroupLeaderboardView: View {
                 .padding(.horizontal)
 
                 if vm.isLoading {
-                    ProgressView()
-                        .padding(.top, 40)
+                    AuroraSkeletonList(height: 68)
+                        .padding(.horizontal)
+                        .padding(.top, 12)
                 } else if vm.currentEntries.isEmpty {
                     emptyState
                 } else {

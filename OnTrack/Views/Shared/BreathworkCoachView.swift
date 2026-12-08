@@ -79,6 +79,7 @@ struct BreathworkCoachView: View {
                             .font(.title2)
                             .foregroundStyle(.white.opacity(0.5))
                     }
+                    .accessibilityLabel("Close")
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 20)
@@ -109,7 +110,7 @@ struct BreathworkCoachView: View {
                         // Time remaining while running
                         if isRunning {
                             Text(timeString(timeRemaining))
-                                .font(.system(size: 14, design: .monospaced))
+                                .scaledFont(size: 14, design: .monospaced)
                                 .foregroundStyle(.white.opacity(0.5))
                         }
 
@@ -174,7 +175,7 @@ struct BreathworkCoachView: View {
                                 .font(.system(size: 15))
                                 .foregroundStyle(selected == technique ? Aurora.text : Aurora.textSecondary)
                             Text(technique.name)
-                                .font(.system(size: 11, weight: .semibold))
+                                .scaledFont(size: 11, weight: .semibold)
                                 .foregroundStyle(selected == technique ? Aurora.text : Aurora.textSecondary)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2)
@@ -227,11 +228,11 @@ struct BreathworkCoachView: View {
 
             VStack(spacing: 4) {
                 Text(phaseLabel)
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .scaledFont(size: 26, weight: .bold, design: .rounded)
                     .foregroundStyle(.white)
                 if isRunning {
                     Text(String(format: "%.0fs", phaseDuration))
-                        .font(.system(size: 13, design: .monospaced))
+                        .scaledFont(size: 13, design: .monospaced)
                         .foregroundStyle(.white.opacity(0.45))
                 }
             }
@@ -286,7 +287,7 @@ struct BreathworkCoachView: View {
                 Image(systemName: isRunning ? "stop.fill" : "play.fill")
                 Text(isRunning ? "Stop" : "Start Session")
             }
-            .font(.system(size: 16, weight: .semibold))
+            .scaledFont(size: 16, weight: .semibold)
             .foregroundStyle(.black)
             .frame(maxWidth: .infinity)
             .frame(height: 52)

@@ -20,7 +20,7 @@ struct QuickLogHubSheet: View {
     var body: some View {
         VStack(spacing: 16) {
             Text("Quick log")
-                .font(.system(size: 20, weight: .bold))
+                .scaledFont(size: 20, weight: .bold)
                 .foregroundStyle(Aurora.text)
                 .padding(.top, 20)
 
@@ -52,10 +52,10 @@ struct QuickLogHubSheet: View {
                 AuroraIconTile(systemName: icon)
                 VStack(spacing: 2) {
                     Text(label)
-                        .font(.system(size: 17, weight: .semibold))
+                        .scaledFont(size: 17, weight: .semibold)
                         .foregroundStyle(Aurora.text)
                     Text(hint)
-                        .font(.system(size: 13))
+                        .scaledFont(size: 13)
                         .foregroundStyle(Aurora.textSecondary)
                 }
             }

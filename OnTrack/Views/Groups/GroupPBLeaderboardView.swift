@@ -51,8 +51,12 @@ struct GroupPBLeaderboardView: View {
         ZStack {
             AuroraBackground()
             if isLoading {
-                ProgressView()
-                    .tint(Aurora.accent)
+                VStack {
+                    AuroraSkeletonList(height: 68)
+                        .padding(.horizontal)
+                        .padding(.top, 12)
+                    Spacer()
+                }
             } else if leaderRows.isEmpty {
                 VStack(spacing: 12) {
                     Image(systemName: "trophy")
@@ -73,15 +77,15 @@ struct GroupPBLeaderboardView: View {
                                     .frame(width: 24)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(row.eventName)
-                                        .font(.system(size: 15, weight: .semibold))
+                                        .scaledFont(size: 15, weight: .semibold)
                                         .foregroundColor(.white)
                                     Text(row.winnerName)
-                                        .font(.system(size: 13))
+                                        .scaledFont(size: 13)
                                         .foregroundStyle(Aurora.textTertiary)
                                 }
                                 Spacer()
                                 Text(row.valueDisplay)
-                                    .font(.system(size: 15, weight: .bold))
+                                    .scaledFont(size: 15, weight: .bold)
                                     .foregroundColor(Aurora.text)
                             }
                             .padding(.horizontal, 16)

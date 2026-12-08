@@ -10,13 +10,10 @@ struct StatsView: View {
         List {
             if viewModel.isLoading {
                 Section {
-                    HStack {
-                        Spacer()
-                        ProgressView()
-                        Spacer()
-                    }
+                    AuroraSkeletonList(height: 68)
                 }
-                .listRowBackground(Aurora.glassFill)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             } else if viewModel.memberStats.isEmpty {
                 Section {
                     VStack(spacing: 12) {

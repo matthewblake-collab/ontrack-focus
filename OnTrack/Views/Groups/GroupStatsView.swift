@@ -208,8 +208,9 @@ struct GroupStatsView: View {
     var body: some View {
         ScrollView {
             if vm.isLoading {
-                ProgressView()
-                    .padding(.top, 60)
+                AuroraSkeletonList(height: 96)
+                    .padding(.horizontal)
+                    .padding(.top, 12)
             } else if vm.monthBars.isEmpty && vm.memberStats.isEmpty && vm.sessionRSVPs.isEmpty {
                 emptyState
             } else {

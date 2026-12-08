@@ -49,27 +49,27 @@ private struct StockRowView: View {
                            color: isLow ? Aurora.warn : Aurora.accent)
             VStack(alignment: .leading, spacing: 3) {
                 Text(supplement.name)
-                    .font(.system(size: 17, weight: .semibold))
+                    .scaledFont(size: 17, weight: .semibold)
                     .foregroundStyle(Aurora.text)
                     .lineLimit(1)
                 Text(doseLine ?? "No dose set")
-                    .font(.system(size: 13))
+                    .scaledFont(size: 13)
                     .foregroundStyle(Aurora.textSecondary)
             }
             Spacer(minLength: 8)
             if let qty = supplement.stockQuantity {
                 VStack(alignment: .trailing, spacing: 1) {
                     Text(Self.trimmed(qty))
-                        .font(.system(size: 20, weight: .bold))
+                        .scaledFont(size: 20, weight: .bold)
                         .monospacedDigit()
                         .foregroundStyle(isLow ? Aurora.warn : Aurora.text)
                     Text(supplement.stockUnits.map { "\($0) left" } ?? "left")
-                        .font(.system(size: 11, weight: .medium))
+                        .scaledFont(size: 11, weight: .medium)
                         .foregroundStyle(isLow ? Aurora.warn : Aurora.textTertiary)
                 }
             } else {
                 Text("Not tracked")
-                    .font(.system(size: 13, weight: .medium))
+                    .scaledFont(size: 13, weight: .medium)
                     .foregroundStyle(Aurora.textTertiary)
             }
             Image(systemName: "chevron.right")

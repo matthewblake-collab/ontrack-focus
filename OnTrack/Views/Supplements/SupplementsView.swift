@@ -313,7 +313,7 @@ struct ProtocolView: View {
                 showManageProtocol = true
             } label: {
                 Label("Manage protocol", systemImage: "slider.horizontal.3")
-                    .font(.system(size: 16, weight: .semibold))
+                    .scaledFont(size: 16, weight: .semibold)
                     .foregroundStyle(Aurora.accentInk)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(Capsule().fill(Aurora.accent))
@@ -354,7 +354,7 @@ struct ProtocolView: View {
                         if sortedKeys.count > 1 {
                             Label(SupplementTiming(rawValue: timing)?.label ?? timing.capitalized,
                                   systemImage: SupplementTiming(rawValue: timing)?.icon ?? "clock")
-                                .font(.system(size: 13, weight: .semibold))
+                                .scaledFont(size: 13, weight: .semibold)
                                 .foregroundStyle(Aurora.textSecondary)
                                 .padding(.horizontal, 24)
                         }
@@ -375,7 +375,7 @@ struct ProtocolView: View {
                 showManageProtocol = true
             } label: {
                 Label("Manage protocol", systemImage: "slider.horizontal.3")
-                    .font(.system(size: 15, weight: .semibold))
+                    .scaledFont(size: 15, weight: .semibold)
                     .foregroundStyle(Aurora.text)
                     .padding(.horizontal, 18)
                     .frame(minHeight: 44)
@@ -398,9 +398,17 @@ struct ProtocolView: View {
             )
             .padding(.horizontal, 20)
         }
+        .auroraRefreshable { await reload() }
         .task {
             if let userId = appState.currentUser?.id { await viewModel.fetchTodaysLogs(userId: userId) }
         }
+        .onReconnect { await reload() }
+    }
+
+    private func reload() async {
+        guard let userId = appState.currentUser?.id else { return }
+        await viewModel.fetchSupplements(userId: userId)
+        await viewModel.fetchTodaysLogs(userId: userId)
     }
 }
 
@@ -425,11 +433,11 @@ struct ProtocolRowView<Detail: View>: View {
                     AuroraIconTile(systemName: "pills.fill")
                     VStack(alignment: .leading, spacing: 2) {
                         Text(supplement.name)
-                            .font(.system(size: 17, weight: .semibold))
+                            .scaledFont(size: 17, weight: .semibold)
                             .foregroundStyle(Aurora.text)
                             .lineLimit(1)
                         Text(subtitle)
-                            .font(.system(size: 13))
+                            .scaledFont(size: 13)
                             .foregroundStyle(Aurora.textSecondary)
                             .lineLimit(1)
                     }
@@ -512,6 +520,7 @@ struct ManageProtocolSheet: View {
                                         .font(.system(size: 22))
                                         .foregroundStyle(.red)
                                 }
+                                .accessibilityLabel("Remove from protocol")
                                 .buttonStyle(.pressable)
                             }
                         }
@@ -565,6 +574,7 @@ struct ManageProtocolSheet: View {
                                         .font(.system(size: 22))
                                         .foregroundStyle(Aurora.accent)
                                 }
+                                .accessibilityLabel("Add to protocol")
                                 .buttonStyle(.pressable)
                             }
                         }
@@ -599,16 +609,16 @@ struct MyStackView: View {
                 VStack(spacing: 12) {
                     AuroraIconTile(systemName: "pills.fill")
                     Text("No supplements yet")
-                        .font(.system(size: 20, weight: .semibold))
+                        .scaledFont(size: 20, weight: .semibold)
                         .foregroundStyle(Aurora.text)
                     Text("Add what you take and track it here.")
-                        .font(.system(size: 15))
+                        .scaledFont(size: 15)
                         .foregroundStyle(Aurora.textSecondary)
                     Button {
                         showAddSupplement = true
                     } label: {
                         Text("Add a supplement")
-                            .font(.system(size: 16, weight: .semibold))
+                            .scaledFont(size: 16, weight: .semibold)
                             .foregroundStyle(Aurora.accentInk)
                             .padding(.horizontal, 24)
                             .frame(minHeight: 48)
@@ -658,6 +668,9 @@ struct MyStackView: View {
         .scrollContentBackground(.hidden)
         .scrollIndicators(.hidden)
         .background(Color.clear)
+        .auroraRefreshable {
+            if let userId = appState.currentUser?.id { await viewModel.fetchSupplements(userId: userId) }
+        }
     }
 }
 
@@ -684,18 +697,18 @@ private struct StackRowView: View {
             AuroraIconTile(systemName: SupplementTiming(rawValue: supplement.timing)?.icon ?? "pills.fill")
             VStack(alignment: .leading, spacing: 3) {
                 Text(supplement.name)
-                    .font(.system(size: 17, weight: .semibold))
+                    .scaledFont(size: 17, weight: .semibold)
                     .foregroundStyle(Aurora.text)
                     .lineLimit(1)
                 Text(detail)
-                    .font(.system(size: 13))
+                    .scaledFont(size: 13)
                     .foregroundStyle(Aurora.textSecondary)
                     .lineLimit(1)
                 if supplement.inProtocol || stockLine?.low == true {
                     HStack(spacing: 6) {
                         if supplement.inProtocol {
                             Text("In protocol")
-                                .font(.system(size: 11, weight: .semibold))
+                                .scaledFont(size: 11, weight: .semibold)
                                 .foregroundStyle(Aurora.textSecondary)
                                 .padding(.horizontal, 8).padding(.vertical, 3)
                                 .background(Capsule().fill(Aurora.glassFill))
@@ -705,7 +718,7 @@ private struct StackRowView: View {
                                 Image(systemName: "exclamationmark.triangle.fill")
                                 Text(stock.text)
                             }
-                                .font(.system(size: 11, weight: .semibold))
+                                .scaledFont(size: 11, weight: .semibold)
                                 .foregroundStyle(Aurora.warn)
                                 .padding(.horizontal, 8).padding(.vertical, 3)
                                 .background(Capsule().fill(Aurora.warn.opacity(0.14)))
@@ -717,7 +730,7 @@ private struct StackRowView: View {
             Spacer(minLength: 8)
             if let stock = stockLine, !stock.low {
                 Text(stock.text)
-                    .font(.system(size: 13, weight: .medium))
+                    .scaledFont(size: 13, weight: .medium)
                     .foregroundStyle(Aurora.textTertiary)
             }
             Image(systemName: "chevron.right")
@@ -753,10 +766,10 @@ struct StackAnalysisCard: View {
                 AuroraIconTile(systemName: "wand.and.stars")
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Stack analysis")
-                        .font(.system(size: 17, weight: .semibold))
+                        .scaledFont(size: 17, weight: .semibold)
                         .foregroundStyle(Aurora.text)
                     Text("Clashes, combos and gaps")
-                        .font(.system(size: 13))
+                        .scaledFont(size: 13)
                         .foregroundStyle(Aurora.textSecondary)
                 }
                 Spacer()
@@ -765,7 +778,7 @@ struct StackAnalysisCard: View {
                 } else if analysis == nil && !isLoading {
                     Button(action: onAnalyse) {
                         Text("Analyse")
-                            .font(.system(size: 15, weight: .semibold))
+                            .scaledFont(size: 15, weight: .semibold)
                             .foregroundStyle(Aurora.text)
                             .padding(.horizontal, 16)
                             .frame(minHeight: 40)
@@ -779,6 +792,7 @@ struct StackAnalysisCard: View {
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.4))
                     }
+                    .accessibilityLabel("Analyse again")
                     .buttonStyle(.pressable)
                 }
             }
@@ -832,7 +846,7 @@ struct StackAnalysisCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Checks your protocol for clashes, combos that work well, and anything worth adding.")
-                    .font(.system(size: 14))
+                    .scaledFont(size: 14)
                     .foregroundStyle(Aurora.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -11,54 +11,9 @@ struct SettingsView: View {
     @State private var requireBiometric: Bool = BiometricAuthManager.shared.isEnabled
     var body: some View {
         List {
-            Section("Appearance") {
-                HStack {
-                    Text("Mode")
-                    Spacer()
-                    Picker("", selection: $themeManager.colorSchemePreference) {
-                        ForEach(ColorSchemePreference.allCases) { scheme in
-                            Text(scheme.label).tag(scheme)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                }
-
-                VStack(alignment: .leading, spacing: 12) {
-                    Label("Accent Colour", systemImage: "paintpalette.fill")
-                        .font(.subheadline)
-
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 12) {
-                        ForEach(AppTheme.allCases) { theme in
-                            Button {
-                                themeManager.currentTheme = theme
-                            } label: {
-                                ZStack {
-                                    Circle()
-                                        .fill(theme.gradient)
-                                        .frame(width: 40, height: 40)
-                                    if themeManager.currentTheme == theme {
-                                        Image(systemName: "checkmark")
-                                            .font(.caption)
-                                            .fontWeight(.bold)
-                                            .foregroundStyle(.white)
-                                    }
-                                }
-                            }
-                            .buttonStyle(.pressable)
-                        }
-                    }
-                    .padding(.vertical, 4)
-                    Text("Used for buttons, icons and highlights")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.vertical, 4)
-            }
-            .listRowBackground(Aurora.glassFill)
-
             Section("Notifications") {
                 HStack {
-                    Label("Default Reminder", systemImage: "bell.fill")
+                    AuroraRowLabel(title: "Default Reminder", systemImage: "bell.fill")
                     Spacer()
                     Text("1 hour before")
                         .foregroundStyle(.secondary)
@@ -88,7 +43,7 @@ struct SettingsView: View {
                 Button(role: .destructive) {
                     showResetConfirm = true
                 } label: {
-                    Label("Reset My Stats", systemImage: "arrow.counterclockwise.circle.fill")
+                    AuroraRowLabel(title: "Reset My Stats", systemImage: "arrow.counterclockwise.circle.fill", destructive: true)
                 }
                 .confirmationDialog("Reset Stats", isPresented: $showResetConfirm, titleVisibility: .visible) {
                     Button("Reset All Stats", role: .destructive) {
@@ -102,7 +57,7 @@ struct SettingsView: View {
                 Button(role: .destructive) {
                     showDeleteConfirm = true
                 } label: {
-                    Label("Delete Account", systemImage: "person.crop.circle.badge.minus")
+                    AuroraRowLabel(title: "Delete Account", systemImage: "person.crop.circle.badge.minus", destructive: true)
                 }
                 .confirmationDialog("Delete Account?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
                     Button("Continue to Delete", role: .destructive) {
@@ -128,16 +83,16 @@ struct SettingsView: View {
 
             Section("About") {
                 HStack {
-                    Label("Version", systemImage: "info.circle")
+                    AuroraRowLabel(title: "Version", systemImage: "info.circle")
                     Spacer()
-                    Text("1.0.0")
+                    Text(Self.appVersion)
                         .foregroundStyle(.secondary)
                         .font(.subheadline)
                 }
                 HStack {
-                    Label("Build", systemImage: "hammer")
+                    AuroraRowLabel(title: "Build", systemImage: "hammer")
                     Spacer()
-                    Text("Stage 3")
+                    Text(Self.appBuild)
                         .foregroundStyle(.secondary)
                         .font(.subheadline)
                 }
@@ -147,6 +102,10 @@ struct SettingsView: View {
         .navigationTitle("Settings")
         .themedList(themeManager)
     }
+
+    /// The real version and build, read from the app itself (these used to be typed in by hand).
+    private static let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+    private static let appBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "—"
 
     private func resetAllStats() {
         guard let userId = appState.currentUser?.id else { return }

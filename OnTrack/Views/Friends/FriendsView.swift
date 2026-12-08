@@ -29,6 +29,7 @@ struct FriendsView: View {
                         .foregroundColor(.white)
                         .font(.title3)
                 }
+                .accessibilityLabel("My friend code")
                 .buttonStyle(.pressable)
             }
             .padding(.horizontal)
@@ -50,6 +51,7 @@ struct FriendsView: View {
                     Button { searchText = "" } label: {
                         Image(systemName: "xmark.circle.fill").foregroundStyle(Aurora.textTertiary)
                     }
+                    .accessibilityLabel("Clear search")
                 }
             }
             .padding(10)
@@ -291,6 +293,7 @@ struct FriendRow: View {
                 Image(systemName: "person.fill.xmark")
                     .foregroundColor(.white.opacity(0.4))
             }
+            .accessibilityLabel("Remove friend")
             .buttonStyle(.pressable)
         }
         .padding(12)
@@ -329,6 +332,7 @@ struct FriendRequestRow: View {
                     .background(Color.red.opacity(0.15))
                     .clipShape(Circle())
             }
+            .accessibilityLabel("Decline request")
             .buttonStyle(.pressable)
             Button {
                 Task {
@@ -343,6 +347,7 @@ struct FriendRequestRow: View {
                     .background(Aurora.accent.opacity(0.15))
                     .clipShape(Circle())
             }
+            .accessibilityLabel("Accept request")
             .buttonStyle(.pressable)
         }
         .padding(12)
@@ -371,6 +376,7 @@ struct PendingSentRow: View {
                 Image(systemName: "xmark")
                     .foregroundColor(.white.opacity(0.4))
             }
+            .accessibilityLabel("Cancel request")
             .buttonStyle(.pressable)
         }
         .padding(12)
@@ -468,7 +474,7 @@ struct FriendCodeSheet: View {
                 }
 
                 Text(code)
-                    .font(.system(size: 36, weight: .bold, design: .monospaced))
+                    .scaledFont(size: 36, weight: .bold, design: .monospaced)
                     .foregroundColor(.white)
                     .padding(24)
                     .glass(radius: Aurora.radiusCard)

@@ -34,6 +34,21 @@ struct MainTabView: View {
                     previousTab = newValue
                 }
             }
+            // No connection: a small strip above the tab bar, so a screen that could not load says why.
+            // Its own layer, not an overlay on the + button, which is only 56pt wide.
+            VStack {
+                Spacer()
+                if !NetworkMonitor.shared.isOnline {
+                    AuroraOfflineBanner()
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 96)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .allowsHitTesting(false)
+            .animation(Aurora.ease, value: NetworkMonitor.shared.isOnline)
+
             // FAB button overlay (iOS 26 and earlier; iOS 27 uses the native prominent tab)
             VStack {
                 Spacer()
@@ -92,6 +107,7 @@ struct MainTabView: View {
                         Image(systemName: "person.circle.fill")
                             .font(.system(size: 26))
                     }
+                    .accessibilityLabel("Profile")
                 }
             }
         }

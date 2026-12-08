@@ -58,6 +58,7 @@ struct ProfileView: View {
                                     .offset(x: 4, y: 4)
                             }
                         }
+                        .accessibilityLabel("Change profile photo")
                         .buttonStyle(.pressable)
                         .overlay {
                             if isUploadingAvatar {
@@ -67,7 +68,7 @@ struct ProfileView: View {
                         }
 
                         Text(appState.currentUser?.displayName ?? "User")
-                            .font(.system(size: 26, weight: .bold))
+                            .scaledFont(size: 26, weight: .bold)
                             .foregroundStyle(Aurora.text)
                         if !friendCode.isEmpty {
                             Button {
@@ -76,10 +77,10 @@ struct ProfileView: View {
                             } label: {
                                 HStack(spacing: 6) {
                                     Text("Friend code")
-                                        .font(.system(size: 13, weight: .medium))
+                                        .scaledFont(size: 13, weight: .medium)
                                         .foregroundStyle(Aurora.textSecondary)
                                     Text(friendCode)
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .scaledFont(size: 13, weight: .semibold)
                                         .monospaced()
                                         .foregroundStyle(Aurora.text)
                                     Image(systemName: copiedFriendCode ? "checkmark" : "doc.on.doc")
@@ -203,7 +204,7 @@ struct ProfileView: View {
                     NavigationLink {
                         SettingsView()
                     } label: {
-                        Label("Settings", systemImage: "gearshape.fill")
+                        AuroraRowLabel(title: "Settings", systemImage: "gearshape.fill")
                     }
                 }
                 .listRowBackground(Aurora.glassFill)
@@ -212,7 +213,7 @@ struct ProfileView: View {
                     Button(role: .destructive) {
                         showSignOutConfirm = true
                     } label: {
-                        Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
+                        AuroraRowLabel(title: "Sign out", systemImage: "rectangle.portrait.and.arrow.right", destructive: true)
                     }
                 }
                 .listRowBackground(Aurora.glassFill)
@@ -358,14 +359,18 @@ struct InsightsGridView: View {
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
-        if vm.isLoading {
-            HStack {
-                Spacer()
-                ProgressView()
-                    .tint(themeManager.currentTheme.primary)
-                Spacer()
+        if vm.isLoading && !vm.hasLoaded {
+            // Same size and inset as the real cards, so nothing jumps when they arrive.
+            LazyVGrid(columns: columns, spacing: 12) {
+                ForEach(0..<4, id: \.self) { _ in
+                    RoundedRectangle(cornerRadius: Aurora.radiusTile, style: .continuous)
+                        .fill(Color.white.opacity(0.08))
+                        .frame(height: 140)
+                }
             }
-            .padding()
+            .padding(12)
+            .accessibilityElement()
+            .accessibilityLabel("Loading")
         } else {
             LazyVGrid(columns: columns, spacing: 12) {
                 InsightCard(
@@ -421,13 +426,13 @@ struct InsightCard: View {
                     .minimumScaleFactor(0.8)
             } else {
                 Text(value)
-                    .font(.system(size: 28, weight: .bold))
+                    .scaledFont(size: 28, weight: .bold)
                     .monospacedDigit()
                     .foregroundStyle(.white)
             }
 
             Text(label)
-                .font(.system(size: 12, weight: .medium))
+                .scaledFont(size: 12, weight: .medium)
                 .foregroundStyle(Aurora.textSecondary)
                 .multilineTextAlignment(.leading)
         }

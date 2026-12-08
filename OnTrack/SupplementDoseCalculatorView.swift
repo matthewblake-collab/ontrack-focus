@@ -94,7 +94,7 @@ struct SupplementDoseCalculatorView: View {
                     .foregroundStyle(Aurora.text)
                     .auroraField()
                 Text("ml")
-                    .font(.system(size: 15, weight: .semibold))
+                    .scaledFont(size: 15, weight: .semibold)
                     .foregroundStyle(Aurora.textSecondary)
                     .frame(width: 116)
             }
@@ -129,7 +129,7 @@ struct SupplementDoseCalculatorView: View {
     private var calculateButton: some View {
         Button(action: calculate) {
             Text("Calculate")
-                .font(.system(size: 17, weight: .semibold))
+                .scaledFont(size: 17, weight: .semibold)
                 .foregroundStyle(Aurora.accentInk)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .background(Aurora.accent.opacity(canCalculate ? 1 : 0.45), in: Capsule())
@@ -148,7 +148,7 @@ struct SupplementDoseCalculatorView: View {
                     .frame(width: 20)
                     .accessibilityHidden(true)
                 Text(title)
-                    .font(.system(size: 17, weight: .semibold))
+                    .scaledFont(size: 17, weight: .semibold)
                     .foregroundStyle(Aurora.text)
                 Spacer()
                 Text("Step \(step) of 3")
@@ -170,7 +170,7 @@ struct SupplementDoseCalculatorView: View {
                     .foregroundStyle(Aurora.accent)
                     .accessibilityHidden(true)
                 Text("Result")
-                    .font(.system(size: 17, weight: .semibold))
+                    .scaledFont(size: 17, weight: .semibold)
                     .foregroundStyle(Aurora.text)
             }
 
@@ -205,7 +205,7 @@ struct SupplementDoseCalculatorView: View {
                 dismiss()
             } label: {
                 Text("Use this dose")
-                    .font(.system(size: 16, weight: .semibold))
+                    .scaledFont(size: 16, weight: .semibold)
                     .foregroundStyle(Aurora.text)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(Color.white.opacity(0.14), in: Capsule())
@@ -221,7 +221,7 @@ struct SupplementDoseCalculatorView: View {
     private func resultFigure(_ value: String, _ unit: String) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.system(size: 32, weight: .bold, design: .rounded))
+                .scaledFont(size: 32, weight: .bold, design: .rounded)
                 .foregroundStyle(Aurora.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

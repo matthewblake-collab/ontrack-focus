@@ -255,7 +255,11 @@ struct DailyActionsView: View {
 
     var priorityCard: some View {
         Group {
-            if !allSortedItems.isEmpty {
+            // Until today's logs are in, "done" is not known yet: a loading card, never "0 of 3 done".
+            if !hasLoadedOnce {
+                AuroraSkeletonCard(height: 116)
+                    .padding(.horizontal, 20)
+            } else if !allSortedItems.isEmpty {
                 let total = allSortedItems.count
                 let done = completedItemCount
                 let allDone = firstIncompleteItem == nil
@@ -274,17 +278,17 @@ struct DailyActionsView: View {
                         .frame(width: 76, height: 76)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(allDone ? "All done" : "\(done) of \(total) done")
-                                .font(.system(size: 28, weight: .bold))
+                                .scaledFont(size: 28, weight: .bold)
                                 .tracking(-0.4)
                                 .foregroundStyle(Aurora.text)
                                 .contentTransition(.numericText())
                             Text(allDone ? "Every action ticked off. Nice work." : "Next up: \(firstIncompleteItemName)")
-                                .font(.system(size: 15))
+                                .scaledFont(size: 15)
                                 .foregroundStyle(Aurora.textSecondary)
                                 .lineLimit(2)
                             if viewModel.consistencyStreak > 0 {
                                 Text("\(viewModel.consistencyStreak) day streak")
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .scaledFont(size: 13, weight: .semibold)
                                     .foregroundStyle(Aurora.accent)
                             }
                         }
@@ -446,17 +450,17 @@ struct DailyActionsView: View {
                     .buttonStyle(.pressable)
                 }
             }
-            if allSortedItems.isEmpty && !hasLoadedOnce {
+            if !hasLoadedOnce {
                 ForEach(0..<3, id: \.self) { _ in AuroraSkeletonCard(height: 68) }
             } else if allSortedItems.isEmpty {
                 VStack(spacing: 14) {
                     AuroraIconTile(systemName: "sparkles")
                     VStack(spacing: 4) {
                         Text("A clear day")
-                            .font(.system(size: 20, weight: .bold))
+                            .scaledFont(size: 20, weight: .bold)
                             .foregroundStyle(Aurora.text)
                         Text("Nothing scheduled. Add a habit to build on.")
-                            .font(.system(size: 15))
+                            .scaledFont(size: 15)
                             .foregroundStyle(Aurora.textSecondary)
                             .multilineTextAlignment(.center)
                     }
@@ -464,7 +468,7 @@ struct DailyActionsView: View {
                         showingAddHabit = true
                     } label: {
                         Text("Add a habit")
-                            .font(.system(size: 17, weight: .semibold))
+                            .scaledFont(size: 17, weight: .semibold)
                             .foregroundStyle(Aurora.accentInk)
                             .frame(maxWidth: .infinity, minHeight: 50)
                             .background(Capsule().fill(Aurora.accent))
@@ -502,14 +506,14 @@ struct DailyActionsView: View {
         } label: {
             HStack(spacing: 6) {
                 Text("Done")
-                    .font(Aurora.eyebrow())
+                    .scaledFont(size: 13, weight: .semibold)
                     .tracking(0.4)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .bold))
                     .rotationEffect(.degrees(showCompleted ? 0 : -90))
                 Spacer()
                 Text("\(count)")
-                    .font(.system(size: 13, weight: .semibold))
+                    .scaledFont(size: 13, weight: .semibold)
                     .monospacedDigit()
             }
             .foregroundStyle(Aurora.textSecondary)
@@ -587,6 +591,56 @@ struct DailyActionsView: View {
 
     // MARK: - Body
 
+    /// Everything Home shows. Runs on open, on pull to refresh and when the connection returns.
+    private func loadHome() async {
+        // Bug 4: parallelise the 10-call serial fetch chain.
+        // Independent fetches kick off concurrently via async let; only
+        // loadAttendance stays after the await-all since it reads from
+        // sessionVM.sessions which must be populated first.
+        guard let user = appState.currentUser else { return }
+        let userId = user.id
+        let userIdString = userId.uuidString
+
+        async let habits: Void = viewModel.fetchHabits()
+        async let logs: Void = viewModel.fetchLogs(for: userId)
+        async let freezes: Void = viewModel.fetchFreezes(userId: userId)
+        async let supplements: Void = supplementVM.fetchSupplements(userId: userId)
+        async let suppLogs: Void = supplementVM.fetchSupplementLogs(userId: userId)
+        async let friends: Void = friendsVM.fetchFriends(userId: userIdString)
+        async let sessions: Void = sessionVM.fetchAllSessions()
+        async let myChallenges: Void = challengeVM.fetchMyChallenges(userId: userId)
+        async let acceptedChallenges: Void = challengeVM.fetchAcceptedChallenges(userId: userId)
+        async let pendingInvite: Void = challengeVM.fetchLatestPendingInvite(userId: userId)
+        async let groupsResult: [AppGroup] = (try? await supabase.from("groups").select().execute().value) ?? []
+
+        // What is done today comes from these four. Once they are in, the list can show; the rest
+        // (sessions, challenges, friends) fills in behind it.
+        _ = await habits
+        _ = await logs
+        _ = await supplements
+        _ = await suppLogs
+        hasLoadedOnce = true
+        _ = await freezes
+        _ = await friends
+        _ = await sessions
+        _ = await myChallenges
+        _ = await acceptedChallenges
+        _ = await pendingInvite
+        let groups = await groupsResult
+
+        groupsById = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, $0) })
+        groupIds = groups.map { $0.id }
+        hasLoadedOnce = true
+        await loadAttendance()
+        await readinessVM.refresh(userId: userId, nextIncompleteItemName: firstIncompleteItemName.isEmpty ? nil : firstIncompleteItemName)
+        progressVM.updateDailySummary(completed: completedItemCount, total: allSortedItems.count)
+        if challengeVM.incomingChallenge != nil {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                showChallengeInvite = true
+            }
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
@@ -599,7 +653,7 @@ struct DailyActionsView: View {
                             dateBrowser
                             priorityCard
                             ReadinessCardView(vm: readinessVM) { showReadiness = true }
-                            if !openItems.isEmpty {
+                            if hasLoadedOnce && !openItems.isEmpty {
                                 AuroraSectionLabel(text: "Still to do", trailing: "\(openItems.count) left")
                                     .padding(.horizontal, 24)
                                     .padding(.top, 4)
@@ -608,6 +662,7 @@ struct DailyActionsView: View {
                         }
                     }
                     .scrollIndicators(.hidden)
+                    .auroraRefreshable(spinnerTop: 70) { await loadHome() }
                     .onChange(of: scrollToItemId) { _, id in
                         if let id {
                             withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.4)) { proxy.scrollTo(id, anchor: .center) }
@@ -673,51 +728,8 @@ struct DailyActionsView: View {
             .onChange(of: selectedDate) {
                 Task { await loadAttendance() }
             }
-            .task {
-                // Bug 4: parallelise the 10-call serial fetch chain.
-                // Independent fetches kick off concurrently via async let; only
-                // loadAttendance stays after the await-all since it reads from
-                // sessionVM.sessions which must be populated first.
-                guard let user = appState.currentUser else { return }
-                let userId = user.id
-                let userIdString = userId.uuidString
-
-                async let habits: Void = viewModel.fetchHabits()
-                async let logs: Void = viewModel.fetchLogs(for: userId)
-                async let freezes: Void = viewModel.fetchFreezes(userId: userId)
-                async let supplements: Void = supplementVM.fetchSupplements(userId: userId)
-                async let suppLogs: Void = supplementVM.fetchSupplementLogs(userId: userId)
-                async let friends: Void = friendsVM.fetchFriends(userId: userIdString)
-                async let sessions: Void = sessionVM.fetchAllSessions()
-                async let myChallenges: Void = challengeVM.fetchMyChallenges(userId: userId)
-                async let acceptedChallenges: Void = challengeVM.fetchAcceptedChallenges(userId: userId)
-                async let pendingInvite: Void = challengeVM.fetchLatestPendingInvite(userId: userId)
-                async let groupsResult: [AppGroup] = (try? await supabase.from("groups").select().execute().value) ?? []
-
-                _ = await habits
-                _ = await logs
-                _ = await freezes
-                _ = await supplements
-                _ = await suppLogs
-                _ = await friends
-                _ = await sessions
-                _ = await myChallenges
-                _ = await acceptedChallenges
-                _ = await pendingInvite
-                let groups = await groupsResult
-
-                groupsById = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, $0) })
-                groupIds = groups.map { $0.id }
-                hasLoadedOnce = true
-                await loadAttendance()
-                await readinessVM.refresh(userId: userId, nextIncompleteItemName: firstIncompleteItemName.isEmpty ? nil : firstIncompleteItemName)
-                progressVM.updateDailySummary(completed: completedItemCount, total: allSortedItems.count)
-                if challengeVM.incomingChallenge != nil {
-                    withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
-                        showChallengeInvite = true
-                    }
-                }
-            }
+            .task { await loadHome() }
+            .onReconnect { await loadHome() }
         }
         .onAppear {
             AnalyticsManager.shared.screen("DailyActions")
@@ -744,11 +756,11 @@ struct DailyActionsView: View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(fullDateLabel(selectedDate))
-                    .font(Aurora.eyebrow())
+                    .scaledFont(size: 13, weight: .semibold)
                     .tracking(0.4)
                     .foregroundStyle(Aurora.textSecondary)
                 Text(isToday(selectedDate) ? "Today" : isYesterday(selectedDate) ? "Yesterday" : dayLabel(selectedDate))
-                    .font(Aurora.title())
+                    .scaledFont(size: 34, weight: .bold)
                     .tracking(-0.5)
                     .foregroundStyle(Aurora.text)
                     .contentTransition(.opacity)
@@ -798,10 +810,10 @@ struct DailyActionsView: View {
                 } label: {
                     VStack(spacing: 4) {
                         Text(shortWeekday(date).prefix(1))
-                            .font(.system(size: 11, weight: .semibold))
+                            .scaledFont(size: 11, weight: .semibold)
                             .foregroundStyle(isSelected ? Aurora.textSecondary : Aurora.textTertiary)
                         Text(dayNumber(date))
-                            .font(.system(size: 17, weight: .bold))
+                            .scaledFont(size: 17, weight: .bold)
                             .foregroundStyle(Aurora.text)
                         Circle()
                             .fill(isTodayDate ? Aurora.accent : .clear)
@@ -854,11 +866,11 @@ struct ChallengeRowView: View {
             AuroraIconTile(systemName: "trophy.fill", color: gold)
             VStack(alignment: .leading, spacing: 2) {
                 Text(challenge.title)
-                    .font(.system(size: 17, weight: .semibold))
+                    .scaledFont(size: 17, weight: .semibold)
                     .foregroundStyle(Aurora.text)
                     .lineLimit(1)
                 Text(goalLine)
-                    .font(.system(size: 13))
+                    .scaledFont(size: 13)
                     .foregroundStyle(Aurora.textSecondary)
                     .lineLimit(1)
             }
@@ -967,13 +979,13 @@ struct DailySupplementRowView: View {
                     AuroraIconTile(systemName: "pills.fill")
                     VStack(alignment: .leading, spacing: 2) {
                         Text(supplement.name)
-                            .font(.system(size: 17, weight: .semibold))
+                            .scaledFont(size: 17, weight: .semibold)
                             .foregroundStyle(Aurora.text)
                             .strikethrough(isTaken, color: Aurora.textTertiary)
                             .opacity(isTaken ? 0.7 : 1)
                             .lineLimit(1)
                         Text(subtitle)
-                            .font(.system(size: 13))
+                            .scaledFont(size: 13)
                             .foregroundStyle(Aurora.textSecondary)
                             .lineLimit(1)
                     }
@@ -1018,7 +1030,7 @@ struct HabitRowView: View {
                     AuroraIconTile(systemName: habit.groupId != nil ? "person.2.fill" : "checkmark.seal.fill")
                     VStack(alignment: .leading, spacing: 2) {
                         Text(habit.name)
-                            .font(.system(size: 17, weight: .semibold))
+                            .scaledFont(size: 17, weight: .semibold)
                             .foregroundStyle(Aurora.text)
                             .strikethrough(isCompleted, color: Aurora.textTertiary)
                             .opacity(isCompleted ? 0.7 : 1)
@@ -1032,7 +1044,7 @@ struct HabitRowView: View {
                                     .foregroundStyle(Aurora.warn)
                             }
                         }
-                        .font(.system(size: 13))
+                        .scaledFont(size: 13)
                         .foregroundStyle(Aurora.textSecondary)
                         .lineLimit(1)
                     }
@@ -1056,7 +1068,7 @@ struct HabitRowView: View {
                     .buttonStyle(PressableButtonStyle(scale: 0.88))
                     .accessibilityLabel("Decrease \(habit.name)")
                     Text("\(progress)/\(target)")
-                        .font(.system(size: 14, weight: .bold))
+                        .scaledFont(size: 14, weight: .bold)
                         .monospacedDigit()
                         .foregroundStyle(progress >= target ? Aurora.accent : Aurora.text)
                         .frame(minWidth: 38)

@@ -149,7 +149,7 @@ private struct ProtocolTypeCard: View {
             .foregroundStyle(.white.opacity(0.55))
             if !config.trackedMarkers.isEmpty {
                 Text(config.trackedMarkers.prefix(4).joined(separator: " · ").uppercased())
-                    .font(.system(size: 9, weight: .semibold))
+                    .scaledFont(size: 9, weight: .semibold)
                     .foregroundStyle(themeManager.currentTheme.primary.opacity(0.8))
                     .lineLimit(1)
             }

@@ -151,6 +151,9 @@ struct OnTrackApp: App {
                     .environmentObject(appState)
                     .environmentObject(themeManager)
                     .preferredColorScheme(themeManager.colorSchemePreference.colorScheme)
+                    // Text follows the phone's Text Size setting, up to the first accessibility size.
+                    // Past that the fixed-size cards and discs start to clip.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .task {
                         // Covers the cold-launch ordering that .onChange cannot:
                         // AppState.checkSession() populates currentUser while

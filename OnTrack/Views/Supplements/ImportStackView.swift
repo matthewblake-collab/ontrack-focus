@@ -82,7 +82,7 @@ struct ImportStackView: View {
                 TextField("e.g. ABC123", text: $code)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
-                    .font(.system(size: 28, weight: .bold, design: .monospaced))
+                    .scaledFont(size: 28, weight: .bold, design: .monospaced)
                     .multilineTextAlignment(.center)
                     .padding()
                     .background(Aurora.glassFill)

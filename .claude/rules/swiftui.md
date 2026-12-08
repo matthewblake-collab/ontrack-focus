@@ -12,6 +12,7 @@ Two observable patterns exist and must not be mixed.
 
 ### `@Observable`
 - Used for newer view models: `GroupViewModel`, `SessionViewModel`, `AttendanceViewModel`, `FriendsViewModel`, `GroupStatusVM`, `FeedViewModel`
+- `NetworkMonitor.shared` is also `@Observable`: read `NetworkMonitor.shared.isOnline` straight from a view body, no wrapper
 - Instantiate with `@State` in views
 
 ### `ObservableObject` / `@Published`
@@ -52,6 +53,31 @@ Two observable patterns exist and must not be mixed.
   uses `AuroraTextTabs` (quiet text with an underline). The add button is `AuroraAddLabel` (glass, not mint).
 - Every sheet and pushed screen sits on `AuroraBackground()`. No `Color.black` or `Color(.system…)` backdrops, no
   `.roundedBorder` fields (use `.auroraField()`).
+
+## Loading, offline and text size (added 2026-12-08, all in `Views/Shared/AuroraHelpers.swift`)
+- **Pull to refresh:** `.auroraRefreshable { await reload() }` on the `ScrollView` or `List`. It wraps `.refreshable`,
+  draws its own spinner (the system one is hidden with the nav bar) and runs the work in its own `Task` so a redraw
+  cannot cancel the request. Home passes `spinnerTop: 70` because its scroll view runs under the status bar. Give each
+  screen one `reload()` and call it from `.task`, `.auroraRefreshable` and `.onReconnect`.
+- **Placeholders:** `AuroraSkeletonList(count:height:)` or `AuroraSkeletonCard`, never a bare spinner on a list. Gate it
+  on `isLoading && items.isEmpty` (or a `hasLoaded` flag, as `InsightsViewModel` and Home's `hasLoadedOnce` do). A
+  placeholder must be the same size and inset as the real thing so nothing jumps.
+- **Offline:** `NetworkMonitor.shared.isOnline` (`@Observable` singleton in `Core/NetworkMonitor.swift`, 2 s wait before
+  it reports offline). `MainTabView` shows `AuroraOfflineBanner` as its own full-width layer; do not hang it off a
+  narrow view. `.onReconnect { }` reruns a screen's `reload()` when the connection comes back. Simulator test:
+  launch with `-forceOffline YES` (DEBUG only).
+- **Text size:** `.scaledFont(size:weight:design:)` for all text (same look at the default size, grows with the phone
+  setting). Keep `.font(.system(size:))` for SF Symbol icons and for numbers inside a fixed ring, disc or avatar.
+  Avatar letters are pinned with `.dynamicTypeSize(.large)`; the Wellbeing chart cards stop at `.xLarge`; the whole app
+  stops at `.accessibility1` (`OnTrackApp`).
+- **Screen reader:** every icon-only `Button`, `Menu` or `NavigationLink` gets `.accessibilityLabel("…")` saying what it
+  does ("Add a session", not "plus").
+- **List rows:** `AuroraRowLabel(title:systemImage:destructive:)`, not `Label`, so the icon is quiet white (red on a
+  destructive row) instead of mint.
+- **Settings:** no Appearance section. `ThemeManager` always starts on `.teal` + `.dark`; `AppTheme` stays only so the
+  files that read `themeManager.currentTheme` still compile. Version and build on the About rows come from the bundle.
+- **Widget:** `OnTrackWidget/OnTrackWidget.swift` cannot see `Aurora.swift`, so it carries its own copy of the colours
+  in `WidgetAurora`. Keep the two in step. Same rule there: navy backdrop, the ring is the only colour.
 
 ## Onboarding & tooltip systems
 Two distinct systems — do not confuse them.

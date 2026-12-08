@@ -239,6 +239,7 @@ private struct CheckInRatingRow: View {
                                     : AnyShapeStyle(Color.white.opacity(0.35))
                             )
                     }
+                    .accessibilityLabel("\(star) out of 10")
                     .buttonStyle(.pressable)
                 }
             }

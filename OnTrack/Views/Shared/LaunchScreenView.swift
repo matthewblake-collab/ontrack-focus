@@ -71,7 +71,7 @@ struct LaunchScreenView: View {
                     Spacer(minLength: 0)
                     AuroraBrandMark(size: 104, animated: true)
                     Text("OnTrack Focus")
-                        .font(.system(size: 30, weight: .bold))
+                        .scaledFont(size: 30, weight: .bold)
                         .tracking(-0.4)
                         .foregroundStyle(Aurora.text)
                 }
@@ -82,14 +82,14 @@ struct LaunchScreenView: View {
                 // Today's line, quieter than the brand.
                 VStack(spacing: 10) {
                     Text(dailyQuoteText)
-                        .font(.system(size: 20, weight: .semibold))
+                        .scaledFont(size: 20, weight: .semibold)
                         .lineSpacing(3)
                         .foregroundStyle(Aurora.text.opacity(0.92))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                     if let author = dailyQuoteAuthor {
                         Text(author)
-                            .font(.system(size: 14, weight: .medium))
+                            .scaledFont(size: 14, weight: .medium)
                             .foregroundStyle(Aurora.textSecondary)
                     }
                     Spacer(minLength: 0)

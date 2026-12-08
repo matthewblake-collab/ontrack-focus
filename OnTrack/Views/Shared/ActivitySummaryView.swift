@@ -36,6 +36,7 @@ struct ActivitySummaryView: View {
                             .foregroundStyle(.white.opacity(0.4))
                             .font(.system(size: 22))
                     }
+                    .accessibilityLabel("Close")
                     .buttonStyle(.pressable)
                 }
                 .padding(.horizontal, 20)
@@ -80,7 +81,7 @@ struct ActivitySummaryView: View {
                     dismiss()
                 } label: {
                     Text("Got it")
-                        .font(.system(size: 17, weight: .semibold))
+                        .scaledFont(size: 17, weight: .semibold)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)

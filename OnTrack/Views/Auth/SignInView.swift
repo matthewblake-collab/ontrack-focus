@@ -119,12 +119,12 @@ struct AuthBrandHeader: View {
             Spacer(minLength: 28)
             AuroraBrandMark(size: markSize)
             Text(title)
-                .font(.system(size: 30, weight: .bold))
+                .scaledFont(size: 30, weight: .bold)
                 .tracking(-0.4)
                 .foregroundStyle(Aurora.text)
                 .padding(.top, 18)
             Text(subtitle)
-                .font(.system(size: 16))
+                .scaledFont(size: 16)
                 .foregroundStyle(Aurora.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.top, 6)
@@ -146,7 +146,7 @@ struct AuthPrimaryLabel: View {
             if isLoading {
                 ProgressView().tint(Aurora.accentInk)
             } else {
-                Text(title).font(.system(size: 17, weight: .semibold))
+                Text(title).scaledFont(size: 17, weight: .semibold)
             }
         }
         .foregroundStyle(Aurora.accentInk)
@@ -161,7 +161,7 @@ struct AuthDivider: View {
         HStack(spacing: 12) {
             Rectangle().fill(Aurora.glassStroke).frame(height: 1)
             Text("or")
-                .font(.system(size: 13, weight: .medium))
+                .scaledFont(size: 13, weight: .medium)
                 .foregroundStyle(Aurora.textSecondary)
             Rectangle().fill(Aurora.glassStroke).frame(height: 1)
         }
@@ -176,7 +176,7 @@ struct AuthErrorText: View {
 
     var body: some View {
         Text(message)
-            .font(.system(size: 14, weight: .medium))
+            .scaledFont(size: 14, weight: .medium)
             .foregroundStyle(Aurora.warn)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -192,7 +192,7 @@ struct AuthSwitchLabel: View {
     var body: some View {
         (Text(question + " ").foregroundStyle(Aurora.textSecondary)
             + Text(action).foregroundStyle(Aurora.accent).fontWeight(.semibold))
-            .font(.system(size: 15))
+            .scaledFont(size: 15)
             .frame(maxWidth: .infinity, minHeight: Aurora.tapTarget)
     }
 }

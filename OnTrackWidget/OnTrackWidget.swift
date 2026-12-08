@@ -35,6 +35,42 @@ struct ReadinessProvider: TimelineProvider {
     }
 }
 
+// MARK: - Aurora colours
+// The widget is its own target and cannot see the app's Aurora.swift, so the few colours it needs are
+// repeated here. Keep them equal to Views/Shared/Aurora.swift.
+
+enum WidgetAurora {
+    static let base = Color(red: 0x07 / 255, green: 0x0C / 255, blue: 0x1A / 255)       // Aurora.base
+    static let glowBlue = Color(red: 0x2B / 255, green: 0x4C / 255, blue: 0x9B / 255)   // Aurora.glowBlue
+    static let accent = Color(red: 0x3D / 255, green: 0xF2 / 255, blue: 0xA6 / 255)     // Aurora.accent
+    static let warn = Color(red: 1.0, green: 0.72, blue: 0.35)                          // Aurora.warn
+    static let danger = Color(red: 1.0, green: 0.42, blue: 0.45)                        // Aurora.danger
+
+    /// The ring is the only coloured thing: it says how ready you are.
+    static func tier(_ score: Int) -> Color {
+        switch score {
+        case 80...: return accent
+        case 60..<80: return warn
+        default: return danger
+        }
+    }
+}
+
+/// Navy with a soft blue glow, the same backdrop as the app. No green, whatever the score.
+struct ReadinessWidgetBackground: View {
+    var body: some View {
+        ZStack {
+            WidgetAurora.base
+            RadialGradient(
+                colors: [WidgetAurora.glowBlue.opacity(0.55), Color.clear],
+                center: .topLeading,
+                startRadius: 0,
+                endRadius: 170
+            )
+        }
+    }
+}
+
 // MARK: - Home Widget (systemSmall)
 
 struct ReadinessHomeWidgetView: View {
@@ -43,13 +79,7 @@ struct ReadinessHomeWidgetView: View {
 
     private var score: Int { entry.snapshot?.score ?? 0 }
 
-    private var tierColor: Color {
-        switch score {
-        case 80...: return Color(red: 0.2, green: 0.85, blue: 0.5)
-        case 60..<80: return Color(red: 1.0, green: 0.6, blue: 0.2)
-        default: return Color(red: 0.95, green: 0.3, blue: 0.35)
-        }
-    }
+    private var tierColor: Color { WidgetAurora.tier(score) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -57,17 +87,16 @@ struct ReadinessHomeWidgetView: View {
             // Ring + score
             ZStack {
                 Circle()
-                    .fill(tierColor.opacity(0.1))
+                    .fill(Color.white.opacity(0.06))
                     .frame(width: 80, height: 80)
                 Circle()
-                    .stroke(tierColor.opacity(0.25), lineWidth: 7)
+                    .stroke(Color.white.opacity(0.14), lineWidth: 7)
                     .frame(width: 68, height: 68)
                 Circle()
                     .trim(from: 0, to: entry.snapshot != nil ? CGFloat(score) / 100.0 : 0)
                     .stroke(tierColor, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                     .frame(width: 68, height: 68)
                     .rotationEffect(.degrees(-90))
-                    .shadow(color: tierColor.opacity(0.6), radius: 6)
                 Text(entry.snapshot != nil ? "\(score)" : "—")
                     .font(.system(size: 26, weight: .bold))
                     .foregroundStyle(.white)
@@ -78,7 +107,7 @@ struct ReadinessHomeWidgetView: View {
             Text("READINESS")
                 .font(.system(size: 8, weight: .heavy))
                 .tracking(1.4)
-                .foregroundStyle(tierColor.opacity(0.7))
+                .foregroundStyle(.white.opacity(0.6))
 
             if entry.snapshot?.isStale == true {
                 Text("Open app to refresh")
@@ -89,7 +118,7 @@ struct ReadinessHomeWidgetView: View {
                     Text("UP NEXT")
                         .font(.system(size: 7, weight: .heavy))
                         .tracking(1.0)
-                        .foregroundStyle(tierColor.opacity(0.55))
+                        .foregroundStyle(.white.opacity(0.5))
                     Text(next)
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(.white)
@@ -116,29 +145,7 @@ struct ReadinessHomeWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ReadinessProvider()) { entry in
             ReadinessHomeWidgetView(entry: entry)
-                .containerBackground(for: .widget) {
-                    let score = entry.snapshot?.score ?? 0
-                    let tierColor: Color = {
-                        switch score {
-                        case 80...: return Color(red: 0.2, green: 0.85, blue: 0.5)
-                        case 60..<80: return Color(red: 1.0, green: 0.6, blue: 0.2)
-                        default: return Color(red: 0.95, green: 0.3, blue: 0.35)
-                        }
-                    }()
-                    ZStack {
-                        Color(red: 0.05, green: 0.08, blue: 0.10)
-                        RadialGradient(
-                            colors: [tierColor.opacity(0.22), Color.clear],
-                            center: .topLeading,
-                            startRadius: 0,
-                            endRadius: 130
-                        )
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .strokeBorder(tierColor.opacity(0.25), lineWidth: 8)
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .strokeBorder(tierColor.opacity(0.85), lineWidth: 1.5)
-                    }
-                }
+                .containerBackground(for: .widget) { ReadinessWidgetBackground() }
         }
         .configurationDisplayName("Readiness")
         .description("Daily readiness score + next item.")

@@ -34,14 +34,15 @@ struct CycleTrackerView: View {
                             .font(.title2)
                             .foregroundStyle(.white.opacity(0.5))
                     }
+                    .accessibilityLabel("Close")
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 20)
                 .padding(.bottom, 16)
 
                 if vm.isLoading {
-                    Spacer()
-                    ProgressView().tint(.white)
+                    AuroraSkeletonList(height: 110)
+                        .padding(.horizontal, 20)
                     Spacer()
                 } else {
                     ScrollView(showsIndicators: false) {
@@ -214,7 +215,7 @@ struct CycleTrackerView: View {
                             }
                         } label: {
                             Text(symptom)
-                                .font(.system(size: 12, weight: .medium))
+                                .scaledFont(size: 12, weight: .medium)
                                 .foregroundStyle(selected ? Aurora.text : .white.opacity(0.8))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 8)
@@ -267,7 +268,7 @@ struct CycleTrackerView: View {
                         ProgressView().tint(.black)
                     } else {
                         Text("Save Period Log")
-                            .font(.system(size: 15, weight: .semibold))
+                            .scaledFont(size: 15, weight: .semibold)
                     }
                 }
                 .foregroundStyle(.black)
@@ -365,10 +366,10 @@ struct CycleTrackerView: View {
         let isWarning = (warnAbove.map { value > $0 } ?? false) || (warnBelow.map { value < $0 } ?? false)
         return VStack(spacing: 2) {
             Text("\(value)/10")
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .scaledFont(size: 12, weight: .bold, design: .rounded)
                 .foregroundStyle(isWarning ? .orange : .white)
             Text(label)
-                .font(.system(size: 10))
+                .scaledFont(size: 10)
                 .foregroundStyle(.white.opacity(0.5))
         }
         .padding(.horizontal, 8)

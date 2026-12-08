@@ -110,7 +110,7 @@ struct AppleHealthCard: View {
             HStack {
                 AuroraIconTile(systemName: "heart.fill", color: Self.heart)
                 Text("Apple Health")
-                    .font(.system(size: 17, weight: .semibold))
+                    .scaledFont(size: 17, weight: .semibold)
                     .foregroundStyle(Aurora.text)
                 Spacer()
                 if hk.isAuthorized {
@@ -119,6 +119,7 @@ struct AppleHealthCard: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    .accessibilityLabel("Refresh Apple Health")
                 }
             }
 
