@@ -134,4 +134,37 @@ final class SleepDurationTests: XCTestCase {
 
         XCTAssertEqual(HealthKitManager.samplesFromPreferredSource(samples).count, 2)
     }
+
+    // MARK: - Several writers (2026-12-10: 3.5 h shown, ~7 h in Apple Health)
+
+    private func rec(_ startHour: Double, _ endHour: Double, asleep: Bool = true) -> (start: Date, end: Date, asleep: Bool) {
+        (base.addingTimeInterval(startHour * 3600), base.addingTimeInterval(endHour * 3600), asleep)
+    }
+
+    /// The Watch caught only the second half; the phone has the whole night.
+    /// Health fills the Watch's gap from the phone, so the total is the whole night.
+    func testPriorityMerge_lowerSourceFillsTopSourceGap() {
+        let watch = [rec(3.5, 7)]
+        let phone = [rec(0, 7)]
+        XCTAssertEqual(HealthKitManager.priorityMergedAsleepSeconds(sources: [watch, phone]), 7 * 3600, accuracy: 0.001)
+    }
+
+    /// Where the top source says awake, a lower source cannot turn it into sleep.
+    func testPriorityMerge_topSourceAwakeWins() {
+        let watch = [rec(0, 3), rec(3, 4, asleep: false), rec(4, 7)]
+        let phone = [rec(0, 7)]
+        XCTAssertEqual(HealthKitManager.priorityMergedAsleepSeconds(sources: [watch, phone]), 6 * 3600, accuracy: 0.001)
+    }
+
+    /// Two writers covering the same night are never summed.
+    func testPriorityMerge_fullOverlapCountsOnce() {
+        let watch = [rec(0, 7)]
+        let phone = [rec(0, 7)]
+        XCTAssertEqual(HealthKitManager.priorityMergedAsleepSeconds(sources: [watch, phone]), 7 * 3600, accuracy: 0.001)
+    }
+
+    func testPriorityMerge_singleSourceUnchanged() {
+        let watch = [rec(0, 2), rec(2, 2.5, asleep: false), rec(2.5, 7)]
+        XCTAssertEqual(HealthKitManager.priorityMergedAsleepSeconds(sources: [watch]), 6.5 * 3600, accuracy: 0.001)
+    }
 }

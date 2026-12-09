@@ -110,7 +110,12 @@ class HealthKitManager {
     /// 3. Overlapping samples were added, so an `asleepUnspecified` block from
     ///    one writer double-counted the Core/Deep/REM it overlapped.
     ///
-    /// Now: one night; one source; overlapping intervals unioned rather than summed.
+    /// Now: one night; overlapping intervals unioned rather than summed.
+    ///
+    /// A fifth (2026-12-10, 3.5 h shown against a ~7 h night in Apple Health): keeping
+    /// ONLY the top source threw away the rest of the night whenever the Watch caught
+    /// just part of it. Apple Health uses the top source where it has data and fills
+    /// the gaps from the next one. `priorityMergedAsleepSeconds` does the same.
     ///
     /// A fourth: a night was cut at midnight. The Watch writes one sample per sleep
     /// stage, and each was filed under its own end date, so the hours before midnight
@@ -137,12 +142,10 @@ class HealthKitManager {
 
                 // Wake-up day: the whole night, including the hours before midnight.
                 let lastNight = samples.filter {
-                    Self.isAsleep($0) && HealthDay.sleepDay(forSampleEnding: $0.endDate) == targetNight
+                    Self.isSleepRecord($0) && HealthDay.sleepDay(forSampleEnding: $0.endDate) == targetNight
                 }
 
-                let chosen = Self.samplesFromPreferredSource(lastNight)
-                let seconds = Self.mergedDuration(of: chosen.map { ($0.startDate, $0.endDate) })
-                let hours = seconds / 3600
+                let hours = Self.priorityMergedAsleepSeconds(lastNight) / 3600
                 continuation.resume(returning: hours > 0 ? hours : nil)
             }
             store.execute(query)
@@ -150,7 +153,7 @@ class HealthKitManager {
     }
 
     /// Hours asleep per night over a range, keyed by the wake-up day (`HealthDay.sleepDay`).
-    /// Same one-source and overlap rules as `fetchSleep`, applied night by night.
+    /// Same source-priority and overlap rules as `fetchSleep`, applied night by night.
     func sleepHoursByDay(from: Date, to: Date) async -> [Date: Double] {
         guard let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return [:] }
         let predicate = HKQuery.predicateForSamples(withStart: from, end: to)
@@ -161,13 +164,12 @@ class HealthKitManager {
                     continuation.resume(returning: [:])
                     return
                 }
-                let nights = Dictionary(grouping: samples.filter { Self.isAsleep($0) }) {
+                let nights = Dictionary(grouping: samples.filter { Self.isSleepRecord($0) }) {
                     HealthDay.sleepDay(forSampleEnding: $0.endDate)
                 }
                 var out: [Date: Double] = [:]
                 for (day, night) in nights {
-                    let chosen = Self.samplesFromPreferredSource(night)
-                    let hours = Self.mergedDuration(of: chosen.map { ($0.startDate, $0.endDate) }) / 3600
+                    let hours = Self.priorityMergedAsleepSeconds(night) / 3600
                     if hours > 0 { out[day] = hours }
                 }
                 continuation.resume(returning: out)
@@ -185,6 +187,50 @@ class HealthKitManager {
         sample.value == HKCategoryValueSleepAnalysis.asleepREM.rawValue
     }
 
+    /// Asleep or awake: the samples that say what a source saw at that time. In-bed is left
+    /// out, because an in-bed block from the phone would hide a sleep app's real data.
+    private static func isSleepRecord(_ sample: HKCategorySample) -> Bool {
+        isAsleep(sample) || sample.value == HKCategoryValueSleepAnalysis.awake.rawValue
+    }
+
+    /// Time asleep the way Apple Health counts it across several writers: the top source
+    /// (`rankedSources`) is used wherever it recorded anything, asleep or awake, and a lower
+    /// source only fills the times no higher source covered. Writers are never summed.
+    static func priorityMergedAsleepSeconds(_ samples: [HKCategorySample]) -> Double {
+        let sources = rankedSources(samples).map { group in
+            group.map { (start: $0.startDate, end: $0.endDate, asleep: isAsleep($0)) }
+        }
+        return priorityMergedAsleepSeconds(sources: sources)
+    }
+
+    /// Pure core of the merge, so it can be unit tested. `sources` is highest priority first.
+    static func priorityMergedAsleepSeconds(sources: [[(start: Date, end: Date, asleep: Bool)]]) -> Double {
+        var covered: [(Date, Date)] = []
+        var asleep: [(Date, Date)] = []
+        for source in sources {
+            for record in source where record.asleep {
+                asleep += subtract(covered, from: (record.start, record.end))
+            }
+            covered += source.map { ($0.start, $0.end) }
+        }
+        return mergedDuration(of: asleep)
+    }
+
+    /// The parts of `interval` that none of `cuts` overlap.
+    private static func subtract(_ cuts: [(Date, Date)], from interval: (Date, Date)) -> [(Date, Date)] {
+        var pieces = [interval]
+        for cut in cuts {
+            pieces = pieces.flatMap { piece -> [(Date, Date)] in
+                guard cut.0 < piece.1, cut.1 > piece.0 else { return [piece] }
+                var kept: [(Date, Date)] = []
+                if cut.0 > piece.0 { kept.append((piece.0, cut.0)) }
+                if cut.1 < piece.1 { kept.append((cut.1, piece.1)) }
+                return kept
+            }
+        }
+        return pieces
+    }
+
     private static func isStagedValue(_ value: Int) -> Bool {
         value == HKCategoryValueSleepAnalysis.asleepCore.rawValue ||
         value == HKCategoryValueSleepAnalysis.asleepDeep.rawValue ||
@@ -199,9 +245,15 @@ class HealthKitManager {
     /// the result is stable between runs.
     static func samplesFromPreferredSource(_ samples: [HKCategorySample]) -> [HKCategorySample] {
         guard !samples.isEmpty else { return [] }
+        return rankedSources(samples).first ?? samples
+    }
+
+    /// Every writer's samples, best first. Same priority as `samplesFromPreferredSource`.
+    static func rankedSources(_ samples: [HKCategorySample]) -> [[HKCategorySample]] {
+        guard !samples.isEmpty else { return [] }
 
         let grouped = Dictionary(grouping: samples) { $0.sourceRevision.source.bundleIdentifier }
-        guard grouped.count > 1 else { return samples }
+        guard grouped.count > 1 else { return [samples] }
 
         func isWatch(_ group: [HKCategorySample]) -> Bool {
             group.contains { ($0.sourceRevision.productType ?? "").hasPrefix("Watch") }
@@ -210,7 +262,7 @@ class HealthKitManager {
             group.contains { isStagedValue($0.value) }
         }
         func totalSeconds(_ group: [HKCategorySample]) -> Double {
-            mergedDuration(of: group.map { ($0.startDate, $0.endDate) })
+            mergedDuration(of: group.filter { isAsleep($0) }.map { ($0.startDate, $0.endDate) })
         }
 
         let ranked = grouped.sorted { lhs, rhs in
@@ -223,7 +275,7 @@ class HealthKitManager {
             return lKey < rKey
         }
 
-        return ranked.first?.value ?? samples
+        return ranked.map(\.value)
     }
 
     /// Union of the intervals, so overlapping samples are counted once.
