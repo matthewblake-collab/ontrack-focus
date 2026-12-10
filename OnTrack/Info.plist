@@ -4,18 +4,26 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>OnTrack connects to your heart rate strap, like a Myzone belt, to show your heart rate live while you train.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Used to scan friend QR codes and supplement product barcodes.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>OnTrack uses Face ID to sign you in quickly and securely.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>OnTrack uses your health data to personalise your wellness insights and fill in your sleep and energy trends.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>PostHogAPIKey</key>
 	<string>phc_oS8hXJyseHs6FhRYKYBC6PsnyeD6uQNz4uGizFnd3EDa</string>
 	<key>PostHogHost</key>
 	<string>https://us.i.posthog.com</string>
 	<key>SentryDSN</key>
 	<string>https://6bb331389feafd6722fc012c944df114@o4511255159767040.ingest.us.sentry.io/4511255169073152</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

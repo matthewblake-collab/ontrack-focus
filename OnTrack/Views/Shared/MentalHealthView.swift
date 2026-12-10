@@ -12,6 +12,8 @@ struct MentalHealthView: View {
     @State private var showBreathwork = false
     @State private var showCycleTracker = false
     @State private var showCheckIn = false
+    @State private var showHeartRate = false
+    @State private var heartRate = HeartRateMonitor.shared
     @State private var checkInVM = DailyCheckInViewModel()
     /// Today's answers, once fetched. Lets "Update" open with what was already entered.
     @State private var todaysCheckIn: TodayCheckIn? = nil
@@ -83,6 +85,8 @@ struct MentalHealthView: View {
                                          subtitle: "Mood, sleep and energy over time") { showTrends = true }
                             wellbeingRow(icon: "chart.line.uptrend.xyaxis", title: "My progress",
                                          subtitle: "Sessions, habits and supplements") { showProgress = true }
+                            wellbeingRow(icon: "heart.text.square", title: "Live heart rate",
+                                         subtitle: heartRateSubtitle) { showHeartRate = true }
                             if isCycleTrackerEnabled {
                                 wellbeingRow(icon: "circle.dashed", title: "Cycle tracker",
                                              subtitle: "Log and see your cycle") { showCycleTracker = true }
@@ -116,6 +120,9 @@ struct MentalHealthView: View {
             }
             .sheet(isPresented: $showCheckIn) {
                 DailyCheckInView(vm: checkInVM)
+            }
+            .fullScreenCover(isPresented: $showHeartRate) {
+                LiveHeartRateView()
             }
             .task { await fetchTodaysCheckIn() }
             .onReceive(NotificationCenter.default.publisher(for: .checkInDataDidChange)) { _ in
@@ -275,6 +282,13 @@ struct MentalHealthView: View {
             .glass()
         }
         .buttonStyle(.pressable)
+    }
+
+    /// Says when a strap is live, so a workout left running is easy to get back to.
+    private var heartRateSubtitle: String {
+        if HeartRateSession.shared.isRecording { return "Workout running" }
+        if heartRate.isConnected, let bpm = heartRate.liveBPM() { return "Live now · \(bpm) bpm" }
+        return "Myzone belt or any Bluetooth strap"
     }
 
     // MARK: - Breathwork Card

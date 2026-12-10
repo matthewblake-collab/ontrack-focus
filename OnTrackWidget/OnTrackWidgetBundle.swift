@@ -13,5 +13,6 @@ struct OnTrackWidgetBundle: WidgetBundle {
     var body: some Widget {
         ReadinessHomeWidget()
         ReadinessLockWidget()
+        HeartRateLiveActivityWidget()
     }
 }

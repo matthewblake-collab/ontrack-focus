@@ -1,0 +1,98 @@
+import XCTest
+@testable import OnTrack
+
+final class HeartRateTests: XCTestCase {
+
+    // MARK: - Parsing the strap's bytes (Bluetooth Heart Rate Measurement, 0x2A37)
+
+    func testParse_eightBitHeartRate() {
+        let m = HeartRateMeasurement.parse(Data([0x00, 72]))
+        XCTAssertEqual(m?.bpm, 72)
+        XCTAssertNil(m?.sensorContact)
+        XCTAssertEqual(m?.rrIntervals, [])
+    }
+
+    func testParse_sixteenBitHeartRate() {
+        // 0x012C = 300; flag bit 0 says 16 bit.
+        XCTAssertEqual(HeartRateMeasurement.parse(Data([0x01, 0x2C, 0x01]))?.bpm, 300)
+    }
+
+    func testParse_contactSupportedButLost() {
+        // Bit 2 set (supported), bit 1 clear (no contact).
+        XCTAssertEqual(HeartRateMeasurement.parse(Data([0x04, 0]))?.sensorContact, false)
+        XCTAssertEqual(HeartRateMeasurement.parse(Data([0x06, 140]))?.sensorContact, true)
+    }
+
+    func testParse_skipsEnergyAndReadsRR() {
+        // Energy present (bit 3) and RR present (bit 4): bpm 150, energy 0x0010, RR 1024 and 512.
+        let data = Data([0x18, 150, 0x10, 0x00, 0x00, 0x04, 0x00, 0x02])
+        let m = HeartRateMeasurement.parse(data)
+        XCTAssertEqual(m?.bpm, 150)
+        XCTAssertEqual(m?.rrIntervals ?? [], [1.0, 0.5], accuracy: 0.0001)
+    }
+
+    func testParse_tooShortIsNil() {
+        XCTAssertNil(HeartRateMeasurement.parse(Data()))
+        XCTAssertNil(HeartRateMeasurement.parse(Data([0x00])))
+        XCTAssertNil(HeartRateMeasurement.parse(Data([0x01, 0x2C])))
+    }
+
+    // MARK: - Zones
+
+    func testZones_boundaries() {
+        let max = 200
+        XCTAssertEqual(HeartRateZone.zone(bpm: 99, maxHeartRate: max), .rest)
+        XCTAssertEqual(HeartRateZone.zone(bpm: 100, maxHeartRate: max), .warmUp)
+        XCTAssertEqual(HeartRateZone.zone(bpm: 120, maxHeartRate: max), .easy)
+        XCTAssertEqual(HeartRateZone.zone(bpm: 140, maxHeartRate: max), .steady)
+        XCTAssertEqual(HeartRateZone.zone(bpm: 160, maxHeartRate: max), .hard)
+        XCTAssertEqual(HeartRateZone.zone(bpm: 180, maxHeartRate: max), .max)
+        XCTAssertEqual(HeartRateZone.zone(bpm: 230, maxHeartRate: max), .max)
+    }
+
+    func testEstimatedMax() {
+        XCTAssertEqual(HeartRateMax.estimated(age: 40), 180)
+        XCTAssertEqual(HeartRateMax.estimated(age: 30), 187)
+    }
+
+    // MARK: - Workout totals
+
+    private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+    func testStats_timeGoesToThePreviousReadingsZone() {
+        var stats = HeartRateStats()
+        stats.add(HeartRateSample(date: t0, bpm: 120), maxHeartRate: 200)                         // easy
+        stats.add(HeartRateSample(date: t0.addingTimeInterval(2), bpm: 170), maxHeartRate: 200)   // hard
+        stats.add(HeartRateSample(date: t0.addingTimeInterval(5), bpm: 170), maxHeartRate: 200)
+        XCTAssertEqual(stats.secondsInZone[.easy], 2)
+        XCTAssertEqual(stats.secondsInZone[.hard], 3)
+        XCTAssertEqual(stats.peak, 170)
+        // Time-weighted: (120×2 + 170×3) / 5 = 150.
+        XCTAssertEqual(stats.average, 150)
+    }
+
+    func testStats_dropoutGapNotCounted() {
+        var stats = HeartRateStats()
+        stats.add(HeartRateSample(date: t0, bpm: 120), maxHeartRate: 200)
+        stats.add(HeartRateSample(date: t0.addingTimeInterval(60), bpm: 125), maxHeartRate: 200)
+        XCTAssertTrue(stats.secondsInZone.isEmpty)
+        XCTAssertEqual(stats.average, 123) // falls back to a plain mean when no time was counted
+    }
+
+    func testStats_bucketsAverageReadings() {
+        var stats = HeartRateStats()
+        for i in 0..<10 {
+            stats.add(HeartRateSample(date: t0.addingTimeInterval(Double(i)), bpm: 100 + i), maxHeartRate: 200)
+        }
+        let buckets = stats.bucketed(every: 5)
+        XCTAssertEqual(buckets.count, 2)
+        XCTAssertEqual(buckets[0].bpm, 102, accuracy: 0.001)
+        XCTAssertEqual(buckets[1].bpm, 107, accuracy: 0.001)
+        XCTAssertTrue(buckets.allSatisfy { $0.end > $0.start })
+    }
+}
+
+private func XCTAssertEqual(_ a: [Double], _ b: [Double], accuracy: Double, file: StaticString = #filePath, line: UInt = #line) {
+    XCTAssertEqual(a.count, b.count, file: file, line: line)
+    for (x, y) in zip(a, b) { XCTAssertEqual(x, y, accuracy: accuracy, file: file, line: line) }
+}

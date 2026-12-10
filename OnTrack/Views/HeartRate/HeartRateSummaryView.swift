@@ -1,0 +1,280 @@
+import SwiftUI
+import Charts
+import HealthKit
+
+/// Shown when a workout ends: time, average, peak, minutes in each zone and the whole
+/// session as a chart. Saving to Apple Health is the person's choice, never automatic.
+struct HeartRateSummaryView: View {
+    let summary: HeartRateWorkoutSummary
+    @Environment(\.dismiss) private var dismiss
+    @State private var activity: HKWorkoutActivityType = .highIntensityIntervalTraining
+    @State private var saving = false
+    @State private var saved = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                VStack(spacing: 4) {
+                    Text(summary.start.formatted(date: .abbreviated, time: .shortened))
+                        .scaledFont(size: 13, weight: .semibold)
+                        .foregroundStyle(Aurora.textSecondary)
+                    Text("Workout done")
+                        .scaledFont(size: 28, weight: .bold)
+                        .foregroundStyle(Aurora.text)
+                }
+                .padding(.top, 28)
+
+                HStack(spacing: 10) {
+                    tile(LiveHeartRateView.clock(summary.duration), "Time")
+                    tile(summary.stats.average.map(String.init) ?? "--", "Average")
+                    tile(summary.stats.peak > 0 ? "\(summary.stats.peak)" : "--", "Peak")
+                }
+
+                if summary.stats.samples.count > 3 { chart }
+
+                zoneBreakdown
+
+                saveSection
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 32)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private func tile(_ value: String, _ label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(.system(size: 24, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(Aurora.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(label).scaledFont(size: 13).foregroundStyle(Aurora.textSecondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 14)
+        .glass(radius: Aurora.radiusTile)
+    }
+
+    private var chart: some View {
+        let buckets = summary.stats.bucketed(every: 10)
+        return Chart(buckets, id: \.start) { bucket in
+            LineMark(x: .value("Time", bucket.start), y: .value("bpm", bucket.bpm))
+                .interpolationMethod(.monotone)
+                .foregroundStyle(HeartRateZone.zone(bpm: Int(bucket.bpm), maxHeartRate: summary.maxHeartRate).color)
+                .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
+        }
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                AxisValueLabel(format: .dateTime.hour().minute()).foregroundStyle(Aurora.textTertiary)
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { _ in
+                AxisGridLine().foregroundStyle(Color.white.opacity(0.08))
+                AxisValueLabel().foregroundStyle(Aurora.textTertiary)
+            }
+        }
+        .frame(height: 150)
+        .padding(16)
+        .glass()
+    }
+
+    private var zoneBreakdown: some View {
+        let total = max(1, summary.stats.secondsInZone.values.reduce(0, +))
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Time in each zone")
+                .scaledFont(size: 13, weight: .semibold)
+                .foregroundStyle(Aurora.textSecondary)
+            ForEach(HeartRateZone.allCases.reversed()) { zone in
+                let seconds = summary.stats.secondsInZone[zone] ?? 0
+                HStack(spacing: 10) {
+                    Text(zone.name)
+                        .scaledFont(size: 14, weight: .semibold)
+                        .foregroundStyle(Aurora.text)
+                        .frame(width: 78, alignment: .leading)
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.white.opacity(0.08))
+                            Capsule().fill(zone.color)
+                                .frame(width: max(seconds > 0 ? 6 : 0, geo.size.width * seconds / total))
+                        }
+                    }
+                    .frame(height: 10)
+                    Text(LiveHeartRateView.clock(seconds))
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(Aurora.textSecondary)
+                        .frame(width: 56, alignment: .trailing)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(16)
+        .glass()
+    }
+
+    @ViewBuilder
+    private var saveSection: some View {
+        if saved {
+            HStack(spacing: 10) {
+                AuroraTick(isOn: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Saved to Apple Health")
+                        .scaledFont(size: 17, weight: .semibold)
+                        .foregroundStyle(Aurora.text)
+                    Text("It will show under My progress as a Health workout to log.")
+                        .scaledFont(size: 13)
+                        .foregroundStyle(Aurora.textSecondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+            .glass()
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("What kind of workout?")
+                    .scaledFont(size: 13, weight: .semibold)
+                    .foregroundStyle(Aurora.textSecondary)
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach(HeartRateHealthWriter.activityTypes, id: \.name) { option in
+                            let isOn = option.type == activity
+                            Button { activity = option.type } label: {
+                                Text(option.name)
+                                    .scaledFont(size: 15, weight: .semibold)
+                                    .foregroundStyle(isOn ? Aurora.text : Aurora.textSecondary)
+                                    .padding(.horizontal, 14).padding(.vertical, 9)
+                                    .background(Capsule().fill(Color.white.opacity(isOn ? 0.2 : 0.07)))
+                                    .overlay(Capsule().strokeBorder(Aurora.glassStroke, lineWidth: isOn ? 0 : 1))
+                            }
+                            .buttonStyle(.pressable)
+                            .accessibilityAddTraits(isOn ? .isSelected : [])
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if let errorMessage {
+                Text(errorMessage)
+                    .scaledFont(size: 14)
+                    .foregroundStyle(Aurora.warn)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            Button {
+                Task { await save() }
+            } label: {
+                HStack(spacing: 8) {
+                    if saving { ProgressView().tint(Aurora.accentInk) }
+                    Text(saving ? "Saving…" : "Save to Apple Health")
+                }
+                .scaledFont(size: 17, weight: .semibold)
+                .foregroundStyle(Aurora.accentInk)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Aurora.accent))
+            }
+            .buttonStyle(.pressable)
+            .disabled(saving)
+        }
+
+        Button(saved ? "Done" : "Close without saving") { dismiss() }
+            .scaledFont(size: 16, weight: .semibold)
+            .foregroundStyle(saved ? Aurora.text : Aurora.textSecondary)
+            .frame(maxWidth: .infinity, minHeight: 44)
+    }
+
+    private func save() async {
+        saving = true
+        errorMessage = nil
+        do {
+            try await HeartRateHealthWriter.save(summary, as: activity)
+            saved = true
+        } catch {
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? "Couldn't save to Apple Health. Try again."
+        }
+        saving = false
+    }
+}
+
+/// Max heart rate and the strap. Zones are shares of the max, so this sets them all.
+struct HeartRateSettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var session = HeartRateSession.shared
+    @State private var monitor = HeartRateMonitor.shared
+    @State private var age: Int = HeartRateSession.shared.age ?? 40
+    @State private var confirmForget = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Stepper(value: $age, in: 12...90) {
+                        HStack {
+                            Text("Age").foregroundStyle(Aurora.text)
+                            Spacer()
+                            Text("\(age)").monospacedDigit().foregroundStyle(Aurora.textSecondary)
+                        }
+                    }
+                    .onChange(of: age) { _, newAge in session.setAge(newAge) }
+
+                    Stepper(value: $session.maxHeartRate, in: HeartRateMax.plausibleRange) {
+                        HStack {
+                            Text("Max heart rate").foregroundStyle(Aurora.text)
+                            Spacer()
+                            Text("\(session.maxHeartRate) bpm").monospacedDigit().foregroundStyle(Aurora.textSecondary)
+                        }
+                    }
+                } header: {
+                    Text("Your zones")
+                } footer: {
+                    Text("Setting your age estimates your max (208 minus 0.7 × age). If you know your real max, set it directly. It also goes up on its own when you go past it in a workout.")
+                }
+                .listRowBackground(Aurora.glassFill)
+
+                Section {
+                    ForEach(HeartRateZone.allCases.reversed().filter { $0 != .rest }) { zone in
+                        HStack(spacing: 12) {
+                            Circle().fill(zone.color).frame(width: 10, height: 10)
+                            Text("\(zone.shortLabel) · \(zone.name)").foregroundStyle(Aurora.text)
+                            Spacer()
+                            Text("\(zone.lowerBPM(maxHeartRate: session.maxHeartRate))+ bpm")
+                                .monospacedDigit()
+                                .foregroundStyle(Aurora.textSecondary)
+                        }
+                    }
+                }
+                .listRowBackground(Aurora.glassFill)
+
+                if let name = monitor.connectedName ?? monitor.rememberedStrapName {
+                    Section {
+                        Button(role: .destructive) { confirmForget = true } label: {
+                            AuroraRowLabel(title: "Disconnect \(name)", systemImage: "xmark.circle", destructive: true)
+                        }
+                    } footer: {
+                        Text("Lets go of the belt so the Myzone app can use it. OnTrack will ask you to pick a strap next time.")
+                    }
+                    .listRowBackground(Aurora.glassFill)
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .navigationTitle("Heart rate settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }.tint(Aurora.text)
+                }
+            }
+            .confirmationDialog("Disconnect the strap?", isPresented: $confirmForget, titleVisibility: .visible) {
+                Button("Disconnect", role: .destructive) {
+                    monitor.disconnect()
+                    dismiss()
+                }
+            }
+        }
+    }
+}

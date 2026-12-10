@@ -1,0 +1,199 @@
+import Foundation
+import HealthKit
+import Observation
+
+/// A finished workout, ready to show and, if the person chooses, save to Apple Health.
+struct HeartRateWorkoutSummary: Identifiable {
+    let id = UUID()
+    let start: Date
+    let end: Date
+    let stats: HeartRateStats
+    let maxHeartRate: Int
+    let strapName: String?
+
+    var duration: TimeInterval { end.timeIntervalSince(start) }
+}
+
+/// Records a workout from the strap's readings and keeps the person's max heart rate.
+///
+/// Nothing is written anywhere while recording. At the end the person sees a summary and
+/// can save it to Apple Health as a workout with its heart rate. A saved workout then shows
+/// up under My progress as a Health workout to log, like one from the Watch.
+@Observable
+final class HeartRateSession {
+    static let shared = HeartRateSession()
+
+    private(set) var isRecording = false
+    private(set) var startedAt: Date?
+    private(set) var stats = HeartRateStats()
+    /// Set when a reading above the stored max raised it, so the screen can say so.
+    private(set) var raisedMaxTo: Int?
+    /// The last few minutes of readings, recording or not, for the live chart.
+    private(set) var recent: [HeartRateSample] = []
+    static let recentWindow: TimeInterval = 180
+
+    var maxHeartRate: Int {
+        didSet { UserDefaults.standard.set(maxHeartRate, forKey: Self.maxKey) }
+    }
+    var age: Int? {
+        didSet { UserDefaults.standard.set(age ?? 0, forKey: Self.ageKey) }
+    }
+
+    private static let maxKey = "hr_max_bpm"
+    private static let ageKey = "hr_age"
+    /// Readings in a row above the max before it is raised, so one bad reading can't move it.
+    private static let raiseAfter = 5
+    private var aboveMaxRun = 0
+    private let monitor = HeartRateMonitor.shared
+
+    var hasSetMax: Bool { UserDefaults.standard.integer(forKey: Self.maxKey) > 0 }
+
+    private init() {
+        let storedMax = UserDefaults.standard.integer(forKey: Self.maxKey)
+        let storedAge = UserDefaults.standard.integer(forKey: Self.ageKey)
+        age = storedAge > 0 ? storedAge : nil
+        maxHeartRate = storedMax > 0 ? storedMax : HeartRateMax.fallback
+        monitor.onReading = { [weak self] measurement, date in
+            self?.record(measurement, at: date)
+        }
+    }
+
+    var currentZone: HeartRateZone? {
+        guard let bpm = monitor.liveBPM() else { return nil }
+        return HeartRateZone.zone(bpm: bpm, maxHeartRate: maxHeartRate)
+    }
+
+    func setAge(_ newAge: Int) {
+        age = newAge
+        maxHeartRate = HeartRateMax.estimated(age: newAge)
+        raisedMaxTo = nil
+    }
+
+    func start() {
+        stats = HeartRateStats()
+        startedAt = Date()
+        isRecording = true
+        aboveMaxRun = 0
+        HeartRateLiveActivity.shared.start(strapName: monitor.connectedName, startedAt: startedAt!)
+        if let bpm = monitor.liveBPM() {
+            HeartRateLiveActivity.shared.update(bpm: bpm, zone: HeartRateZone.zone(bpm: bpm, maxHeartRate: maxHeartRate), force: true)
+        }
+    }
+
+    /// Ends the recording and returns its summary, or nil if it never got a reading.
+    func finish() -> HeartRateWorkoutSummary? {
+        guard isRecording, let startedAt else { return nil }
+        isRecording = false
+        HeartRateLiveActivity.shared.end()
+        let summary = HeartRateWorkoutSummary(start: startedAt, end: Date(), stats: stats,
+                                              maxHeartRate: maxHeartRate, strapName: monitor.connectedName)
+        self.startedAt = nil
+        return summary.stats.samples.isEmpty ? nil : summary
+    }
+
+    func discard() {
+        isRecording = false
+        startedAt = nil
+        stats = HeartRateStats()
+        HeartRateLiveActivity.shared.end()
+    }
+
+    private func record(_ measurement: HeartRateMeasurement, at date: Date) {
+        guard measurement.sensorContact != false, measurement.bpm > 0 else {
+            if isRecording { HeartRateLiveActivity.shared.update(bpm: nil, zone: nil) }
+            return
+        }
+        raiseMaxIfNeeded(measurement.bpm)
+        recent.append(HeartRateSample(date: date, bpm: measurement.bpm))
+        if let first = recent.first, date.timeIntervalSince(first.date) > Self.recentWindow {
+            recent.removeAll { date.timeIntervalSince($0.date) > Self.recentWindow }
+        }
+        guard isRecording else { return }
+        stats.add(HeartRateSample(date: date, bpm: measurement.bpm), maxHeartRate: maxHeartRate)
+        HeartRateLiveActivity.shared.update(
+            bpm: measurement.bpm,
+            zone: HeartRateZone.zone(bpm: measurement.bpm, maxHeartRate: maxHeartRate)
+        )
+    }
+
+    /// Like Myzone, the max moves up if you prove it is higher. Never down on its own.
+    private func raiseMaxIfNeeded(_ bpm: Int) {
+        guard bpm > maxHeartRate, HeartRateMax.plausibleRange.contains(bpm) else {
+            aboveMaxRun = 0
+            return
+        }
+        aboveMaxRun += 1
+        if aboveMaxRun >= Self.raiseAfter {
+            maxHeartRate = bpm
+            raisedMaxTo = bpm
+            aboveMaxRun = 0
+        }
+    }
+}
+
+// MARK: - Saving to Apple Health
+
+enum HeartRateHealthWriter {
+    enum SaveError: LocalizedError {
+        case notAllowed
+        case unavailable
+
+        var errorDescription: String? {
+            switch self {
+            case .notAllowed:
+                return "OnTrack isn't allowed to save workouts. Turn it on in Settings > Health > Data Access & Devices > OnTrack."
+            case .unavailable:
+                return "Apple Health isn't available on this device."
+            }
+        }
+    }
+
+    /// The workout types offered on the summary.
+    static let activityTypes: [(type: HKWorkoutActivityType, name: String)] = [
+        (.highIntensityIntervalTraining, "HIIT"),
+        (.traditionalStrengthTraining, "Strength"),
+        (.functionalStrengthTraining, "Functional"),
+        (.mixedCardio, "Cardio"),
+        (.cycling, "Cycling"),
+        (.running, "Running"),
+        (.other, "Other")
+    ]
+
+    private static let store = HKHealthStore()
+
+    static func save(_ summary: HeartRateWorkoutSummary, as activity: HKWorkoutActivityType) async throws {
+        guard HKHealthStore.isHealthDataAvailable() else { throw SaveError.unavailable }
+        let heartRateType = HKQuantityType(.heartRate)
+        let workoutType = HKObjectType.workoutType()
+        try await store.requestAuthorization(toShare: [workoutType, heartRateType], read: [])
+        guard store.authorizationStatus(for: workoutType) == .sharingAuthorized else { throw SaveError.notAllowed }
+
+        let isMyzone = summary.strapName.map { $0.localizedCaseInsensitiveContains("mz") } ?? false
+        let device = HKDevice(name: summary.strapName, manufacturer: isMyzone ? "Myzone" : nil, model: nil,
+                              hardwareVersion: nil, firmwareVersion: nil, softwareVersion: nil,
+                              localIdentifier: nil, udiDeviceIdentifier: nil)
+
+        let configuration = HKWorkoutConfiguration()
+        configuration.activityType = activity
+        configuration.locationType = activity == .running || activity == .cycling ? .unknown : .indoor
+
+        let builder = HKWorkoutBuilder(healthStore: store, configuration: configuration, device: device)
+        try await builder.beginCollection(at: summary.start)
+
+        let unit = HKUnit.count().unitDivided(by: .minute())
+        let samples: [HKSample] = summary.stats.bucketed(every: 5).map { bucket in
+            HKQuantitySample(type: heartRateType,
+                             quantity: HKQuantity(unit: unit, doubleValue: bucket.bpm),
+                             start: bucket.start, end: bucket.end,
+                             device: device, metadata: nil)
+        }
+        if !samples.isEmpty { try await builder.addSamples(samples) }
+
+        if configuration.locationType == .indoor {
+            try await builder.addMetadata([HKMetadataKeyIndoorWorkout: true])
+        }
+
+        try await builder.endCollection(at: summary.end)
+        _ = try await builder.finishWorkout()
+    }
+}

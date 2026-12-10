@@ -662,7 +662,7 @@
 				INFOPLIST_FILE = OnTrack/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "OnTrack uses Health data to fill in your sleep and energy trends and show wellness stats.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "OnTrack does not write to Health.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "OnTrack saves a heart rate workout to Health only when you tap Save after training.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -704,7 +704,7 @@
 				INFOPLIST_FILE = OnTrack/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "OnTrack uses Health data to fill in your sleep and energy trends and show wellness stats.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "OnTrack does not write to Health.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "OnTrack saves a heart rate workout to Health only when you tap Save after training.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
