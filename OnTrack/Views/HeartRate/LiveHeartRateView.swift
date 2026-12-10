@@ -127,8 +127,8 @@ struct LiveHeartRateView: View {
             VStack(spacing: 16) {
                 heroCard(now: context.date)
                 if session.isRecording {
-                    workoutStats(now: context.date)
                     minuteCard(now: context.date, barHeight: 120, slots: 24)
+                    workoutStats(now: context.date)
                 }
             }
         }
@@ -204,7 +204,7 @@ struct LiveHeartRateView: View {
                     HStack(spacing: 6) {
                         Image(systemName: "heart.fill")
                             .font(.system(size: 18, weight: .bold))
-                            .foregroundStyle(zone?.color ?? Aurora.textTertiary)
+                            .foregroundStyle(zone == nil ? Aurora.textTertiary : Aurora.text)
                             .symbolEffect(.pulse, options: .repeating, isActive: bpm != nil)
                     }
                     Text(bpm.map(String.init) ?? "--")
@@ -241,7 +241,7 @@ struct LiveHeartRateView: View {
         .padding(.vertical, 24)
         .padding(.horizontal, 16)
         .frame(maxWidth: .infinity)
-        .glass(radius: Aurora.radiusHero, lifted: true)
+        .zoneLit(zone?.color)
     }
 
     private func workoutStats(now: Date) -> some View {
@@ -382,8 +382,6 @@ struct LiveHeartRateView: View {
                 landscapeTopBar(now: context.date)
                 HStack(spacing: 14) {
                     landscapeLive(now: context.date)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .glass(radius: Aurora.radiusHero, lifted: true)
                     Group {
                         if session.isRecording {
                             let stats = statValues(now: context.date)
@@ -466,7 +464,7 @@ struct LiveHeartRateView: View {
                 AuroraRing(progress: share, lineWidth: 12, color: zone?.color ?? Color.white.opacity(0.3))
                 Image(systemName: "heart.fill")
                     .font(.system(size: 34, weight: .bold))
-                    .foregroundStyle(zone?.color ?? Aurora.textTertiary)
+                    .foregroundStyle(zone == nil ? Aurora.textTertiary : Aurora.text)
                     .symbolEffect(.pulse, options: .repeating, isActive: bpm != nil)
             }
             .frame(width: 104, height: 104)
@@ -500,6 +498,8 @@ struct LiveHeartRateView: View {
             }
         }
         .padding(.horizontal, 18)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .zoneLit(zone?.color)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(bpm.map { "\($0) beats per minute, \(zone?.name ?? "")" } ?? "No heart rate reading")
     }

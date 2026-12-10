@@ -21,6 +21,8 @@ struct DailyActionsView: View {
     @State private var attendedSessionIds: Set<UUID> = []
     @State private var showProfile = false
     @State private var showNotifications = false
+    @State private var showHeartRate = false
+    private let heartRate = HeartRateMonitor.shared
     @State private var selectedHabitId: UUID? = nil
     @State private var scrollToItemId: String? = nil
     @State private var showCreateChallenge = false
@@ -681,6 +683,7 @@ struct DailyActionsView: View {
             .navigationBarHidden(true)
             .sheet(isPresented: $showingAddHabit) { AddHabitView(viewModel: viewModel) }
             .sheet(isPresented: $showNotifications) { NotificationsView() }
+            .fullScreenCover(isPresented: $showHeartRate) { LiveHeartRateView() }
             .sheet(isPresented: $showProfile) { ProfileView() }
             .sheet(isPresented: $showCreateChallenge) { challengeSheet }
             .sheet(item: $selectedSupplement) { supplement in
@@ -763,10 +766,22 @@ struct DailyActionsView: View {
                     .scaledFont(size: 34, weight: .bold)
                     .tracking(-0.5)
                     .foregroundStyle(Aurora.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .contentTransition(.opacity)
             }
             Spacer()
             HStack(spacing: 10) {
+                Button { showHeartRate = true } label: {
+                    // Filled and pulsing while a strap is sending readings.
+                    Image(systemName: heartRate.isConnected ? "heart.fill" : "heart")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Aurora.text)
+                        .symbolEffect(.pulse, options: .repeating, isActive: heartRate.isConnected)
+                        .glassCircle()
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Live heart rate")
                 Button { showNotifications = true } label: {
                     Image(systemName: "bell")
                         .font(.system(size: 17, weight: .semibold))

@@ -50,3 +50,34 @@ struct HeartRateMinuteBars: View {
         return "Minute by minute: \(bars.count) minutes, mostly \(top?.name ?? "")"
     }
 }
+
+/// The live heart rate card lit in the current zone's colour: a wash from the top, a
+/// coloured edge and a soft glow. Plain glass when there is no reading. The zone colour is
+/// data (it says how hard you are working), so it is allowed on this one card.
+struct ZoneLitCard: ViewModifier {
+    let color: Color?
+    let radius: CGFloat
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        content
+            .background {
+                if let color {
+                    shape.fill(LinearGradient(colors: [color.opacity(0.45), color.opacity(0.12)],
+                                              startPoint: .top, endPoint: .bottom))
+                }
+            }
+            .glass(radius: radius, lifted: true)
+            .overlay {
+                if let color { shape.strokeBorder(color.opacity(0.85), lineWidth: 2) }
+            }
+            .shadow(color: (color ?? .clear).opacity(0.45), radius: 22)
+            .animation(.easeInOut(duration: 0.6), value: color)
+    }
+}
+
+extension View {
+    func zoneLit(_ color: Color?, radius: CGFloat = Aurora.radiusHero) -> some View {
+        modifier(ZoneLitCard(color: color, radius: radius))
+    }
+}
