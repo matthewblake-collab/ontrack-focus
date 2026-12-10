@@ -121,7 +121,7 @@ class HealthKitManager {
     /// stage, and each was filed under its own end date, so the hours before midnight
     /// were dropped from last night (and added to the night before). The night is now
     /// the wake-up day from `HealthDay.sleepDay`. `sleepDailyRows` (the `health_metrics`
-    /// upload) still files by end date.
+    /// upload) uses the same nights and the same merge since 2026-12-10.
     private func fetchSleep() async -> Double? {
         guard let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return nil }
 
@@ -687,47 +687,51 @@ class HealthKitManager {
         }
     }
 
+    /// Daily sleep rows for `health_metrics`, one set per night, keyed by the wake-up day
+    /// (`HealthDay.sleepDay`), the same nights and the same merge the app screens use.
+    /// Until 2026-12-10 this kept only the top writer and filed each stage under its own
+    /// end date, so a night was split at midnight and part of it was thrown away.
     private func sleepDailyRows(from: Date, to: Date) async -> [HMEntry] {
         guard let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return [] }
-        let predicate = HKQuery.predicateForSamples(withStart: from, end: to)
+        let nights = HealthDay.sleepNights(coveringFrom: from, to: to)
+        let predicate = HKQuery.predicateForSamples(withStart: nights.queryStart, end: nights.queryEnd)
         return await withCheckedContinuation { continuation in
             let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, _ in
                 guard let rawSamples = samples as? [HKCategorySample] else {
                     continuation.resume(returning: [])
                     return
                 }
-                // Same single-source rule as the card: never sum across
-                // writers, or a second sleep app doubles every night.
-                let samples = Self.samplesFromPreferredSource(rawSamples)
-                // Bucket by "night ending" date: sample end date's calendar day.
-                var deepByDay:  [Date: Double] = [:]
-                var remByDay:   [Date: Double] = [:]
-                var totalByDay: [Date: Double] = [:]
-                let cal = HealthDay.calendar
-                for s in samples {
-                    let day = cal.startOfDay(for: s.endDate)
-                    let minutes = s.endDate.timeIntervalSince(s.startDate) / 60.0
-                    switch s.value {
-                    case HKCategoryValueSleepAnalysis.asleepDeep.rawValue:
-                        deepByDay[day, default: 0] += minutes
-                        totalByDay[day, default: 0] += minutes
-                    case HKCategoryValueSleepAnalysis.asleepREM.rawValue:
-                        remByDay[day, default: 0] += minutes
-                        totalByDay[day, default: 0] += minutes
-                    case HKCategoryValueSleepAnalysis.asleepCore.rawValue,
-                         HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue:
-                        totalByDay[day, default: 0] += minutes
-                    default:
-                        break
-                    }
+                let byNight = Dictionary(grouping: rawSamples.filter { Self.isSleepRecord($0) }) {
+                    HealthDay.sleepDay(forSampleEnding: $0.endDate)
                 }
                 var out: [HMEntry] = []
-                for (day, m) in deepByDay  where m > 0 { out.append(HMEntry(date: day, metricType: "sleep_deep_minutes",  value: m)) }
-                for (day, m) in remByDay   where m > 0 { out.append(HMEntry(date: day, metricType: "sleep_rem_minutes",   value: m)) }
-                for (day, m) in totalByDay where m > 0 { out.append(HMEntry(date: day, metricType: "sleep_total_minutes", value: m)) }
+                for (night, samples) in byNight where night >= nights.first && night <= nights.last {
+                    let minutes = Self.priorityMergedStageMinutes(samples)
+                    if minutes.total > 0 { out.append(HMEntry(date: night, metricType: "sleep_total_minutes", value: minutes.total)) }
+                    if minutes.deep > 0 { out.append(HMEntry(date: night, metricType: "sleep_deep_minutes", value: minutes.deep)) }
+                    if minutes.rem > 0 { out.append(HMEntry(date: night, metricType: "sleep_rem_minutes", value: minutes.rem)) }
+                }
                 continuation.resume(returning: out)
             }
             store.execute(query)
         }
+    }
+
+    /// Asleep, deep and REM minutes for one night, each merged across writers by the same
+    /// priority rule as the total: a higher source's record (any stage, or awake) always wins
+    /// the time it covers, so a lower source can never add deep sleep the top one called REM.
+    static func priorityMergedStageMinutes(_ samples: [HKCategorySample]) -> (total: Double, deep: Double, rem: Double) {
+        let ranked = rankedSources(samples)
+        func minutes(_ counts: (HKCategorySample) -> Bool) -> Double {
+            let sources = ranked.map { group in
+                group.map { (start: $0.startDate, end: $0.endDate, asleep: counts($0)) }
+            }
+            return priorityMergedAsleepSeconds(sources: sources) / 60
+        }
+        return (
+            total: minutes { isAsleep($0) },
+            deep: minutes { $0.value == HKCategoryValueSleepAnalysis.asleepDeep.rawValue },
+            rem: minutes { $0.value == HKCategoryValueSleepAnalysis.asleepREM.rawValue }
+        )
     }
 }

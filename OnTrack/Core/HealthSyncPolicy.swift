@@ -54,6 +54,19 @@ nonisolated enum HealthDay {
         startOfDay(for: end.addingTimeInterval(TimeInterval((24 - sleepDayCutoverHour) * 3600)))
     }
 
+    /// The nights a calendar window touches, and the sample range that holds all of them.
+    /// A night keyed `D` runs from 6pm the day before to 6pm on `D`, so a window that starts
+    /// at midnight must reach back 6 hours, or the first night is cut in half and the
+    /// half overwrites the full figure already stored.
+    static func sleepNights(coveringFrom from: Date, to: Date) -> (first: Date, last: Date, queryStart: Date, queryEnd: Date) {
+        let first = sleepDay(forSampleEnding: from)
+        let last = sleepDay(forSampleEnding: max(from, to.addingTimeInterval(-1)))
+        let back = TimeInterval((24 - sleepDayCutoverHour) * 3600)
+        let queryStart = first.addingTimeInterval(-back)
+        let queryEnd = last.addingTimeInterval(TimeInterval(sleepDayCutoverHour * 3600))
+        return (first, last, queryStart, queryEnd)
+    }
+
     /// `yyyy-MM-dd` in Brisbane. Used for the sync gate and for day labels.
     static func dayString(for date: Date) -> String {
         let components = calendar.dateComponents([.year, .month, .day], from: date)

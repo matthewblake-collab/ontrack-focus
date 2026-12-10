@@ -167,4 +167,25 @@ final class SleepDurationTests: XCTestCase {
         let watch = [rec(0, 2), rec(2, 2.5, asleep: false), rec(2.5, 7)]
         XCTAssertEqual(HealthKitManager.priorityMergedAsleepSeconds(sources: [watch]), 6.5 * 3600, accuracy: 0.001)
     }
+
+    /// Stage minutes merge like the total: the Watch called 0-2 h REM, so the phone's deep
+    /// sleep over that time is dropped and only its 2-3 h counts as deep.
+    func testPriorityMerge_stageCannotOverrideTopSource() {
+        let watchDeep = [rec(0, 2, asleep: false)]   // REM on the Watch: covered, not deep
+        let phoneDeep = [rec(0, 3)]
+        XCTAssertEqual(HealthKitManager.priorityMergedAsleepSeconds(sources: [watchDeep, phoneDeep]), 1 * 3600, accuracy: 0.001)
+    }
+
+    /// A sync window starting at midnight must reach back to 6pm, or the night that
+    /// started before midnight is uploaded half-size over the full figure.
+    func testSleepNights_windowReachesBackToSixPm() {
+        let cal = HealthDay.calendar
+        let dec9 = cal.date(from: DateComponents(year: 2026, month: 12, day: 9))!
+        let dec11 = cal.date(from: DateComponents(year: 2026, month: 12, day: 11))!
+        let nights = HealthDay.sleepNights(coveringFrom: dec9, to: dec11)
+        XCTAssertEqual(nights.first, dec9)
+        XCTAssertEqual(nights.last, dec11)
+        XCTAssertEqual(nights.queryStart, dec9.addingTimeInterval(-6 * 3600))
+        XCTAssertEqual(nights.queryEnd, dec11.addingTimeInterval(18 * 3600))
+    }
 }
