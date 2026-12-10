@@ -189,3 +189,42 @@ nonisolated struct HeartRateStats: Equatable {
         }
     }
 }
+
+/// One minute of a workout, for the coloured minute-by-minute bars.
+nonisolated struct HeartRateMinuteBar: Identifiable, Equatable {
+    /// 0 for the first minute.
+    let minute: Int
+    /// The minute's average, nil when the strap sent nothing in it.
+    let bpm: Int?
+    let maxHeartRate: Int
+
+    var id: Int { minute }
+    var share: Double { bpm.map { Double($0) / Double(max(1, maxHeartRate)) } ?? 0 }
+    var zone: HeartRateZone? { bpm.map { HeartRateZone.zone(bpm: $0, maxHeartRate: maxHeartRate) } }
+}
+
+extension HeartRateStats {
+    /// Average share of max over the workout, as a whole percent ("Effort").
+    func effort(maxHeartRate: Int) -> Int? {
+        guard let average, maxHeartRate > 0 else { return nil }
+        return Int((Double(average) / Double(maxHeartRate) * 100).rounded())
+    }
+
+    /// One bar per minute from `start` to `end`, the last one being the minute in progress.
+    /// Each bar is the plain average of that minute's readings.
+    func minuteBars(from start: Date, to end: Date, maxHeartRate: Int) -> [HeartRateMinuteBar] {
+        let count = max(1, Int(end.timeIntervalSince(start) / 60) + 1)
+        var sums = [Int](repeating: 0, count: count)
+        var counts = [Int](repeating: 0, count: count)
+        for sample in samples {
+            let index = Int(sample.date.timeIntervalSince(start) / 60)
+            guard index >= 0, index < count else { continue }
+            sums[index] += sample.bpm
+            counts[index] += 1
+        }
+        return (0..<count).map { i in
+            let bpm = counts[i] > 0 ? Int((Double(sums[i]) / Double(counts[i])).rounded()) : nil
+            return HeartRateMinuteBar(minute: i, bpm: bpm, maxHeartRate: maxHeartRate)
+        }
+    }
+}

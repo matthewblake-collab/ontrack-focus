@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
 
-/// Live heart rate from a Bluetooth strap (Myzone or any standard strap), with training
+/// Live heart rate from a Bluetooth strap (Myzone, Polar, Garmin or any standard strap), with training
 /// zones and an optional recorded workout. Opened from the Wellbeing tab.
 struct LiveHeartRateView: View {
     @Environment(\.dismiss) private var dismiss
@@ -11,34 +11,45 @@ struct LiveHeartRateView: View {
     @State private var showSettings = false
     @State private var confirmEnd = false
     @State private var summary: HeartRateWorkoutSummary?
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    /// iPhone held sideways. iPad stays on the portrait layout, which fits it either way.
+    private var isLandscape: Bool { verticalSizeClass == .compact }
 
     var body: some View {
         ZStack(alignment: .top) {
             AuroraBackground()
 
-            VStack(spacing: 0) {
-                header
-                ScrollView {
-                    VStack(spacing: 16) {
-                        if monitor.isConnected {
-                            connectedContent
-                        } else {
-                            connectContent
+            if isLandscape && monitor.isConnected {
+                landscapeContent
+            } else {
+                VStack(spacing: 0) {
+                    header
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            if monitor.isConnected {
+                                connectedContent
+                            } else {
+                                connectContent
+                            }
                         }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 40)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 40)
+                    .scrollIndicators(.hidden)
                 }
-                .scrollIndicators(.hidden)
             }
         }
         .onAppear {
             monitor.activate()
             if !monitor.isConnected && monitor.rememberedStrapName == nil { monitor.startScan() }
+            // This screen may turn sideways; the rest of the app stays portrait.
+            OrientationLock.set(.allButUpsideDown)
         }
         .onDisappear {
             monitor.stopScan()
             UIApplication.shared.isIdleTimerDisabled = false
+            OrientationLock.set(.portrait, rotateTo: .portrait)
         }
         // Keep the screen on while training, so a glance at the phone shows the number.
         .onChange(of: session.isRecording, initial: true) { _, recording in
@@ -78,6 +89,11 @@ struct LiveHeartRateView: View {
                     .foregroundStyle(Aurora.text)
             }
             Spacer(minLength: 0)
+            if monitor.isConnected {
+                AuroraHeaderIcon(systemName: "rectangle.landscape.rotate", label: "Turn sideways") {
+                    OrientationLock.set(.landscape, rotateTo: .landscapeRight)
+                }
+            }
             AuroraHeaderIcon(systemName: "slider.horizontal.3", label: "Heart rate settings") {
                 showSettings = true
             }
@@ -110,7 +126,10 @@ struct LiveHeartRateView: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             VStack(spacing: 16) {
                 heroCard(now: context.date)
-                if session.isRecording { workoutStats(now: context.date) }
+                if session.isRecording {
+                    workoutStats(now: context.date)
+                    minuteCard(now: context.date, barHeight: 120, slots: 24)
+                }
             }
         }
 
@@ -141,7 +160,7 @@ struct LiveHeartRateView: View {
             .buttonStyle(.pressable)
         }
 
-        if session.recent.count > 3 { liveChart }
+        if !session.isRecording && session.recent.count > 3 { liveChart(height: 120) }
 
         zoneLadder
 
@@ -226,12 +245,36 @@ struct LiveHeartRateView: View {
     }
 
     private func workoutStats(now: Date) -> some View {
-        let elapsed = session.startedAt.map { now.timeIntervalSince($0) } ?? 0
-        return HStack(spacing: 10) {
-            statTile(value: Self.clock(elapsed), label: "Time")
-            statTile(value: session.stats.average.map(String.init) ?? "--", label: "Average")
-            statTile(value: session.stats.peak > 0 ? "\(session.stats.peak)" : "--", label: "Peak")
+        HStack(spacing: 10) {
+            ForEach(statValues(now: now), id: \.label) { stat in
+                statTile(value: stat.value, label: stat.label)
+            }
         }
+    }
+
+    private func statValues(now: Date) -> [(value: String, label: String)] {
+        let elapsed = session.startedAt.map { now.timeIntervalSince($0) } ?? 0
+        return [
+            (Self.clock(elapsed), "Time"),
+            (session.stats.effort(maxHeartRate: session.maxHeartRate).map { "\($0)%" } ?? "--", "Effort"),
+            (session.stats.average.map(String.init) ?? "--", "Average"),
+            (session.stats.peak > 0 ? "\(session.stats.peak)" : "--", "Peak")
+        ]
+    }
+
+    private func minuteCard(now: Date, barHeight: CGFloat, slots: Int) -> some View {
+        let bars = session.startedAt.map {
+            session.stats.minuteBars(from: $0, to: now, maxHeartRate: session.maxHeartRate)
+        } ?? []
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Every minute")
+                .scaledFont(size: 13, weight: .semibold)
+                .foregroundStyle(Aurora.textSecondary)
+            HeartRateMinuteBars(bars: bars, slots: slots, lastIsLive: true)
+                .frame(height: barHeight)
+        }
+        .padding(16)
+        .glass()
     }
 
     private func statTile(value: String, label: String) -> some View {
@@ -251,7 +294,7 @@ struct LiveHeartRateView: View {
         .glass(radius: Aurora.radiusTile)
     }
 
-    private var liveChart: some View {
+    private func liveChart(height: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Last 3 minutes")
                 .scaledFont(size: 13, weight: .semibold)
@@ -271,7 +314,7 @@ struct LiveHeartRateView: View {
                     AxisValueLabel().foregroundStyle(Aurora.textTertiary)
                 }
             }
-            .frame(height: 120)
+            .frame(height: height)
         }
         .padding(16)
         .glass()
@@ -329,6 +372,138 @@ struct LiveHeartRateView: View {
         .glass()
     }
 
+    // MARK: - Sideways (training display)
+
+    /// Phone on its side, on a stand or a bench: the number big enough to read from a
+    /// few metres, the stats beside it and the minutes along the bottom.
+    private var landscapeContent: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            VStack(spacing: 12) {
+                landscapeTopBar(now: context.date)
+                HStack(spacing: 14) {
+                    landscapeLive(now: context.date)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .glass(radius: Aurora.radiusHero, lifted: true)
+                    Group {
+                        if session.isRecording {
+                            let stats = statValues(now: context.date)
+                            Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+                                GridRow {
+                                    statTile(value: stats[0].value, label: stats[0].label)
+                                    statTile(value: stats[1].value, label: stats[1].label)
+                                }
+                                GridRow {
+                                    statTile(value: stats[2].value, label: stats[2].label)
+                                    statTile(value: stats[3].value, label: stats[3].label)
+                                }
+                            }
+                        } else {
+                            VStack(spacing: 10) {
+                                Button { session.start() } label: {
+                                    Label("Start workout", systemImage: "play.fill")
+                                        .scaledFont(size: 17, weight: .semibold)
+                                        .foregroundStyle(Aurora.accentInk)
+                                        .frame(maxWidth: .infinity, minHeight: 54)
+                                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Aurora.accent))
+                                }
+                                .buttonStyle(.pressable)
+                                .sensoryFeedback(.start, trigger: session.isRecording)
+                                Text("Start one to see every minute in colour.")
+                                    .scaledFont(size: 13)
+                                    .foregroundStyle(Aurora.textTertiary)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .frame(maxHeight: .infinity)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .frame(maxHeight: .infinity)
+
+                if session.isRecording {
+                    minuteCard(now: context.date, barHeight: 96, slots: 40)
+                } else if session.recent.count > 3 {
+                    liveChart(height: 80)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 4)
+        }
+    }
+
+    private func landscapeTopBar(now: Date) -> some View {
+        HStack(spacing: 10) {
+            Text(statusLine)
+                .scaledFont(size: 13, weight: .semibold)
+                .foregroundStyle(Aurora.textSecondary)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            if session.isRecording {
+                Button { confirmEnd = true } label: {
+                    Text("End workout")
+                        .scaledFont(size: 15, weight: .semibold)
+                        .foregroundStyle(Aurora.text)
+                        .padding(.horizontal, 16)
+                        .frame(height: 40)
+                        .glass(radius: 20)
+                }
+                .buttonStyle(.pressable)
+            }
+            AuroraHeaderIcon(systemName: "rectangle.portrait.rotate", label: "Turn upright") {
+                OrientationLock.set(.allButUpsideDown, rotateTo: .portrait)
+            }
+            AuroraHeaderIcon(systemName: "xmark", label: "Close") { dismiss() }
+        }
+    }
+
+    private func landscapeLive(now: Date) -> some View {
+        let bpm = monitor.liveBPM(now: now)
+        let zone = bpm.map { HeartRateZone.zone(bpm: $0, maxHeartRate: session.maxHeartRate) }
+        let share = bpm.map { Double($0) / Double(session.maxHeartRate) } ?? 0
+        return HStack(spacing: 18) {
+            ZStack {
+                AuroraRing(progress: share, lineWidth: 12, color: zone?.color ?? Color.white.opacity(0.3))
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 34, weight: .bold))
+                    .foregroundStyle(zone?.color ?? Aurora.textTertiary)
+                    .symbolEffect(.pulse, options: .repeating, isActive: bpm != nil)
+            }
+            .frame(width: 104, height: 104)
+
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(bpm.map(String.init) ?? "--")
+                        .font(.system(size: 96, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                        .foregroundStyle(Aurora.text)
+                        .animation(.snappy(duration: 0.25), value: bpm)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text("bpm")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(Aurora.textSecondary)
+                }
+                if let zone, let bpm {
+                    Text(zone == .rest ? "Resting" : "\(zone.shortLabel) · \(zone.name)")
+                        .scaledFont(size: 20, weight: .bold)
+                        .foregroundStyle(Aurora.text)
+                    Text("\(Int((Double(bpm) / Double(session.maxHeartRate) * 100).rounded()))% of your max")
+                        .scaledFont(size: 14)
+                        .foregroundStyle(Aurora.textSecondary)
+                } else {
+                    Text(monitor.hasSkinContact ? "Waiting for a reading…" : "No skin contact")
+                        .scaledFont(size: 16)
+                        .foregroundStyle(Aurora.textSecondary)
+                }
+            }
+        }
+        .padding(.horizontal, 18)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(bpm.map { "\($0) beats per minute, \(zone?.name ?? "")" } ?? "No heart rate reading")
+    }
+
     // MARK: - Not connected
 
     @ViewBuilder
@@ -356,12 +531,13 @@ struct LiveHeartRateView: View {
     private var strapList: some View {
         VStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Put your belt on")
+                Text("Put your strap on")
                     .scaledFont(size: 20, weight: .bold)
                     .foregroundStyle(Aurora.text)
-                tip("1", "Wet the sensor pads and do the belt up snugly under your chest.")
-                tip("2", "Close the Myzone app or disconnect it there. An MZ-1 or MZ-3 talks to one app at a time; an MZ-Switch can talk to both.")
-                tip("3", "Pick your belt below once it shows up.")
+                tip("1", "Wet the sensor pads and do the strap up snugly under your chest.")
+                tip("2", "Close the strap's own app (Myzone, Polar Beat, Garmin Connect) if it is using it. An MZ-1 or MZ-3 talks to one app at a time.")
+                tip("3", "Garmin watch instead of a strap: turn on Broadcast Heart Rate on the watch.")
+                tip("4", "Pick it below once it shows up.")
             }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -381,7 +557,7 @@ struct LiveHeartRateView: View {
             .padding(.horizontal, 4)
 
             if monitor.straps.isEmpty {
-                Text(monitorIsScanning ? "Looking… Make sure the belt is on and the light is flashing." : "No straps found yet.")
+                Text(monitorIsScanning ? "Looking… Make sure the strap is on and awake." : "No straps found yet.")
                     .scaledFont(size: 14)
                     .foregroundStyle(Aurora.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 64)
@@ -395,7 +571,7 @@ struct LiveHeartRateView: View {
                                 Text(strap.name)
                                     .scaledFont(size: 17, weight: .semibold)
                                     .foregroundStyle(Aurora.text)
-                                Text(strap.isMyzone ? "Myzone belt" : "Heart rate strap")
+                                Text(strap.kind)
                                     .scaledFont(size: 13)
                                     .foregroundStyle(Aurora.textSecondary)
                             }
@@ -428,7 +604,7 @@ struct LiveHeartRateView: View {
             Text("Looking for \(name)")
                 .scaledFont(size: 20, weight: .bold)
                 .foregroundStyle(Aurora.text)
-            Text("Put the belt on and wet the pads. If the Myzone app is open, close it so OnTrack can connect.")
+            Text("Put the strap on and wet the pads. If its own app (Myzone, Polar, Garmin) is open, close it so OnTrack can connect.")
                 .scaledFont(size: 14)
                 .foregroundStyle(Aurora.textSecondary)
                 .multilineTextAlignment(.center)

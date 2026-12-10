@@ -31,7 +31,32 @@ final class HeartRateMonitor: NSObject {
         let id: UUID
         let name: String
         var rssi: Int
-        var isMyzone: Bool { name.localizedCaseInsensitiveContains("mz") || name.localizedCaseInsensitiveContains("myzone") }
+        var isMyzone: Bool { brand == "Myzone" }
+        var brand: String? { HeartRateMonitor.brand(forName: name) }
+        /// "Myzone belt", "Polar strap" and so on, for the strap list.
+        var kind: String {
+            switch brand {
+            case "Myzone": return "Myzone belt"
+            case "Polar": return "Polar"
+            case "Garmin": return "Garmin"
+            case "Wahoo": return "Wahoo strap"
+            default: return "Heart rate strap"
+            }
+        }
+    }
+
+    /// Guesses the maker from the advertised name. All of them send the same standard heart
+    /// rate signal, so this only labels the list and the saved workout.
+    /// Polar: "Polar H10 1A2B3C4D", "Polar Verity Sense". Garmin: "HRM-Pro:123456", or a watch
+    /// with Broadcast Heart Rate on ("Forerunner 265"). Myzone: "MZ-3", "MZ-Switch".
+    nonisolated static func brand(forName name: String) -> String? {
+        let lower = name.lowercased()
+        if lower.hasPrefix("mz") || lower.contains("myzone") { return "Myzone" }
+        if lower.contains("polar") { return "Polar" }
+        let garmin = ["garmin", "hrm", "forerunner", "fenix", "fēnix", "epix", "venu", "vivoactive", "instinct", "enduro"]
+        if garmin.contains(where: lower.contains) { return "Garmin" }
+        if lower.contains("tickr") || lower.contains("wahoo") { return "Wahoo" }
+        return nil
     }
 
     private(set) var status: Status = .idle
@@ -196,7 +221,7 @@ final class HeartRateMonitor: NSObject {
             straps.append(Strap(id: p.identifier, name: name, rssi: rssi))
         }
         // Myzone first, then strongest signal.
-        straps.sort { ($0.isMyzone ? 1 : 0, $0.rssi) > ($1.isMyzone ? 1 : 0, $1.rssi) }
+        straps.sort { ($0.brand != nil ? 1 : 0, $0.rssi) > ($1.brand != nil ? 1 : 0, $1.rssi) }
     }
 
     private func updateStatusForState() {

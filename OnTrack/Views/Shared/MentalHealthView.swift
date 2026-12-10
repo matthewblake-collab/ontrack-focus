@@ -288,7 +288,7 @@ struct MentalHealthView: View {
     private var heartRateSubtitle: String {
         if HeartRateSession.shared.isRecording { return "Workout running" }
         if heartRate.isConnected, let bpm = heartRate.liveBPM() { return "Live now · \(bpm) bpm" }
-        return "Myzone belt or any Bluetooth strap"
+        return "Myzone, Polar, Garmin or any Bluetooth strap"
     }
 
     // MARK: - Breathwork Card

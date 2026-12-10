@@ -1,5 +1,4 @@
 import SwiftUI
-import Charts
 import HealthKit
 
 /// Shown when a workout ends: time, average, peak, minutes in each zone and the whole
@@ -27,6 +26,7 @@ struct HeartRateSummaryView: View {
 
                 HStack(spacing: 10) {
                     tile(LiveHeartRateView.clock(summary.duration), "Time")
+                    tile(summary.stats.effort(maxHeartRate: summary.maxHeartRate).map { "\($0)%" } ?? "--", "Effort")
                     tile(summary.stats.average.map(String.init) ?? "--", "Average")
                     tile(summary.stats.peak > 0 ? "\(summary.stats.peak)" : "--", "Peak")
                 }
@@ -59,30 +59,14 @@ struct HeartRateSummaryView: View {
     }
 
     private var chart: some View {
-        // About 90 points whatever the length, never finer than 3 s.
-        let buckets = summary.stats.bucketed(every: max(3, summary.duration / 90))
-        let values = buckets.map(\.bpm)
-        let low = max(30, (values.min() ?? 60) - 8)
-        let high = max(low + 20, (values.max() ?? 160) + 8)
-        return Chart(buckets, id: \.start) { bucket in
-            LineMark(x: .value("Time", bucket.start), y: .value("bpm", bucket.bpm))
-                .interpolationMethod(.monotone)
-                .foregroundStyle(Aurora.text.opacity(0.9))
-                .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
+        let bars = summary.stats.minuteBars(from: summary.start, to: summary.end, maxHeartRate: summary.maxHeartRate)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Every minute")
+                .scaledFont(size: 13, weight: .semibold)
+                .foregroundStyle(Aurora.textSecondary)
+            HeartRateMinuteBars(bars: bars, slots: 24)
+                .frame(height: 140)
         }
-        .chartYScale(domain: low...high)
-        .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisValueLabel(format: .dateTime.hour().minute()).foregroundStyle(Aurora.textTertiary)
-            }
-        }
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { _ in
-                AxisGridLine().foregroundStyle(Color.white.opacity(0.08))
-                AxisValueLabel().foregroundStyle(Aurora.textTertiary)
-            }
-        }
-        .frame(height: 150)
         .padding(16)
         .glass()
     }
@@ -265,7 +249,7 @@ struct HeartRateSettingsView: View {
                             AuroraRowLabel(title: "Disconnect \(name)", systemImage: "xmark.circle", destructive: true)
                         }
                     } footer: {
-                        Text("Lets go of the belt so the Myzone app can use it. OnTrack will ask you to pick a strap next time.")
+                        Text("Lets go of the strap so another app (Myzone, Polar, Garmin) can use it. OnTrack will ask you to pick a strap next time.")
                     }
                     .listRowBackground(Aurora.glassFill)
                 }

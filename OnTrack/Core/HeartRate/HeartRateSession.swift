@@ -173,8 +173,8 @@ enum HeartRateHealthWriter {
         try await store.requestAuthorization(toShare: [workoutType, heartRateType], read: [])
         guard store.authorizationStatus(for: workoutType) == .sharingAuthorized else { throw SaveError.notAllowed }
 
-        let isMyzone = summary.strapName.map { $0.localizedCaseInsensitiveContains("mz") } ?? false
-        let device = HKDevice(name: summary.strapName, manufacturer: isMyzone ? "Myzone" : nil, model: nil,
+        let maker = summary.strapName.flatMap(HeartRateMonitor.brand(forName:))
+        let device = HKDevice(name: summary.strapName, manufacturer: maker, model: nil,
                               hardwareVersion: nil, firmwareVersion: nil, softwareVersion: nil,
                               localIdentifier: nil, udiDeviceIdentifier: nil)
 

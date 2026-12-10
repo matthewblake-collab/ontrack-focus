@@ -52,6 +52,11 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
+    /// Portrait on iPhone except screens that unlock more (see `OrientationLock`).
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        OrientationLock.mask
+    }
+
     func applicationDidBecomeActive(_ application: UIApplication) {
         // This is the correct place to request notification permission.
         // The window is guaranteed to be ready here, so the system dialog will appear.

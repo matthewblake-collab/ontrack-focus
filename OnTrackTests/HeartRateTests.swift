@@ -96,3 +96,40 @@ private func XCTAssertEqual(_ a: [Double], _ b: [Double], accuracy: Double, file
     XCTAssertEqual(a.count, b.count, file: file, line: line)
     for (x, y) in zip(a, b) { XCTAssertEqual(x, y, accuracy: accuracy, file: file, line: line) }
 }
+
+final class HeartRateMinuteBarTests: XCTestCase {
+    func testMinuteBars_averageEachMinuteAndKeepGaps() {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        var stats = HeartRateStats()
+        // Minute 0: 110 and 130 (120 is 63% of 190, Easy). Minute 1: nothing. Minute 2: 171 (max zone for 190).
+        stats.add(HeartRateSample(date: start.addingTimeInterval(10), bpm: 110), maxHeartRate: 190)
+        stats.add(HeartRateSample(date: start.addingTimeInterval(20), bpm: 130), maxHeartRate: 190)
+        stats.add(HeartRateSample(date: start.addingTimeInterval(130), bpm: 171), maxHeartRate: 190)
+        let bars = stats.minuteBars(from: start, to: start.addingTimeInterval(150), maxHeartRate: 190)
+        XCTAssertEqual(bars.count, 3)
+        XCTAssertEqual(bars[0].bpm, 120)
+        XCTAssertEqual(bars[0].zone, .easy)
+        XCTAssertNil(bars[1].bpm)
+        XCTAssertEqual(bars[2].zone, .max)
+    }
+
+    func testEffort_isAverageShareOfMax() {
+        var stats = HeartRateStats()
+        let start = Date()
+        stats.add(HeartRateSample(date: start, bpm: 133), maxHeartRate: 190)
+        stats.add(HeartRateSample(date: start.addingTimeInterval(1), bpm: 133), maxHeartRate: 190)
+        XCTAssertEqual(stats.effort(maxHeartRate: 190), 70)
+    }
+}
+
+final class HeartRateBrandTests: XCTestCase {
+    func testBrandFromAdvertisedName() {
+        XCTAssertEqual(HeartRateMonitor.brand(forName: "MZ-Switch"), "Myzone")
+        XCTAssertEqual(HeartRateMonitor.brand(forName: "MZ-3 12345"), "Myzone")
+        XCTAssertEqual(HeartRateMonitor.brand(forName: "Polar H10 1A2B3C4D"), "Polar")
+        XCTAssertEqual(HeartRateMonitor.brand(forName: "HRM-Pro:123456"), "Garmin")
+        XCTAssertEqual(HeartRateMonitor.brand(forName: "Forerunner 265"), "Garmin")
+        XCTAssertEqual(HeartRateMonitor.brand(forName: "TICKR 1234"), "Wahoo")
+        XCTAssertNil(HeartRateMonitor.brand(forName: "Some Strap"))
+    }
+}
