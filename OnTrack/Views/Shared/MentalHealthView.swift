@@ -85,7 +85,7 @@ struct MentalHealthView: View {
                                          subtitle: "Mood, sleep and energy over time") { showTrends = true }
                             wellbeingRow(icon: "chart.line.uptrend.xyaxis", title: "My progress",
                                          subtitle: "Sessions, habits and supplements") { showProgress = true }
-                            wellbeingRow(icon: "heart.text.square", title: "Live heart rate",
+                            wellbeingRow(icon: "waveform.path.ecg", title: "Live heart rate",
                                          subtitle: heartRateSubtitle) { showHeartRate = true }
                             if isCycleTrackerEnabled {
                                 wellbeingRow(icon: "circle.dashed", title: "Cycle tracker",

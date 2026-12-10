@@ -54,7 +54,11 @@ struct LiveHeartRateView: View {
                 .interactiveDismissDisabled()
         }
         .confirmationDialog("End this workout?", isPresented: $confirmEnd, titleVisibility: .visible) {
-            Button("End and see summary") { summary = session.finish() }
+            Button("End and see summary") {
+                let finished = session.finish()
+                // Presenting a sheet while the dialog is still closing can silently fail.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { summary = finished }
+            }
             Button("Discard workout", role: .destructive) { session.discard() }
             Button("Keep going", role: .cancel) {}
         }
@@ -112,6 +116,29 @@ struct LiveHeartRateView: View {
 
         if let raised = session.raisedMaxTo {
             noteCard(icon: "arrow.up.heart", text: "Your max heart rate went up to \(raised) bpm, so your zones moved with it.")
+        }
+
+        if !session.isRecording, summary == nil, let last = session.lastSummary {
+            Button { summary = last } label: {
+                HStack(spacing: 12) {
+                    AuroraIconTile(systemName: "flag.checkered")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Last workout not saved")
+                            .scaledFont(size: 16, weight: .semibold)
+                            .foregroundStyle(Aurora.text)
+                        Text("\(Self.clock(last.duration)) · average \(last.stats.average.map(String.init) ?? "--") bpm")
+                            .scaledFont(size: 13)
+                            .foregroundStyle(Aurora.textSecondary)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Aurora.textTertiary)
+                }
+                .padding(12)
+                .glass()
+            }
+            .buttonStyle(.pressable)
         }
 
         if session.recent.count > 3 { liveChart }
@@ -232,7 +259,8 @@ struct LiveHeartRateView: View {
             Chart(session.recent, id: \.date) { sample in
                 LineMark(x: .value("Time", sample.date), y: .value("bpm", sample.bpm))
                     .interpolationMethod(.monotone)
-                    .foregroundStyle(HeartRateZone.zone(bpm: sample.bpm, maxHeartRate: session.maxHeartRate).color)
+                    // One series takes one colour, so the line is white; the ring carries the zone.
+                    .foregroundStyle(Aurora.text.opacity(0.9))
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
             }
             .chartXAxis(.hidden)

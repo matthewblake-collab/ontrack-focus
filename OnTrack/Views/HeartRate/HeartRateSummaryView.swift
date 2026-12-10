@@ -59,13 +59,18 @@ struct HeartRateSummaryView: View {
     }
 
     private var chart: some View {
-        let buckets = summary.stats.bucketed(every: 10)
+        // About 90 points whatever the length, never finer than 3 s.
+        let buckets = summary.stats.bucketed(every: max(3, summary.duration / 90))
+        let values = buckets.map(\.bpm)
+        let low = max(30, (values.min() ?? 60) - 8)
+        let high = max(low + 20, (values.max() ?? 160) + 8)
         return Chart(buckets, id: \.start) { bucket in
             LineMark(x: .value("Time", bucket.start), y: .value("bpm", bucket.bpm))
                 .interpolationMethod(.monotone)
-                .foregroundStyle(HeartRateZone.zone(bpm: Int(bucket.bpm), maxHeartRate: summary.maxHeartRate).color)
+                .foregroundStyle(Aurora.text.opacity(0.9))
                 .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
         }
+        .chartYScale(domain: low...high)
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
                 AxisValueLabel(format: .dateTime.hour().minute()).foregroundStyle(Aurora.textTertiary)
@@ -182,7 +187,10 @@ struct HeartRateSummaryView: View {
             .disabled(saving)
         }
 
-        Button(saved ? "Done" : "Close without saving") { dismiss() }
+        Button(saved ? "Done" : "Close without saving") {
+            HeartRateSession.shared.lastSummary = nil
+            dismiss()
+        }
             .scaledFont(size: 16, weight: .semibold)
             .foregroundStyle(saved ? Aurora.text : Aurora.textSecondary)
             .frame(maxWidth: .infinity, minHeight: 44)
@@ -194,6 +202,7 @@ struct HeartRateSummaryView: View {
         do {
             try await HeartRateHealthWriter.save(summary, as: activity)
             saved = true
+            HeartRateSession.shared.lastSummary = nil
         } catch {
             errorMessage = (error as? LocalizedError)?.errorDescription ?? "Couldn't save to Apple Health. Try again."
         }

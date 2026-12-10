@@ -28,6 +28,9 @@ final class HeartRateSession {
     private(set) var stats = HeartRateStats()
     /// Set when a reading above the stored max raised it, so the screen can say so.
     private(set) var raisedMaxTo: Int?
+    /// The workout just finished, kept until the person saves or closes it, so a summary
+    /// that fails to open can be opened again and a workout is never lost.
+    var lastSummary: HeartRateWorkoutSummary?
     /// The last few minutes of readings, recording or not, for the live chart.
     private(set) var recent: [HeartRateSample] = []
     static let recentWindow: TimeInterval = 180
@@ -88,7 +91,9 @@ final class HeartRateSession {
         let summary = HeartRateWorkoutSummary(start: startedAt, end: Date(), stats: stats,
                                               maxHeartRate: maxHeartRate, strapName: monitor.connectedName)
         self.startedAt = nil
-        return summary.stats.samples.isEmpty ? nil : summary
+        guard !summary.stats.samples.isEmpty else { return nil }
+        lastSummary = summary
+        return summary
     }
 
     func discard() {
