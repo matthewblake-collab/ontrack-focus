@@ -112,10 +112,23 @@ final class SupplementViewModel: ObservableObject {
         }
     }
 
+    // Home ticks a supplement on or off at once, then saves. A failed save undoes the tick.
+
     func logSupplement(_ supplement: Supplement, date: Date, userId: UUID) async {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
         let ds = formatter.string(from: date)
+        let placeholder = SupplementLog(id: UUID(), supplementId: supplement.id, userId: userId,
+                                        taken: true, takenAt: ds, createdAt: Date())
+        let previous: SupplementLog? = await MainActor.run {
+            let old = supplementLogs.first { $0.supplementId == supplement.id && $0.takenAt == ds }
+            if let idx = supplementLogs.firstIndex(where: { $0.supplementId == supplement.id && $0.takenAt == ds }) {
+                supplementLogs[idx].taken = true
+            } else {
+                supplementLogs.append(placeholder)
+            }
+            return old
+        }
         do {
             let inserted: SupplementLog = try await supabase
                 .from("supplement_logs")
@@ -129,15 +142,21 @@ final class SupplementViewModel: ObservableObject {
                 .single()
                 .execute()
                 .value
-            if let idx = supplementLogs.firstIndex(where: { $0.supplementId == supplement.id && $0.takenAt == ds }) {
-                supplementLogs[idx] = inserted
-            } else {
-                supplementLogs.append(inserted)
+            await MainActor.run {
+                if let idx = supplementLogs.firstIndex(where: { $0.supplementId == supplement.id && $0.takenAt == ds }) {
+                    supplementLogs[idx] = inserted
+                } else {
+                    supplementLogs.append(inserted)
+                }
             }
             await deductStock(supplement: supplement)
             NotificationCenter.default.post(name: .readinessShouldRefresh, object: nil, userInfo: ["userId": userId])
         } catch {
-            errorMessage = error.localizedDescription
+            await MainActor.run {
+                supplementLogs.removeAll { $0.supplementId == supplement.id && $0.takenAt == ds }
+                if let previous { supplementLogs.append(previous) }
+                errorMessage = error.localizedDescription
+            }
             SentrySDK.capture(error: error)
         }
     }
@@ -146,16 +165,25 @@ final class SupplementViewModel: ObservableObject {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
         let ds = formatter.string(from: date)
-        guard let existing = supplementLogs.first(where: { $0.supplementId == supplement.id && $0.takenAt == ds }) else { return }
+        let existing: SupplementLog? = await MainActor.run {
+            guard let found = supplementLogs.first(where: { $0.supplementId == supplement.id && $0.takenAt == ds }) else { return nil }
+            supplementLogs.removeAll { $0.id == found.id }
+            return found
+        }
+        guard let existing else { return }
         do {
             try await supabase
                 .from("supplement_logs")
                 .delete()
-                .eq("id", value: existing.id.uuidString)
+                .eq("supplement_id", value: supplement.id.uuidString)
+                .eq("user_id", value: userId.uuidString)
+                .eq("taken_at", value: ds)
                 .execute()
-            supplementLogs.removeAll { $0.id == existing.id }
         } catch {
-            errorMessage = error.localizedDescription
+            await MainActor.run {
+                supplementLogs.append(existing)
+                errorMessage = error.localizedDescription
+            }
             SentrySDK.capture(error: error)
         }
     }

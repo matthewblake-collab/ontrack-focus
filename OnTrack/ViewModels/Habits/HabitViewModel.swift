@@ -384,26 +384,39 @@ class HabitViewModel: ObservableObject {
         }
     }
 
+    // Counted habits (target above 1) change on screen at once, then save. A failed save puts
+    // the old count back, so the screen never shows a count the server does not have.
+
     func incrementHabit(_ habit: Habit, on date: Date, userId: UUID) async {
         let ds = dateString(date)
         if let existing = logForHabit(habit, on: date, userId: userId) {
+            guard !(await MainActor.run { pendingToggles.contains(habit.id) }) else { return }
             let newCount = existing.count + 1
+            await setCount(existing.id, to: newCount)
             do {
                 try await supabase
                     .from("habit_logs")
                     .update(["count": newCount])
                     .eq("id", value: existing.id.uuidString)
                     .execute()
-                await MainActor.run {
-                    if let idx = self.logs.firstIndex(where: { $0.id == existing.id }) {
-                        self.logs[idx].count = newCount
-                    }
-                }
             } catch {
+                await setCount(existing.id, to: existing.count)
                 await MainActor.run { errorMessage = error.localizedDescription }
             }
         } else {
+            // A new row: hold further taps on this habit until the server gives the real id.
+            let started: Bool = await MainActor.run {
+                guard !pendingToggles.contains(habit.id) else { return false }
+                pendingToggles.insert(habit.id)
+                return true
+            }
+            guard started else { return }
+            defer { Task { @MainActor in self.pendingToggles.remove(habit.id) } }
+
             let newLog = NewHabitLog(habitId: habit.id, userId: userId, loggedDate: ds, count: 1)
+            let placeholder = HabitLog(id: UUID(), habitId: habit.id, userId: userId,
+                                       loggedDate: ds, count: 1, createdAt: Date(), habit: nil)
+            await MainActor.run { self.logs.append(placeholder) }
             do {
                 let inserted: HabitLog = try await supabase
                     .from("habit_logs")
@@ -412,43 +425,59 @@ class HabitViewModel: ObservableObject {
                     .single()
                     .execute()
                     .value
-                await MainActor.run { self.logs.append(inserted) }
+                await MainActor.run {
+                    if let idx = self.logs.firstIndex(where: { $0.id == placeholder.id }) {
+                        self.logs[idx] = inserted
+                    } else {
+                        self.logs.append(inserted)
+                    }
+                }
             } catch {
-                await MainActor.run { errorMessage = error.localizedDescription }
+                await MainActor.run {
+                    self.logs.removeAll { $0.id == placeholder.id }
+                    errorMessage = error.localizedDescription
+                }
             }
         }
     }
 
     func decrementHabit(_ habit: Habit, on date: Date, userId: UUID) async {
         guard let existing = logForHabit(habit, on: date, userId: userId) else { return }
+        guard !(await MainActor.run { pendingToggles.contains(habit.id) }) else { return }
         if existing.count <= 1 {
+            await MainActor.run { self.logs.removeAll { $0.id == existing.id } }
             do {
                 try await supabase
                     .from("habit_logs")
                     .delete()
                     .eq("id", value: existing.id.uuidString)
                     .execute()
-                await MainActor.run {
-                    self.logs.removeAll { $0.id == existing.id }
-                }
             } catch {
-                await MainActor.run { errorMessage = error.localizedDescription }
+                await MainActor.run {
+                    self.logs.append(existing)
+                    errorMessage = error.localizedDescription
+                }
             }
         } else {
             let newCount = existing.count - 1
+            await setCount(existing.id, to: newCount)
             do {
                 try await supabase
                     .from("habit_logs")
                     .update(["count": newCount])
                     .eq("id", value: existing.id.uuidString)
                     .execute()
-                await MainActor.run {
-                    if let idx = self.logs.firstIndex(where: { $0.id == existing.id }) {
-                        self.logs[idx].count = newCount
-                    }
-                }
             } catch {
+                await setCount(existing.id, to: existing.count)
                 await MainActor.run { errorMessage = error.localizedDescription }
+            }
+        }
+    }
+
+    private func setCount(_ logId: UUID, to count: Int) async {
+        await MainActor.run {
+            if let idx = self.logs.firstIndex(where: { $0.id == logId }) {
+                self.logs[idx].count = count
             }
         }
     }
