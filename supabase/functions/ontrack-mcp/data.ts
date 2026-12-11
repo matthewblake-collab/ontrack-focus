@@ -7,7 +7,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
-  addDays, clockLabel, dayBoundsUtc, isDateString, isHabitDue, localDate,
+  addDays, clockLabel, dayBoundsUtc, isDateString, isHabitDue, isSupplementDue, localDate,
   localLabel, parseStart, scheduleLabel, WEEKDAY_NAMES,
 } from './dates.ts'
 
@@ -45,11 +45,12 @@ interface SessionRow {
   group_id: string | null
   created_by: string | null
   session_type: string | null
+  location?: string | null
   groups?: { name: string } | null
 }
 
 const HABIT_COLS = 'id,name,frequency,days_of_week,target_count,target_date,group_id,created_by,is_archived'
-const SESSION_COLS = 'id,title,description,proposed_at,status,group_id,created_by,session_type,groups(name)'
+const SESSION_COLS = 'id,title,description,proposed_at,status,group_id,created_by,session_type,location,groups(name)'
 
 function check(res: { data: unknown; error: { message: string } | null }, what: string): unknown {
   if (res.error) throw new UserFacingError(`OnTrack could not ${what}: ${res.error.message}`)
@@ -229,8 +230,12 @@ export interface SessionView {
   when: string | null
   status: string
   kind: 'focus' | 'personal' | 'group'
+  type: string | null
   group: string | null
+  group_id: string | null
+  booked_by_you: boolean
   running: boolean
+  location: string | null
   notes: string | null
 }
 
@@ -246,25 +251,73 @@ function sessionView(ctx: Ctx, s: SessionRow): SessionView {
     when: s.proposed_at ? localLabel(new Date(s.proposed_at), ctx.tz) : null,
     status: s.status,
     kind: s.group_id ? 'group' : s.session_type === FOCUS_TYPE ? 'focus' : 'personal',
+    type: s.session_type,
     group: s.groups?.name ?? null,
+    group_id: s.group_id,
+    booked_by_you: s.created_by === ctx.userId,
     running: isRunning(s),
+    location: s.location ?? null,
     notes: s.description,
   }
 }
 
-export async function listSessions(ctx: Ctx, args: { days?: number; include_group?: boolean }) {
-  const days = Math.min(Math.max(args.days ?? 7, 1), 60)
-  const now = ctx.now()
-  const today = localDate(now, ctx.tz)
-  const start = dayBoundsUtc(today, ctx.tz).start
-  const end = dayBoundsUtc(addDays(today, days - 1), ctx.tz).end
+export async function listSessions(ctx: Ctx, args: { start_date?: string; days?: number; group?: string; include_group?: boolean }) {
+  const days = Math.min(Math.max(args.days ?? 7, 1), 92)
+  const from = resolveDate(ctx, args.start_date)
+  const start = dayBoundsUtc(from, ctx.tz).start
+  const end = dayBoundsUtc(addDays(from, days - 1), ctx.tz).end
   let q = ctx.db.from('sessions').select(SESSION_COLS)
     .neq('status', 'cancelled')
     .gte('proposed_at', start.toISOString())
     .lt('proposed_at', end.toISOString())
-  if (args.include_group === false) q = q.is('group_id', null).eq('created_by', ctx.userId)
-  const rows = check(await q.order('proposed_at', { ascending: true }).limit(100), 'load your sessions') as SessionRow[]
-  return { from: today, days, timezone: ctx.tz, sessions: (rows ?? []).map(s => sessionView(ctx, s)) }
+  let groupName: string | null = null
+  if (args.group) {
+    const g = await resolveGroup(ctx, args.group)
+    groupName = g.name
+    q = q.eq('group_id', g.id)
+  } else if (args.include_group === false) {
+    q = q.is('group_id', null).eq('created_by', ctx.userId)
+  }
+  const rows = check(await q.order('proposed_at', { ascending: true }).limit(300), 'load your sessions') as SessionRow[]
+  // Sessions friends shared with you are visible under RLS too; only list your own and your groups'.
+  const mine = await myGroupIds(ctx)
+  const shown = (rows ?? []).filter(s => s.group_id ? mine.has(s.group_id) : s.created_by === ctx.userId)
+  return { from, days, timezone: ctx.tz, group: groupName, sessions: shown.map(s => sessionView(ctx, s)) }
+}
+
+// ---------------------------------------------------------------------------
+// Groups
+// ---------------------------------------------------------------------------
+
+interface GroupRef { id: string; name: string }
+
+async function myGroups(ctx: Ctx): Promise<GroupRef[]> {
+  const rows = check(
+    await ctx.db.from('group_members').select('group_id,groups(name)').eq('user_id', ctx.userId),
+    'load your groups',
+  ) as { group_id: string; groups: { name: string } | null }[]
+  return (rows ?? []).map(r => ({ id: r.group_id, name: r.groups?.name ?? 'Group' }))
+}
+
+async function myGroupIds(ctx: Ctx): Promise<Set<string>> {
+  return new Set((await myGroups(ctx)).map(g => g.id))
+}
+
+export async function listGroups(ctx: Ctx, _args: unknown) {
+  return { groups: await myGroups(ctx) }
+}
+
+async function resolveGroup(ctx: Ctx, ref: string): Promise<GroupRef> {
+  const groups = await myGroups(ctx)
+  const wanted = ref.trim().toLowerCase()
+  const byId = groups.find(g => g.id.toLowerCase() === wanted)
+  if (byId) return byId
+  const exact = groups.filter(g => g.name.trim().toLowerCase() === wanted)
+  if (exact.length === 1) return exact[0]
+  const partial = exact.length > 1 ? exact : groups.filter(g => g.name.toLowerCase().includes(wanted))
+  if (partial.length === 1) return partial[0]
+  if (partial.length === 0) throw new UserFacingError(`You are not in a group matching "${ref}". Use list_groups.`)
+  throw new UserFacingError(`"${ref}" matches ${partial.length} groups: ${partial.map(g => `${g.name} (${g.id})`).join('; ')}. Use the group id.`)
 }
 
 async function runningFocus(ctx: Ctx): Promise<SessionRow | null> {
@@ -364,45 +417,240 @@ export async function stopFocus(ctx: Ctx, args: { session_id?: string; abandon?:
   return { stopped: sessionView(ctx, updated), minutes }
 }
 
-export async function scheduleFocus(ctx: Ctx, args: { start: string; title?: string; minutes?: number }) {
-  const minutes = checkMinutes(args.minutes)
+/** The session types the app offers, plus focus. */
+export const SESSION_TYPES = ['focus', 'Weights', 'Cardio', 'Hybrid', 'Hike', 'Sports Training', 'Swim', 'Yoga', 'Cycling', 'Run', 'Other'] as const
+const CLASH_WINDOW_MS = 60 * 60_000
+
+function parseWhen(ctx: Ctx, input: string): Date {
   let when: Date
   try {
-    when = parseStart(args.start, ctx.tz)
+    when = parseStart(input, ctx.tz)
   } catch (e) {
     throw new UserFacingError((e as Error).message)
   }
-  if (isNaN(when.getTime())) throw new UserFacingError(`Could not read the time "${args.start}".`)
+  if (isNaN(when.getTime())) throw new UserFacingError(`Could not read the time "${input}".`)
   const now = ctx.now().getTime()
-  if (when.getTime() < now - 5 * 60_000) throw new UserFacingError('That time has already passed. Use start_focus to start now.')
-  if (when.getTime() > now + 366 * 86_400_000) throw new UserFacingError('Sessions can be scheduled up to a year ahead.')
+  if (when.getTime() < now - 5 * 60_000) throw new UserFacingError(`${input} has already passed.`)
+  if (when.getTime() > now + 366 * 86_400_000) throw new UserFacingError('Sessions can be booked up to a year ahead.')
+  return when
+}
 
-  const inserted = check(
-    await ctx.db.from('sessions').insert({
-      group_id: null,
+export async function bookSessions(ctx: Ctx, args: {
+  starts: string[]
+  title?: string
+  session_type?: string
+  group?: string
+  minutes?: number
+  location?: string
+  notes?: string
+  share_with_friends?: boolean
+  skip_if_booked?: boolean
+}) {
+  if (!args.starts?.length || args.starts.length > 60) throw new UserFacingError('Give 1 to 60 start times.')
+  const minutes = checkMinutes(args.minutes)
+  const group = args.group ? await resolveGroup(ctx, args.group) : null
+
+  const rawType = (args.session_type ?? (group ? '' : FOCUS_TYPE)).trim()
+  const type = rawType ? SESSION_TYPES.find(t => t.toLowerCase() === rawType.toLowerCase()) : null
+  if (rawType && !type) throw new UserFacingError(`Session type must be one of: ${SESSION_TYPES.join(', ')}.`)
+  const isFocus = type === FOCUS_TYPE
+  if (isFocus && group) throw new UserFacingError('Focus sessions are personal. Pick another type for a group session.')
+
+  const location = (args.location ?? '').trim().slice(0, 200) || null
+  const notes = (args.notes ?? '').trim().slice(0, 500)
+  const title = cleanTitle(args.title, isFocus ? 'Focus' : type ?? 'Session')
+  const description = notes || (minutes ? (isFocus ? `Planned focus, ${minutes} min` : `${minutes} min`) : null)
+  const visibility = isFocus ? 'private' : args.share_with_friends ? 'friends' : group ? 'group' : 'private'
+
+  // Read every start first so one bad time books nothing.
+  const wanted = args.starts.map(input => ({ input, when: parseWhen(ctx, input) }))
+
+  const skipped: { start: string; reason: string; existing?: SessionView }[] = []
+  let existing: SessionRow[] = []
+  if (args.skip_if_booked !== false) {
+    const times = wanted.map(w => w.when.getTime())
+    let q = ctx.db.from('sessions').select(SESSION_COLS)
+      .neq('status', 'cancelled')
+      .gte('proposed_at', new Date(Math.min(...times) - CLASH_WINDOW_MS).toISOString())
+      .lt('proposed_at', new Date(Math.max(...times) + CLASH_WINDOW_MS).toISOString())
+    q = group ? q.eq('group_id', group.id) : q.is('group_id', null).eq('created_by', ctx.userId)
+    existing = (check(await q.limit(1000), 'check for sessions already booked') as SessionRow[]) ?? []
+  }
+
+  const rows: Record<string, unknown>[] = []
+  const taken: number[] = []
+  for (const w of wanted) {
+    const t = w.when.getTime()
+    const clash = existing.find(s => s.proposed_at && Math.abs(new Date(s.proposed_at).getTime() - t) < CLASH_WINDOW_MS)
+    if (clash) {
+      skipped.push({ start: w.input, reason: 'already booked within an hour', existing: sessionView(ctx, clash) })
+      continue
+    }
+    if (taken.some(x => Math.abs(x - t) < CLASH_WINDOW_MS)) {
+      skipped.push({ start: w.input, reason: 'repeats another start in this request' })
+      continue
+    }
+    taken.push(t)
+    rows.push({
+      group_id: group?.id ?? null,
       created_by: ctx.userId,
-      title: cleanTitle(args.title, 'Focus'),
+      title,
       status: 'upcoming',
-      proposed_at: when.toISOString(),
-      session_type: FOCUS_TYPE,
-      visibility: 'private',
-      description: minutes ? `Planned focus, ${minutes} min` : null,
-    }).select(SESSION_COLS).single(),
-    'schedule the session',
-  ) as SessionRow
-  return { scheduled: sessionView(ctx, inserted) }
+      proposed_at: w.when.toISOString(),
+      session_type: type ?? null,
+      visibility,
+      location,
+      description,
+    })
+  }
+
+  let booked: SessionRow[] = []
+  if (rows.length > 0) {
+    booked = (check(await ctx.db.from('sessions').insert(rows).select(SESSION_COLS), 'book the sessions') as SessionRow[]) ?? []
+  }
+  return {
+    timezone: ctx.tz,
+    group: group?.name ?? null,
+    booked: booked.map(s => sessionView(ctx, s)),
+    skipped,
+  }
 }
 
 export async function cancelSession(ctx: Ctx, args: { session_id: string }) {
-  const s = await ownPersonalSession(ctx, args.session_id)
+  const s = check(
+    await ctx.db.from('sessions').select(SESSION_COLS).eq('id', args.session_id).eq('created_by', ctx.userId).maybeSingle(),
+    'find the session',
+  ) as SessionRow | null
+  if (!s) throw new UserFacingError('No session you booked has that id. Sessions other people booked cannot be cancelled here.')
   if (s.status !== 'upcoming') throw new UserFacingError(`That session is already ${s.status}.`)
   const updated = check(
     await ctx.db.from('sessions').update({ status: 'cancelled' })
-      .eq('id', s.id).eq('created_by', ctx.userId).is('group_id', null)
+      .eq('id', s.id).eq('created_by', ctx.userId)
       .select(SESSION_COLS).single(),
     'cancel the session',
   ) as SessionRow
   return { cancelled: sessionView(ctx, updated) }
+}
+
+// ---------------------------------------------------------------------------
+// Supplements (the Supps tab). Home shows the ones in the protocol that are
+// scheduled for the day; "taken" is a supplement_logs row for that day.
+// ---------------------------------------------------------------------------
+
+interface SupplementRow {
+  id: string
+  name: string
+  dose: string | null
+  dose_amount: number | null
+  dose_units: string | null
+  timing: string | null
+  custom_time: string | null
+  days_of_week: string | null
+  in_protocol: boolean
+  stock_quantity: number | null
+  start_date: string | null
+  created_at: string
+}
+
+const SUPP_COLS = 'id,name,dose,dose_amount,dose_units,timing,custom_time,days_of_week,in_protocol,stock_quantity,start_date,created_at'
+
+export interface SupplementView {
+  id: string
+  name: string
+  dose: string | null
+  timing: string | null
+  in_protocol: boolean
+  due_on_date: boolean
+  taken: boolean
+  stock_left: number | null
+}
+
+async function activeSupplements(ctx: Ctx): Promise<SupplementRow[]> {
+  return (check(
+    await ctx.db.from('supplements').select(SUPP_COLS).eq('user_id', ctx.userId).eq('is_active', true)
+      .order('created_at', { ascending: true }),
+    'load your supplements',
+  ) as SupplementRow[]) ?? []
+}
+
+async function supplementLogsOn(ctx: Ctx, date: string): Promise<Map<string, { id: string; taken: boolean }>> {
+  const rows = check(
+    await ctx.db.from('supplement_logs').select('id,supplement_id,taken').eq('user_id', ctx.userId).eq('taken_at', date),
+    'load which supplements are taken',
+  ) as { id: string; supplement_id: string; taken: boolean }[]
+  return new Map((rows ?? []).map(r => [r.supplement_id, { id: r.id, taken: r.taken === true }]))
+}
+
+function supplementView(ctx: Ctx, s: SupplementRow, date: string, logs: Map<string, { taken: boolean }>): SupplementView {
+  const amount = s.dose_amount != null ? `${s.dose_amount}${s.dose_units ? ` ${s.dose_units}` : ''}` : null
+  return {
+    id: s.id,
+    name: s.name,
+    dose: s.dose || amount,
+    timing: s.timing === 'custom' && s.custom_time ? s.custom_time : s.timing,
+    in_protocol: s.in_protocol,
+    due_on_date: s.in_protocol && isSupplementDue(s, date, ctx.tz),
+    taken: logs.get(s.id)?.taken ?? false,
+    stock_left: s.stock_quantity,
+  }
+}
+
+export async function listSupplements(ctx: Ctx, args: { date?: string; all?: boolean }) {
+  const date = resolveDate(ctx, args.date)
+  const [supps, logs] = await Promise.all([activeSupplements(ctx), supplementLogsOn(ctx, date)])
+  const views = supps.map(s => supplementView(ctx, s, date, logs)).filter(v => args.all || v.due_on_date)
+  return { date, timezone: ctx.tz, supplements: views }
+}
+
+async function resolveSupplement(ctx: Ctx, ref: { supplement_id?: string; name?: string }): Promise<SupplementRow> {
+  const supps = await activeSupplements(ctx)
+  if (ref.supplement_id) {
+    const hit = supps.find(s => s.id === ref.supplement_id)
+    if (!hit) throw new UserFacingError('No active supplement with that id. Use list_supplements.')
+    return hit
+  }
+  const wanted = (ref.name ?? '').trim().toLowerCase()
+  if (!wanted) throw new UserFacingError('Give either supplement_id or the supplement name.')
+  const exact = supps.filter(s => s.name.trim().toLowerCase() === wanted)
+  if (exact.length === 1) return exact[0]
+  const partial = exact.length > 1 ? exact : supps.filter(s => s.name.toLowerCase().includes(wanted))
+  if (partial.length === 1) return partial[0]
+  if (partial.length === 0) throw new UserFacingError(`No supplement matches "${ref.name}". Use list_supplements.`)
+  throw new UserFacingError(
+    `"${ref.name}" matches ${partial.length} supplements: ${partial.map(s => `${s.name} (${s.id})`).join('; ')}. Use supplement_id.`,
+  )
+}
+
+export async function logSupplement(ctx: Ctx, args: { supplement_id?: string; name?: string; date?: string; taken?: boolean }) {
+  const date = resolveDate(ctx, args.date)
+  const supp = await resolveSupplement(ctx, args)
+  const taken = args.taken !== false
+  const existing = (await supplementLogsOn(ctx, date)).get(supp.id)
+
+  if ((existing?.taken ?? false) === taken) {
+    return { unchanged: true, supplement: supp.name, date, taken }
+  }
+  if (existing) {
+    check(
+      await ctx.db.from('supplement_logs').update({ taken }).eq('id', existing.id).eq('user_id', ctx.userId),
+      'update the supplement',
+    )
+  } else {
+    check(
+      await ctx.db.from('supplement_logs').insert({ supplement_id: supp.id, user_id: ctx.userId, taken_at: date, taken: true }),
+      'log the supplement',
+    )
+  }
+  // Same as the app: taking a dose takes it off the stock count.
+  let stockLeft = supp.stock_quantity
+  if (taken && supp.stock_quantity != null && supp.stock_quantity > 0) {
+    stockLeft = supp.stock_quantity - (supp.dose_amount ?? 1)
+    check(
+      await ctx.db.from('supplements').update({ stock_quantity: stockLeft }).eq('id', supp.id).eq('user_id', ctx.userId),
+      'update the stock count',
+    )
+  }
+  return { supplement: supp.name, date, taken, stock_left: stockLeft }
 }
 
 // ---------------------------------------------------------------------------
@@ -412,8 +660,10 @@ export async function cancelSession(ctx: Ctx, args: { session_id: string }) {
 export async function getToday(ctx: Ctx, args: { date?: string }) {
   const date = resolveDate(ctx, args.date)
   const { start, end } = dayBoundsUtc(date, ctx.tz)
-  const [tasks, sessions, checkin, running] = await Promise.all([
+  const [tasks, supps, groupIds, sessions, checkin, running] = await Promise.all([
     listTasks(ctx, { date }),
+    listSupplements(ctx, { date }),
+    myGroupIds(ctx),
     ctx.db.from('sessions').select(SESSION_COLS)
       .neq('status', 'cancelled')
       .gte('proposed_at', start.toISOString())
@@ -422,18 +672,22 @@ export async function getToday(ctx: Ctx, args: { date?: string }) {
     ctx.db.from('daily_checkins').select('id').eq('user_id', ctx.userId).eq('checkin_date', date).limit(1),
     runningFocus(ctx),
   ])
-  const sessionRows = check(sessions, "load today's sessions") as SessionRow[]
+  const sessionRows = ((check(sessions, "load today's sessions") as SessionRow[]) ?? [])
+    .filter(s => s.group_id ? groupIds.has(s.group_id) : s.created_by === ctx.userId)
   const checkinRows = check(checkin, "check today's check-in") as { id: string }[]
   const left = tasks.tasks.filter(t => !t.done)
   return {
     date,
     timezone: ctx.tz,
     summary: `${tasks.tasks.length - left.length} of ${tasks.tasks.length} tasks done` +
-      `, ${(sessionRows ?? []).length} session(s) today` +
+      `, ${supps.supplements.filter(s => s.taken).length} of ${supps.supplements.length} supplements taken` +
+      `, ${sessionRows.length} session(s) today` +
       (running ? `, focus running: "${running.title}"` : ''),
     tasks_left: left,
     tasks_done: tasks.tasks.filter(t => t.done).map(t => ({ id: t.id, name: t.name })),
-    sessions: (sessionRows ?? []).map(s => sessionView(ctx, s)),
+    supplements_left: supps.supplements.filter(s => !s.taken),
+    supplements_taken: supps.supplements.filter(s => s.taken).map(s => ({ id: s.id, name: s.name })),
+    sessions: sessionRows.map(s => sessionView(ctx, s)),
     running_focus: running ? sessionView(ctx, running) : null,
     daily_checkin_done: (checkinRows ?? []).length > 0,
   }

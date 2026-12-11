@@ -26,13 +26,13 @@ type Stage =
   | { kind: 'error'; message: string }
 
 const CAN_DO = [
-  "See today's tasks, sessions and whether your check-in is done",
-  'Create tasks and mark them done or not done',
-  'Start, stop and schedule private focus sessions',
+  "See today's tasks, supplements, sessions and whether your check-in is done",
+  'Create tasks and mark tasks or supplements done',
+  'Book, start, stop and cancel your sessions, including sessions in your groups',
 ]
 const CANNOT_DO = [
-  'See your supplements, check-in answers or Apple Health data',
-  'Post to groups, message friends or change group sessions',
+  'See your check-in answers or Apple Health data',
+  'Message friends, or change sessions other people booked',
 ]
 
 function ConsentInner() {

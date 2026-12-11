@@ -6,8 +6,8 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { z } from 'zod'
 import {
-  cancelSession, completeTask, createTask, type Ctx, getToday, listSessions, listTasks,
-  scheduleFocus, startFocus, stopFocus, undoTask, UserFacingError,
+  bookSessions, cancelSession, completeTask, createTask, type Ctx, getToday, listGroups, listSessions,
+  listSupplements, listTasks, logSupplement, SESSION_TYPES, startFocus, stopFocus, undoTask, UserFacingError,
 } from './data.ts'
 import { DEFAULT_TZ, isValidTimeZone } from './dates.ts'
 
@@ -130,10 +130,12 @@ export function createHandler(cfg: Config) {
 // Tools
 // ---------------------------------------------------------------------------
 
-const INSTRUCTIONS = `OnTrack Focus is a habit, wellbeing and training app. This connector acts as the signed-in OnTrack user and only reaches their own data.
+const INSTRUCTIONS = `OnTrack Focus is a habit, supplement, wellbeing and training app. This connector acts as the signed-in OnTrack user and only reaches their own data and their groups.
 - "Tasks" are the habits on the OnTrack Home screen. Marking one done logs it for a date (default today in the user's time zone).
-- Focus sessions are private personal sessions. start_focus starts one now, stop_focus ends it and records the minutes, schedule_focus plans one for later. They appear on the OnTrack Home screen and are never shared with groups or friends.
-- Group sessions are shown read-only; this connector never creates or changes anything other group members can see.
+- Supplements: list_supplements shows the ones due that day (the user's protocol) and whether each is taken; log_supplement ticks one off.
+- Sessions: book_sessions books one or many sessions at set times, personal or in one of the user's groups (list_groups). It skips any time that already has a session in the same place within an hour, so booking by a rule (for example "2pm on every morning-shift day" from the user's calendar or roster) can be re-run safely. Check list_sessions first and tell the user what was booked and skipped.
+- Group sessions are seen by everyone in that group. Confirm with the user before booking or cancelling group sessions unless they have clearly asked for it.
+- Focus sessions are private: start_focus starts one now, stop_focus ends it and records the minutes, book_sessions with type focus plans one.
 - Dates are YYYY-MM-DD. Times without a zone are read in the user's time zone (default ${DEFAULT_TZ}).`
 
 interface ServerDeps { db: Ctx['db']; userId: string; defaultTz: string; now: () => Date }
@@ -172,7 +174,7 @@ export function buildMcpServer(deps: ServerDeps): McpServer {
 
   server.registerTool('get_today', {
     title: "Today's plan",
-    description: "Today's plan in OnTrack: tasks still to do and done, today's sessions, any running focus session, and whether the daily check-in is done.",
+    description: "Today's plan in OnTrack: tasks and supplements still to do and done, today's sessions, any running focus session, and whether the daily check-in is done.",
     inputSchema: { date: dateArg, timezone: tzArg },
     annotations: readOnly,
   }, run(getToday))
@@ -219,14 +221,43 @@ export function buildMcpServer(deps: ServerDeps): McpServer {
 
   server.registerTool('list_sessions', {
     title: 'List sessions',
-    description: 'Lists upcoming sessions from today: focus and personal sessions, plus group sessions the user can see (read-only).',
+    description: 'Lists sessions (not cancelled) over a date range: your personal and focus sessions plus sessions in your groups. booked_by_you shows which ones you can cancel.',
     inputSchema: {
-      days: z.number().int().min(1).max(60).optional().describe('How many days ahead, counting today. Default 7.'),
+      start_date: dateArg,
+      days: z.number().int().min(1).max(92).optional().describe('How many days, counting start_date. Default 7.'),
+      group: z.string().max(100).optional().describe('Only this group (name or id).'),
       include_group: z.boolean().optional().describe('Set false for only your own personal and focus sessions.'),
       timezone: tzArg,
     },
     annotations: readOnly,
   }, run(listSessions))
+
+  server.registerTool('list_groups', {
+    title: 'List groups',
+    description: 'Lists the OnTrack groups you belong to, with their ids, for booking group sessions.',
+    inputSchema: { timezone: tzArg },
+    annotations: readOnly,
+  }, run(listGroups))
+
+  server.registerTool('book_sessions', {
+    title: 'Book sessions',
+    description: 'Books one or more sessions at set start times, personal or in one of your groups. Skips any start that already has a session (yours, or in that group) within an hour, and reports it under skipped.',
+    inputSchema: {
+      starts: z.array(z.string()).min(1).max(60)
+        .describe('Start times, e.g. ["2026-12-14T14:00", "2026-12-16T08:45"] in the user\'s time zone, or full ISO times with an offset.'),
+      session_type: z.string().optional()
+        .describe(`One of: ${SESSION_TYPES.join(', ')}. Default focus for personal sessions, none for group sessions.`),
+      title: z.string().max(100).optional().describe('Defaults to the session type.'),
+      group: z.string().max(100).optional().describe('Group name or id from list_groups. Leave out for a personal session.'),
+      minutes: z.number().int().min(1).max(600).optional().describe('Planned length, saved in the notes.'),
+      location: z.string().max(200).optional(),
+      notes: z.string().max(500).optional(),
+      share_with_friends: z.boolean().optional().describe('Also show it to your friends. Default false. Never applies to focus sessions.'),
+      skip_if_booked: z.boolean().optional().describe('Default true. Set false to book even if something is already near that time.'),
+      timezone: tzArg,
+    },
+    annotations: { ...write, idempotentHint: true },
+  }, run(bookSessions))
 
   server.registerTool('start_focus', {
     title: 'Start focus session',
@@ -252,24 +283,36 @@ export function buildMcpServer(deps: ServerDeps): McpServer {
     annotations: { ...write, idempotentHint: false },
   }, run(stopFocus))
 
-  server.registerTool('schedule_focus', {
-    title: 'Schedule focus session',
-    description: 'Plans a private focus session for a later time. It shows on the OnTrack Home screen that day.',
-    inputSchema: {
-      start: z.string().describe('Start time, e.g. 2026-12-12T09:00 (user\'s time zone) or a full ISO time with offset.'),
-      title: z.string().max(100).optional(),
-      minutes: z.number().int().min(1).max(600).optional(),
-      timezone: tzArg,
-    },
-    annotations: { ...write, idempotentHint: false },
-  }, run(scheduleFocus))
-
   server.registerTool('cancel_session', {
     title: 'Cancel session',
-    description: 'Cancels one of your own upcoming personal or focus sessions. Group sessions cannot be cancelled here.',
+    description: 'Cancels an upcoming session you booked, personal or group. Sessions other people booked cannot be cancelled. Group members will see it cancelled.',
     inputSchema: { session_id: z.string().uuid(), timezone: tzArg },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
   }, run(cancelSession))
+
+  server.registerTool('list_supplements', {
+    title: 'List supplements',
+    description: 'Lists the supplements due on a date (your protocol on the Supps tab) and whether each is taken. all=true lists every active supplement.',
+    inputSchema: {
+      date: dateArg,
+      all: z.boolean().optional().describe('Every active supplement, not just those due that day.'),
+      timezone: tzArg,
+    },
+    annotations: readOnly,
+  }, run(listSupplements))
+
+  server.registerTool('log_supplement', {
+    title: 'Log supplement',
+    description: 'Marks a supplement taken for a date (default today), or not taken with taken=false. Taking one lowers its stock count like the app does.',
+    inputSchema: {
+      supplement_id: z.string().uuid().optional().describe('Supplement id from list_supplements.'),
+      name: z.string().max(100).optional().describe('Supplement name, if you do not have the id. Must match one.'),
+      date: dateArg,
+      taken: z.boolean().optional().describe('Default true.'),
+      timezone: tzArg,
+    },
+    annotations: { ...write, idempotentHint: true },
+  }, run(logSupplement))
 
   return server
 }

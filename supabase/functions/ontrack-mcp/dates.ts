@@ -154,3 +154,50 @@ export function scheduleLabel(h: HabitScheduleFields): string {
     default: return 'Every day'
   }
 }
+
+// ---------------------------------------------------------------------------
+// Supplement schedule, mirroring Supplement.isScheduled in the iOS app.
+// days_of_week formats:
+//   "everyday" or ""          every day
+//   "1,2,3"                   weekdays, 1 = Sun ... 7 = Sat
+//   "custom|<ts>,<ts>"        Unix timestamps; due on those local days
+//   "weekly|<endTs>"          every 7 days from the anchor until endTs
+//   "fortnightly|<endTs>"     every 14 days from the anchor until endTs
+//   "monthly|<endTs>"         same day of month as the anchor until endTs
+//   "once"                    the anchor day only
+// The anchor is start_date (YYYY-MM-DD) if set, else the local day it was created.
+// ---------------------------------------------------------------------------
+
+export interface SupplementScheduleFields {
+  days_of_week: string | null
+  start_date: string | null
+  created_at: string
+}
+
+function dayDiff(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
+}
+
+export function isSupplementDue(s: SupplementScheduleFields, dateStr: string, tz: string): boolean {
+  const days = (s.days_of_week ?? '').trim()
+  if (days === '' || days === 'everyday') return true
+  if (days.startsWith('custom|')) {
+    return days.slice(7).split(',').some(chunk => {
+      const ts = Number(chunk)
+      return Number.isFinite(ts) && chunk.trim() !== '' && localDate(new Date(ts * 1000), tz) === dateStr
+    })
+  }
+  const anchor = s.start_date && isDateString(s.start_date) ? s.start_date : localDate(new Date(s.created_at), tz)
+  const ruled = /^(weekly|fortnightly|monthly)\|(.+)$/.exec(days)
+  if (ruled) {
+    const endTs = Number(ruled[2])
+    if (!Number.isFinite(endTs)) return false
+    const end = localDate(new Date(endTs * 1000), tz)
+    if (dateStr < anchor || dateStr > end) return false
+    if (ruled[1] === 'monthly') return dateStr.slice(8) === anchor.slice(8)
+    return dayDiff(anchor, dateStr) % (ruled[1] === 'weekly' ? 7 : 14) === 0
+  }
+  if (days === 'once') return dateStr === anchor
+  const weekday = String(WEEKDAYS.indexOf(weekdayOf(dateStr)) + 1)
+  return days.split(',').some(d => d.trim() === weekday)
+}

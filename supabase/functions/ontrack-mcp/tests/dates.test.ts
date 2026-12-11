@@ -1,6 +1,6 @@
 import { assertEquals, assertThrows } from 'jsr:@std/assert@1'
 import {
-  addDays, clockLabel, dayBoundsUtc, isDateString, isHabitDue, localDate, parseStart, weekdayOf, zonedToUtc,
+  addDays, clockLabel, dayBoundsUtc, isDateString, isHabitDue, isSupplementDue, localDate, parseStart, weekdayOf, zonedToUtc,
 } from '../dates.ts'
 
 const SYD = 'Australia/Sydney'
@@ -48,4 +48,26 @@ Deno.test('habit due rules match the app Home screen', () => {
   assertEquals(isHabitDue({ ...base, frequency: 'once', target_date: '2026-12-12' }, '2026-12-12'), true)
   assertEquals(isHabitDue({ ...base, frequency: 'once', target_date: '2026-12-13' }, '2026-12-12'), false)
   assertEquals(isHabitDue({ ...base, frequency: 'daily', is_archived: true }, '2026-12-12'), false)
+})
+
+Deno.test('supplement due rules match the app Supps tab', () => {
+  const base = { start_date: null as string | null, created_at: '2026-12-01T03:00:00Z' }
+  const due = (days: string, date: string, extra: Partial<typeof base> = {}) =>
+    isSupplementDue({ ...base, ...extra, days_of_week: days }, date, 'Australia/Sydney')
+  assertEquals(due('everyday', '2026-12-12'), true)
+  assertEquals(due('', '2026-12-12'), true)
+  assertEquals(due('7', '2026-12-12'), true) // 7 = Saturday
+  assertEquals(due('1,2', '2026-12-12'), false)
+  // 2026-12-12T00:30Z is the 12th in Sydney; 2026-12-11T12:00Z is 11pm on the 11th.
+  assertEquals(due('custom|1797035400', '2026-12-12'), true)
+  assertEquals(due('custom|1796990400', '2026-12-12'), false)
+  assertEquals(due('weekly|1798675200', '2026-12-15', { start_date: '2026-12-01' }), true)
+  assertEquals(due('weekly|1798675200', '2026-12-14', { start_date: '2026-12-01' }), false)
+  assertEquals(due('fortnightly|1798675200', '2026-12-15', { start_date: '2026-12-01' }), true)
+  assertEquals(due('fortnightly|1798675200', '2026-12-08', { start_date: '2026-12-01' }), false)
+  assertEquals(due('weekly|1796990400', '2026-12-15', { start_date: '2026-12-01' }), false) // ended
+  assertEquals(due('monthly|1830000000', '2027-01-01', { start_date: '2026-12-01' }), true)
+  assertEquals(due('monthly|1830000000', '2027-01-02', { start_date: '2026-12-01' }), false)
+  assertEquals(due('once', '2026-12-01'), true) // created 2pm on the 1st, Sydney
+  assertEquals(due('once', '2026-12-02'), false)
 })

@@ -24,6 +24,12 @@ const PK_DEFAULTS: Record<string, () => Row> = {
   habits: () => ({ is_archived: false, created_at: new Date().toISOString() }),
   habit_logs: () => ({ count: 1, created_at: new Date().toISOString() }),
   sessions: () => ({ status: 'upcoming', visibility: 'private', created_at: new Date().toISOString() }),
+  supplement_logs: () => ({ taken: true, created_at: new Date().toISOString() }),
+}
+
+function areFriends(tables: Record<string, Row[]>, a: unknown, b: unknown): boolean {
+  return (tables.friendships ?? []).some(f => f.status === 'accepted' &&
+    ((f.requester_id === a && f.receiver_id === b) || (f.requester_id === b && f.receiver_id === a)))
 }
 
 function memberGroups(tables: Record<string, Row[]>, uid: string): Set<unknown> {
@@ -36,8 +42,12 @@ function canSee(tables: Record<string, Row[]>, table: string, row: Row, uid: str
   switch (table) {
     case 'habits': return row.created_by === uid || groups.has(row.group_id)
     case 'habit_logs': return row.user_id === uid
-    case 'sessions': return (row.group_id == null && row.created_by === uid) || (row.group_id != null && groups.has(row.group_id))
+    case 'sessions': return (row.group_id == null && row.created_by === uid) || (row.group_id != null && groups.has(row.group_id)) ||
+      (row.visibility === 'friends' && areFriends(tables, row.created_by, uid))
     case 'daily_checkins': return row.user_id === uid
+    case 'group_members': return row.user_id === uid || groups.has(row.group_id)
+    case 'supplements': return row.user_id === uid
+    case 'supplement_logs': return row.user_id === uid
     case 'groups': return groups.has(row.id)
     default: return false
   }
@@ -47,6 +57,7 @@ function canInsert(tables: Record<string, Row[]>, table: string, row: Row, uid: 
   switch (table) {
     case 'habits': return row.created_by === uid
     case 'habit_logs': return row.user_id === uid
+    case 'supplement_logs': return row.user_id === uid
     case 'sessions': return (row.group_id == null && row.created_by === uid) ||
       (row.group_id != null && memberGroups(tables, uid).has(row.group_id))
     default: return false
@@ -58,6 +69,8 @@ function canChange(table: string, row: Row, uid: string): boolean {
     case 'habits': return row.created_by === uid
     case 'habit_logs': return row.user_id === uid
     case 'sessions': return row.created_by === uid
+    case 'supplements': return row.user_id === uid
+    case 'supplement_logs': return row.user_id === uid
     default: return false
   }
 }
@@ -67,6 +80,10 @@ function violates(table: string, row: Row, tables: Record<string, Row[]>, self?:
   if (table === 'habit_logs') {
     const dup = tables.habit_logs.find(r => r !== self && r.habit_id === row.habit_id && r.user_id === row.user_id && r.logged_date === row.logged_date)
     if (dup) return 'habit_logs_habit_id_user_id_logged_date_key'
+  }
+  if (table === 'supplement_logs') {
+    const dup = tables.supplement_logs.find(r => r !== self && r.supplement_id === row.supplement_id && r.user_id === row.user_id && r.taken_at === row.taken_at)
+    if (dup) return 'supplement_logs_supplement_id_user_id_taken_at_key'
   }
   return null
 }
@@ -122,7 +139,7 @@ function err(status: number, code: string, message: string): Response {
 
 export function startFake(seed: Seed): Fake {
   const tables: Record<string, Row[]> = structuredClone(seed.tables)
-  for (const t of ['habits', 'habit_logs', 'sessions', 'daily_checkins', 'groups', 'group_members']) tables[t] ??= []
+  for (const t of ['habits', 'habit_logs', 'sessions', 'daily_checkins', 'groups', 'group_members', 'supplements', 'supplement_logs', 'friendships']) tables[t] ??= []
   const requests: SeenRequest[] = []
 
   const server = Deno.serve({ port: 0, hostname: '127.0.0.1', onListen() {} }, async (req) => {
