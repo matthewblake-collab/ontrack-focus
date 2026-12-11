@@ -193,7 +193,7 @@ final class SessionViewModel {
                     "title": newTitle,
                     "proposed_at": ISO8601DateFormatter().string(from: newProposedAt),
                     "created_by": userId.uuidString,
-                    "status": "confirmed",
+                    "status": "upcoming",
                     "visibility": "private"
                 ]
                 if !newDescription.isEmpty { payload["description"] = newDescription }
@@ -215,7 +215,7 @@ final class SessionViewModel {
                         "title": newTitle,
                         "proposed_at": ISO8601DateFormatter().string(from: finalDate),
                         "created_by": userId.uuidString,
-                        "status": "confirmed",
+                        "status": "upcoming",
                         "visibility": "private",
                         "series_id": seriesId.uuidString,
                         "recurrence_rule": recurrenceRule.rawValue
@@ -240,7 +240,7 @@ final class SessionViewModel {
                         "title": newTitle,
                         "proposed_at": ISO8601DateFormatter().string(from: date),
                         "created_by": userId.uuidString,
-                        "status": "confirmed",
+                        "status": "upcoming",
                         "visibility": "private",
                         "series_id": seriesId.uuidString,
                         "recurrence_rule": recurrenceRule.rawValue
