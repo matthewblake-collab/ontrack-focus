@@ -144,7 +144,7 @@ struct HeartRateWorkoutCard: View {
                         stat("timer", HeartRateHistoryView.hoursMinutes(summary.duration), "Time")
                         stat("heart", summary.stats.average.map(String.init) ?? "--", "Average")
                         stat("arrow.up", summary.stats.peak > 0 ? "\(summary.stats.peak)" : "--", "Peak")
-                        stat("gauge.with.needle", summary.stats.effort(maxHeartRate: summary.maxHeartRate).map { "\($0)%" } ?? "--", "Effort")
+                        stat("flame", summary.stats.effort(maxHeartRate: summary.maxHeartRate).map { "\($0)%" } ?? "--", "Effort")
                     }
 
                     HeartRateMinuteBars(
