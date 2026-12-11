@@ -132,4 +132,77 @@ final class HeartRateBrandTests: XCTestCase {
         XCTAssertEqual(HeartRateMonitor.brand(forName: "TICKR 1234"), "Wahoo")
         XCTAssertNil(HeartRateMonitor.brand(forName: "Some Strap"))
     }
+
+    // MARK: - Automatic start and end (HeartRateAutoWorkout)
+
+    private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+    /// Feeds one contact reading a second from `from` for `seconds` seconds.
+    private func feed(_ auto: inout HeartRateAutoWorkout, from: TimeInterval, seconds: Int,
+                      recording: Bool = false, enabled: Bool = true) -> [HeartRateAutoWorkout.Decision] {
+        (0..<seconds).map { auto.contact(at: t0.addingTimeInterval(from + Double($0)), recording: recording, enabled: enabled) }
+    }
+
+    func testAuto_startsAfterTwentySecondsBackdatedToFirstReading() {
+        var auto = HeartRateAutoWorkout()
+        let decisions = feed(&auto, from: 0, seconds: 21)
+        XCTAssertTrue(decisions.dropLast().allSatisfy { $0.startFrom == nil })
+        XCTAssertEqual(decisions.last?.startFrom, t0)
+    }
+
+    func testAuto_countdownCountsDown() {
+        var auto = HeartRateAutoWorkout()
+        _ = feed(&auto, from: 0, seconds: 6)
+        XCTAssertEqual(auto.countdown(now: t0.addingTimeInterval(5), recording: false, enabled: true), 15)
+        XCTAssertNil(auto.countdown(now: t0.addingTimeInterval(5), recording: false, enabled: false))
+        XCTAssertNil(auto.countdown(now: t0.addingTimeInterval(5), recording: true, enabled: true))
+    }
+
+    func testAuto_offNeverStarts() {
+        var auto = HeartRateAutoWorkout()
+        XCTAssertTrue(feed(&auto, from: 0, seconds: 60, enabled: false).allSatisfy { $0.startFrom == nil })
+    }
+
+    func testAuto_gapInContactRestartsCountdown() {
+        var auto = HeartRateAutoWorkout()
+        _ = feed(&auto, from: 0, seconds: 15)
+        // 20 s off (wet the pads, adjust the strap), then back on.
+        let after = feed(&auto, from: 35, seconds: 19)
+        XCTAssertTrue(after.allSatisfy { $0.startFrom == nil })
+        XCTAssertEqual(auto.contact(at: t0.addingTimeInterval(55), recording: false, enabled: true).startFrom,
+                       t0.addingTimeInterval(35))
+    }
+
+    func testAuto_afterAWorkoutEndsTheCoolDownDoesNotStartAnother() {
+        var auto = HeartRateAutoWorkout()
+        _ = feed(&auto, from: 0, seconds: 21)
+        auto.disarm()   // a workout started, then the person pressed End
+        XCTAssertTrue(feed(&auto, from: 21, seconds: 300).allSatisfy { $0.startFrom == nil })
+    }
+
+    func testAuto_strapOffTwoMinutesRearms() {
+        var auto = HeartRateAutoWorkout()
+        _ = feed(&auto, from: 0, seconds: 10)
+        auto.disarm()
+        _ = feed(&auto, from: 130, seconds: 20)
+        XCTAssertEqual(auto.contact(at: t0.addingTimeInterval(150), recording: false, enabled: true).startFrom,
+                       t0.addingTimeInterval(130))
+    }
+
+    func testAuto_quietTenMinutesEndsAtLastReading() {
+        var auto = HeartRateAutoWorkout()
+        _ = feed(&auto, from: 0, seconds: 60, recording: true)
+        let last = t0.addingTimeInterval(59)
+        XCTAssertNil(auto.quietEnd(now: last.addingTimeInterval(9 * 60), recording: true))
+        XCTAssertEqual(auto.quietEnd(now: last.addingTimeInterval(10 * 60), recording: true), last)
+        XCTAssertNil(auto.quietEnd(now: last.addingTimeInterval(10 * 60), recording: false))
+    }
+
+    func testAuto_readingAfterLongQuietEndsOldWorkoutThere() {
+        var auto = HeartRateAutoWorkout()
+        _ = feed(&auto, from: 0, seconds: 60, recording: true)
+        let decision = auto.contact(at: t0.addingTimeInterval(59 + 11 * 60), recording: true, enabled: true)
+        XCTAssertEqual(decision.endAt, t0.addingTimeInterval(59))
+        XCTAssertNil(decision.startFrom)
+    }
 }

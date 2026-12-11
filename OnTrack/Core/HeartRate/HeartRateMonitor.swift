@@ -114,12 +114,22 @@ final class HeartRateMonitor: NSObject {
 
     var rememberedStrapName: String? { UserDefaults.standard.string(forKey: Self.lastStrapNameKey) }
 
+    /// A strap has been picked once and not disconnected in settings since.
+    var hasLinkedStrap: Bool {
+        #if DEBUG
+        if Self.isDemo { return true }
+        #endif
+        return UserDefaults.standard.string(forKey: Self.lastStrapKey) != nil
+    }
+
     private override init() { super.init() }
 
     // MARK: - Public actions
 
     /// Starts Bluetooth (asking permission the first time) and reconnects the last strap.
-    func activate() {
+    /// `showPowerAlert` is off for the launch-time reconnect, so a phone with Bluetooth off
+    /// is not nagged on every launch; the live screen says so itself.
+    func activate(showPowerAlert: Bool = true) {
         #if DEBUG
         if Self.isDemo { startDemo(); return }
         #endif
@@ -128,9 +138,19 @@ final class HeartRateMonitor: NSObject {
             return
         }
         central = CBCentralManager(delegate: self, queue: .main, options: [
-            CBCentralManagerOptionShowPowerAlertKey: true,
+            CBCentralManagerOptionShowPowerAlertKey: showPowerAlert,
             CBCentralManagerOptionRestoreIdentifierKey: Self.restoreID
         ])
+    }
+
+    /// Once a strap is linked, Bluetooth starts with the app and keeps a standing connection
+    /// request open, so the strap connects whenever it is worn, app open or not. Called at
+    /// launch (including when iOS relaunches the app in the background for the strap).
+    /// Never asks for Bluetooth permission: a linked strap means it was already given.
+    func autoConnectIfLinked() {
+        guard hasLinkedStrap else { return }
+        _ = HeartRateSession.shared   // hooks up recording before the first reading
+        activate(showPowerAlert: false)
     }
 
     func startScan() {

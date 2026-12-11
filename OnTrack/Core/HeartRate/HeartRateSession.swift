@@ -1,6 +1,8 @@
 import Foundation
 import HealthKit
 import Observation
+import UIKit
+import UserNotifications
 
 /// A finished workout, ready to show and, if the person chooses, save to Apple Health.
 struct HeartRateWorkoutSummary: Identifiable {
@@ -51,11 +53,40 @@ final class HeartRateSession {
 
     var hasSetMax: Bool { UserDefaults.standard.integer(forKey: Self.maxKey) > 0 }
 
+    // MARK: Automatic start and end
+
+    /// On by default: a linked strap that is worn starts a workout by itself, so one is never
+    /// forgotten. Off in heart rate settings.
+    var autoStartEnabled: Bool {
+        didSet { UserDefaults.standard.set(autoStartEnabled, forKey: Self.autoStartKey) }
+    }
+    /// The running workout was started by the strap, not the Start button.
+    private(set) var startedAutomatically = false
+    /// Set when the strap went quiet long enough to end a workout on its own. The screen
+    /// shows it until the person opens the summary.
+    var autoEndedSummary: HeartRateWorkoutSummary?
+
+    private static let autoStartKey = "hr_auto_start"
+    private var auto = HeartRateAutoWorkout()
+    private var autoEndTimer: Timer?
+
+    /// Seconds until the strap starts a workout, while it is counting down.
+    func autoStartCountdown(now: Date = Date()) -> Int? {
+        guard monitor.isConnected, monitor.hasLinkedStrap else { return nil }
+        return auto.countdown(now: now, recording: isRecording, enabled: autoStartEnabled)
+    }
+
+    /// "Not now" on the countdown: no automatic workout until the strap has been off a while.
+    func skipAutoStart() {
+        auto.disarm()
+    }
+
     private init() {
         let storedMax = UserDefaults.standard.integer(forKey: Self.maxKey)
         let storedAge = UserDefaults.standard.integer(forKey: Self.ageKey)
         age = storedAge > 0 ? storedAge : nil
         maxHeartRate = storedMax > 0 ? storedMax : HeartRateMax.fallback
+        autoStartEnabled = UserDefaults.standard.object(forKey: Self.autoStartKey) as? Bool ?? true
         monitor.onReading = { [weak self] measurement, date in
             self?.record(measurement, at: date)
         }
@@ -72,24 +103,33 @@ final class HeartRateSession {
         raisedMaxTo = nil
     }
 
-    func start() {
+    /// Starts recording. `from` backdates it, for an automatic start that keeps the readings
+    /// of its countdown.
+    func start(from: Date? = nil, automatically: Bool = false) {
+        let begin = from ?? Date()
         stats = HeartRateStats()
-        startedAt = Date()
+        for sample in recent where sample.date >= begin {
+            stats.add(sample, maxHeartRate: maxHeartRate)
+        }
+        startedAt = begin
         isRecording = true
+        startedAutomatically = automatically
+        auto.disarm()
         aboveMaxRun = 0
-        HeartRateLiveActivity.shared.start(strapName: monitor.connectedName, startedAt: startedAt!)
+        startAutoEndTimer()
+        HeartRateLiveActivity.shared.start(strapName: monitor.connectedName, startedAt: begin)
         if let bpm = monitor.liveBPM() {
             HeartRateLiveActivity.shared.update(bpm: bpm, zone: HeartRateZone.zone(bpm: bpm, maxHeartRate: maxHeartRate), force: true)
         }
     }
 
     /// Ends the recording and returns its summary, or nil if it never got a reading.
-    func finish() -> HeartRateWorkoutSummary? {
+    /// `at` ends it earlier than now: an automatic end stops at the last reading.
+    func finish(at end: Date? = nil) -> HeartRateWorkoutSummary? {
         guard isRecording, let startedAt else { return nil }
-        isRecording = false
-        HeartRateLiveActivity.shared.end()
-        let summary = HeartRateWorkoutSummary(start: startedAt, end: Date(), stats: stats,
-                                              maxHeartRate: maxHeartRate, strapName: monitor.connectedName)
+        stopRecording()
+        let summary = HeartRateWorkoutSummary(start: startedAt, end: max(startedAt, end ?? Date()), stats: stats,
+                                              maxHeartRate: maxHeartRate, strapName: monitor.connectedName ?? monitor.rememberedStrapName)
         self.startedAt = nil
         guard !summary.stats.samples.isEmpty else { return nil }
         lastSummary = summary
@@ -97,10 +137,61 @@ final class HeartRateSession {
     }
 
     func discard() {
-        isRecording = false
+        stopRecording()
         startedAt = nil
         stats = HeartRateStats()
+    }
+
+    private func stopRecording() {
+        isRecording = false
+        startedAutomatically = false
+        auto.disarm()
+        autoEndTimer?.invalidate()
+        autoEndTimer = nil
         HeartRateLiveActivity.shared.end()
+    }
+
+    /// Ends a workout whose strap has been quiet for `autoEndAfter`, at its last reading.
+    /// Runs on a timer while recording and whenever the app comes back to the front.
+    func endIfStrapWentQuiet(now: Date = Date()) {
+        guard let end = auto.quietEnd(now: now, recording: isRecording) else { return }
+        if let summary = finish(at: end) {
+            autoEndedSummary = summary
+            HeartRateAutoStartNotice.workoutEnded()
+        }
+    }
+
+    /// Back in the app during a workout: puts the lock screen card up if the workout started
+    /// while the app was in the background (iOS only lets it start from the front).
+    func appBecameActive() {
+        endIfStrapWentQuiet()
+        guard isRecording, let startedAt else { return }
+        HeartRateLiveActivity.shared.startIfMissing(strapName: monitor.connectedName, startedAt: startedAt)
+    }
+
+    private func startAutoEndTimer() {
+        autoEndTimer?.invalidate()
+        autoEndTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.endIfStrapWentQuiet() }
+        }
+    }
+
+    /// Counts steady contact; starts or ends a workout when `HeartRateAutoWorkout` says so.
+    private func trackContact(at date: Date) {
+        let decision = auto.contact(at: date, recording: isRecording,
+                                    enabled: autoStartEnabled && monitor.hasLinkedStrap)
+        if let end = decision.endAt {
+            // The app slept through the quiet spell: end the old workout where it stopped.
+            if let summary = finish(at: end) {
+                autoEndedSummary = summary
+                HeartRateAutoStartNotice.workoutEnded()
+            }
+            auto.arm()   // the strap was off long enough; finishing disarmed it
+        }
+        if let from = decision.startFrom {
+            start(from: from, automatically: true)
+            HeartRateAutoStartNotice.workoutStarted()
+        }
     }
 
     private func record(_ measurement: HeartRateMeasurement, at date: Date) {
@@ -113,7 +204,10 @@ final class HeartRateSession {
         if let first = recent.first, date.timeIntervalSince(first.date) > Self.recentWindow {
             recent.removeAll { date.timeIntervalSince($0.date) > Self.recentWindow }
         }
-        guard isRecording else { return }
+        let wasRecording = isRecording
+        trackContact(at: date)
+        // An automatic start already added this reading from `recent`.
+        guard isRecording, wasRecording else { return }
         stats.add(HeartRateSample(date: date, bpm: measurement.bpm), maxHeartRate: maxHeartRate)
         HeartRateLiveActivity.shared.update(
             bpm: measurement.bpm,
@@ -133,6 +227,32 @@ final class HeartRateSession {
             raisedMaxTo = bpm
             aboveMaxRun = 0
         }
+    }
+}
+
+// MARK: - Telling the person when the strap starts or ends a workout
+
+/// A heads up when the strap starts or ends a workout while OnTrack is in the background.
+/// In the app the workout pill shows it instead. Uses the notification permission the app
+/// already asks for; nothing is shown if it was refused.
+enum HeartRateAutoStartNotice {
+    static func workoutStarted() {
+        post(id: "hr_auto_start", title: "Workout started",
+             body: "Your heart rate strap is on, so OnTrack is recording. Open it to see your zones or end the workout.")
+    }
+
+    static func workoutEnded() {
+        post(id: "hr_auto_end", title: "Workout ended",
+             body: "Your strap has been off for 10 minutes, so the workout stopped at your last reading. Open OnTrack to save it.")
+    }
+
+    private static func post(id: String, title: String, body: String) {
+        guard UIApplication.shared.applicationState != .active else { return }
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
     }
 }
 

@@ -43,6 +43,12 @@ final class HeartRateLiveActivity {
         }
     }
 
+    /// Starts the card if none is showing (a workout that began in the background).
+    func startIfMissing(strapName: String?, startedAt: Date) {
+        guard activity == nil else { return }
+        start(strapName: strapName, startedAt: startedAt)
+    }
+
     func update(bpm: Int?, zone: HeartRateZone?, force: Bool = false) {
         guard let activity else { return }
         let state = HeartRateActivityAttributes.ContentState(bpm: bpm, zone: zone?.rawValue ?? 0)

@@ -19,7 +19,9 @@ struct LiveHeartRateView: View {
     var body: some View {
         ZStack(alignment: .top) {
             AuroraBackground()
+            zoneBackdrop
 
+            Group {
             if isLandscape && monitor.isConnected {
                 landscapeContent
             } else {
@@ -39,6 +41,9 @@ struct LiveHeartRateView: View {
                     .scrollIndicators(.hidden)
                 }
             }
+            }
+            // The backdrop takes the zone colour; the cards keep their usual navy glass on top.
+            .environment(\.glassBacking, Self.cardBacking)
         }
         .onAppear {
             monitor.activate()
@@ -73,6 +78,24 @@ struct LiveHeartRateView: View {
             Button("Discard workout", role: .destructive) { session.discard() }
             Button("Keep going", role: .cancel) {}
         }
+    }
+
+    // MARK: - Zone backdrop
+
+    /// What the glass cards sit on here, so a coloured backdrop doesn't tint them: the navy
+    /// of the usual backdrop, near solid.
+    static let cardBacking = Aurora.base.opacity(0.88)
+
+    /// The whole screen washed in the current zone's colour, the same wash as the live card,
+    /// so the zone reads from across the gym. Plain backdrop with no reading.
+    private var zoneBackdrop: some View {
+        let color = monitor.isConnected ? session.currentZone?.color : nil
+        return LinearGradient(colors: [(color ?? .clear).opacity(0.55), (color ?? .clear).opacity(0.18)],
+                              startPoint: .top, endPoint: .bottom)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .animation(.easeInOut(duration: 0.6), value: color)
+            .accessibilityHidden(true)
     }
 
     // MARK: - Header
@@ -137,8 +160,23 @@ struct LiveHeartRateView: View {
             noteCard(icon: "arrow.up.heart", text: "Your max heart rate went up to \(raised) bpm, so your zones moved with it.")
         }
 
+        unsavedWorkoutCard
+
+        if !session.isRecording && session.recent.count > 3 { liveChart(height: 120) }
+
+        zoneLadder
+
+        startOrEnd
+    }
+
+    /// A finished workout not yet saved or closed, connected or not.
+    @ViewBuilder
+    private var unsavedWorkoutCard: some View {
         if !session.isRecording, summary == nil, let last = session.lastSummary {
-            Button { summary = last } label: {
+            Button {
+                session.autoEndedSummary = nil
+                summary = last
+            } label: {
                 HStack(spacing: 12) {
                     AuroraIconTile(systemName: "flag.checkered")
                     VStack(alignment: .leading, spacing: 2) {
@@ -159,11 +197,10 @@ struct LiveHeartRateView: View {
             }
             .buttonStyle(.pressable)
         }
+    }
 
-        if !session.isRecording && session.recent.count > 3 { liveChart(height: 120) }
-
-        zoneLadder
-
+    @ViewBuilder
+    private var startOrEnd: some View {
         if session.isRecording {
             Button { confirmEnd = true } label: {
                 Text("End workout")
@@ -184,11 +221,35 @@ struct LiveHeartRateView: View {
             .buttonStyle(.pressable)
             .sensoryFeedback(.start, trigger: session.isRecording)
 
-            Text("Your heart rate shows live without starting a workout. Start one to time it, count minutes in each zone and save it to Apple Health.")
-                .scaledFont(size: 13)
-                .foregroundStyle(Aurora.textTertiary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 8)
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                if let seconds = session.autoStartCountdown(now: context.date) {
+                    HStack(spacing: 10) {
+                        Text("Starting on its own in \(seconds)s")
+                            .scaledFont(size: 15, weight: .semibold)
+                            .monospacedDigit()
+                            .foregroundStyle(Aurora.text)
+                        Spacer(minLength: 0)
+                        Button("Not now") { session.skipAutoStart() }
+                            .scaledFont(size: 15, weight: .semibold)
+                            .foregroundStyle(Aurora.text)
+                            .padding(.horizontal, 14).padding(.vertical, 8)
+                            .background(Capsule().fill(Color.white.opacity(0.16)))
+                            .buttonStyle(.pressable)
+                            .accessibilityLabel("Don't start a workout")
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .glass(radius: Aurora.radiusTile)
+                } else {
+                    Text(session.autoStartEnabled
+                         ? "Wear your strap and a workout starts on its own after 20 seconds, so none is missed. Turn that off in heart rate settings."
+                         : "Your heart rate shows live without starting a workout. Start one to time it, count minutes in each zone and save it to Apple Health.")
+                        .scaledFont(size: 13)
+                        .foregroundStyle(Aurora.textTertiary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 8)
+                }
+            }
         }
     }
 
@@ -508,6 +569,7 @@ struct LiveHeartRateView: View {
 
     @ViewBuilder
     private var connectContent: some View {
+        unsavedWorkoutCard
         switch monitor.status {
         case .bluetoothOff:
             messageCard(icon: "antenna.radiowaves.left.and.right.slash",

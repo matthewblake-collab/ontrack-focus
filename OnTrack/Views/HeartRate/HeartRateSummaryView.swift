@@ -10,6 +10,7 @@ struct HeartRateSummaryView: View {
     @State private var saving = false
     @State private var saved = false
     @State private var errorMessage: String?
+    @State private var shareImage: UIImage?
 
     var body: some View {
         ScrollView {
@@ -22,6 +23,9 @@ struct HeartRateSummaryView: View {
                         .scaledFont(size: 28, weight: .bold)
                         .foregroundStyle(Aurora.text)
                 }
+                .padding(.horizontal, 56)
+                .frame(maxWidth: .infinity)
+                .overlay(alignment: .topTrailing) { shareButton }
                 .padding(.top, 28)
 
                 HStack(spacing: 10) {
@@ -41,6 +45,29 @@ struct HeartRateSummaryView: View {
             .padding(.bottom, 32)
         }
         .scrollIndicators(.hidden)
+        .task { shareImage = HeartRateShareCard.render(summary) }
+    }
+
+    /// Sends a picture of the workout and a line about it to Messages, socials, mail and so on.
+    @ViewBuilder
+    private var shareButton: some View {
+        let message = HeartRateShareCard.message(for: summary)
+        let label = Image(systemName: "square.and.arrow.up")
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(Aurora.text)
+            .offset(y: -1)
+            .glassCircle()
+        if let shareImage {
+            let picture = Image(uiImage: shareImage)
+            ShareLink(item: picture, subject: Text("Workout"), message: Text(message),
+                      preview: SharePreview("Workout", image: picture)) { label }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Share workout")
+        } else {
+            ShareLink(item: message) { label }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Share workout")
+        }
     }
 
     private func tile(_ value: String, _ label: String) -> some View {
@@ -173,6 +200,7 @@ struct HeartRateSummaryView: View {
 
         Button(saved ? "Done" : "Close without saving") {
             HeartRateSession.shared.lastSummary = nil
+            HeartRateSession.shared.autoEndedSummary = nil
             dismiss()
         }
             .scaledFont(size: 16, weight: .semibold)
@@ -187,6 +215,7 @@ struct HeartRateSummaryView: View {
             try await HeartRateHealthWriter.save(summary, as: activity)
             saved = true
             HeartRateSession.shared.lastSummary = nil
+            HeartRateSession.shared.autoEndedSummary = nil
         } catch {
             errorMessage = (error as? LocalizedError)?.errorDescription ?? "Couldn't save to Apple Health. Try again."
         }
@@ -240,6 +269,16 @@ struct HeartRateSettingsView: View {
                                 .foregroundStyle(Aurora.textSecondary)
                         }
                     }
+                }
+                .listRowBackground(Aurora.glassFill)
+
+                Section {
+                    Toggle(isOn: $session.autoStartEnabled) {
+                        Text("Start workouts automatically").foregroundStyle(Aurora.text)
+                    }
+                    .tint(Aurora.accent)
+                } footer: {
+                    Text("Once a strap is linked it connects whenever you wear it, even with OnTrack closed. With this on, 20 seconds of heart rate starts a workout, and 10 minutes with the strap off ends it at your last reading. Nothing is saved to Apple Health until you choose.")
                 }
                 .listRowBackground(Aurora.glassFill)
 

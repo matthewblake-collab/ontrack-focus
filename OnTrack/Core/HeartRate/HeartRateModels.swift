@@ -228,3 +228,67 @@ extension HeartRateStats {
         }
     }
 }
+
+/// Decides when a worn strap starts a workout on its own and when a quiet one ends it.
+/// Pure timing, no side effects, so it can be tested; `HeartRateSession` acts on what it says.
+///
+/// - 20 s of steady skin contact starts a workout, backdated to the first of those readings.
+/// - 10 min with no contact reading ends a running workout at its last reading.
+/// - After any workout ends (or "Not now"), the strap must be off 2 min before it can start
+///   another by itself, so the cool down after pressing End doesn't start a new one.
+nonisolated struct HeartRateAutoWorkout: Equatable {
+    static let startAfter: TimeInterval = 20
+    static let endAfter: TimeInterval = 10 * 60
+    static let rearmAfter: TimeInterval = 2 * 60
+    /// A pause in contact readings longer than this restarts the countdown.
+    static let contactGap: TimeInterval = 10
+
+    struct Decision: Equatable {
+        /// End the running workout here (its last reading before a long quiet spell).
+        var endAt: Date?
+        /// Start a workout from here.
+        var startFrom: Date?
+    }
+
+    private(set) var contactSince: Date?
+    private(set) var lastContactAt: Date?
+    private(set) var armed = true
+
+    /// A reading with skin contact arrived.
+    mutating func contact(at date: Date, recording: Bool, enabled: Bool) -> Decision {
+        var decision = Decision()
+        var recording = recording
+        if let last = lastContactAt {
+            let gap = date.timeIntervalSince(last)
+            if recording && gap >= Self.endAfter {
+                decision.endAt = last
+                recording = false
+            }
+            if gap >= Self.rearmAfter { armed = true }
+            if gap > Self.contactGap { contactSince = nil }
+        }
+        if contactSince == nil { contactSince = date }
+        lastContactAt = date
+        if enabled, armed, !recording, let since = contactSince, date.timeIntervalSince(since) >= Self.startAfter {
+            decision.startFrom = since
+        }
+        return decision
+    }
+
+    /// Where a running workout should end if the strap has been quiet too long, else nil.
+    func quietEnd(now: Date, recording: Bool) -> Date? {
+        guard recording, let lastContactAt, now.timeIntervalSince(lastContactAt) >= Self.endAfter else { return nil }
+        return lastContactAt
+    }
+
+    /// Whole seconds left before a workout starts, while counting down.
+    func countdown(now: Date, recording: Bool, enabled: Bool) -> Int? {
+        guard enabled, armed, !recording, let contactSince, let lastContactAt,
+              now.timeIntervalSince(lastContactAt) <= Self.contactGap else { return nil }
+        let left = Self.startAfter - now.timeIntervalSince(contactSince)
+        return left > 0 ? Int(left.rounded(.up)) : nil
+    }
+
+    mutating func disarm() { armed = false }
+    mutating func arm() { armed = true }
+}

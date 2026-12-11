@@ -148,12 +148,14 @@ struct GlassSurface: ViewModifier {
     var radius: CGFloat = Aurora.radiusCard
     var tint: Color? = nil
     var lifted: Bool = false
+    @Environment(\.glassBacking) private var backing
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         content
             .background {
                 ZStack {
+                    if let backing { shape.fill(backing) }
                     shape.fill(Aurora.glassFill)
                     if let tint { shape.fill(tint.opacity(0.10)) }
                 }
@@ -174,6 +176,12 @@ struct GlassSurface: ViewModifier {
                 }
             }
     }
+}
+
+extension EnvironmentValues {
+    /// A solid colour under every glass card below this point. For a screen whose backdrop
+    /// changes colour (heart rate zones), so its cards keep their usual look on top.
+    @Entry var glassBacking: Color? = nil
 }
 
 extension View {

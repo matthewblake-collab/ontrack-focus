@@ -17,6 +17,8 @@ struct MainTabView: View {
     @State private var quickAddSupplementVM = SupplementViewModel()
     @State private var previousTab = 0
     @State private var showFoundationCard = false
+    @State private var showHeartRate = false
+    @State private var heartRateSummary: HeartRateWorkoutSummary?
 
     var body: some View {
         ZStack {
@@ -34,19 +36,28 @@ struct MainTabView: View {
                     previousTab = newValue
                 }
             }
-            // No connection: a small strip above the tab bar, so a screen that could not load says why.
-            // Its own layer, not an overlay on the + button, which is only 56pt wide.
-            VStack {
+            // Above the tab bar: the heart rate workout pill (tappable) and, above it, the offline strip.
+            // Their own layer, not an overlay on the + button, which is only 56pt wide.
+            VStack(spacing: 10) {
                 Spacer()
                 if !NetworkMonitor.shared.isOnline {
                     AuroraOfflineBanner()
                         .padding(.horizontal, 20)
-                        .padding(.bottom, 96)
+                        .allowsHitTesting(false)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
+                HeartRateWorkoutPill(
+                    onOpenLive: { showHeartRate = true },
+                    onOpenSummary: { summary in
+                        HeartRateSession.shared.autoEndedSummary = nil
+                        heartRateSummary = summary
+                    }
+                )
+                .padding(.horizontal, 20)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+            .padding(.bottom, 96)
             .frame(maxWidth: .infinity)
-            .allowsHitTesting(false)
             .animation(Aurora.ease, value: NetworkMonitor.shared.isOnline)
 
             // FAB button overlay (iOS 26 and earlier; iOS 27 uses the native prominent tab)
@@ -92,6 +103,12 @@ struct MainTabView: View {
             }
             .sheet(isPresented: $showActivitySummary) {
                 ActivitySummaryView(items: activityVM.items)
+            }
+            .fullScreenCover(isPresented: $showHeartRate) { LiveHeartRateView() }
+            .sheet(item: $heartRateSummary) { summary in
+                HeartRateSummaryView(summary: summary)
+                    .presentationBackground { AuroraSheetBackground() }
+                    .interactiveDismissDisabled()
             }
             .fullScreenCover(isPresented: $showFoundationCard) {
                 FoundationMemberCardView {

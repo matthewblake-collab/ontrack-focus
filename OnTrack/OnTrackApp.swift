@@ -23,6 +23,9 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         // AsyncImage loads through URLCache.shared, which defaults to 512 KB memory / 10 MB disk, so avatars and
         // group covers were re-downloaded on most screen visits. Room for a few hundred images keeps them local.
         URLCache.shared = URLCache(memoryCapacity: 50 * 1024 * 1024, diskCapacity: 200 * 1024 * 1024)
+        // A linked heart rate strap connects whenever it is worn, so a workout is never forgotten.
+        // Also how iOS hands the strap back when it relaunches the app in the background.
+        HeartRateMonitor.shared.autoConnectIfLinked()
         #if !DEBUG
         if let dsn = Bundle.main.infoDictionary?["SentryDSN"] as? String {
             SentrySDK.start { options in
@@ -58,6 +61,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
+        if HeartRateMonitor.shared.hasLinkedStrap { HeartRateSession.shared.appBecameActive() }
         // This is the correct place to request notification permission.
         // The window is guaranteed to be ready here, so the system dialog will appear.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
