@@ -11,6 +11,7 @@ struct LiveHeartRateView: View {
     @State private var showSettings = false
     @State private var confirmEnd = false
     @State private var summary: HeartRateWorkoutSummary?
+    @State private var showWorkouts = false
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     /// iPhone held sideways. iPad stays on the portrait layout, which fits it either way.
@@ -59,6 +60,10 @@ struct LiveHeartRateView: View {
         // Keep the screen on while training, so a glance at the phone shows the number.
         .onChange(of: session.isRecording, initial: true) { _, recording in
             UIApplication.shared.isIdleTimerDisabled = recording
+        }
+        .sheet(isPresented: $showWorkouts) {
+            HeartRateHistoryView()
+                .presentationBackground { AuroraSheetBackground() }
         }
         .sheet(isPresented: $showSettings) {
             HeartRateSettingsView()
@@ -167,6 +172,32 @@ struct LiveHeartRateView: View {
         zoneLadder
 
         startOrEnd
+
+        workoutsRow
+    }
+
+    /// The list of every recorded workout.
+    private var workoutsRow: some View {
+        Button { showWorkouts = true } label: {
+            HStack(spacing: 12) {
+                AuroraIconTile(systemName: "list.bullet.rectangle.portrait")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Your workouts")
+                        .scaledFont(size: 16, weight: .semibold)
+                        .foregroundStyle(Aurora.text)
+                    Text("Look back at every session")
+                        .scaledFont(size: 13)
+                        .foregroundStyle(Aurora.textSecondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Aurora.textTertiary)
+            }
+            .padding(12)
+            .glass()
+        }
+        .buttonStyle(.pressable)
     }
 
     /// A finished workout not yet saved or closed, connected or not.
@@ -588,6 +619,7 @@ struct LiveHeartRateView: View {
         default:
             strapList
         }
+        workoutsRow
     }
 
     private var strapList: some View {

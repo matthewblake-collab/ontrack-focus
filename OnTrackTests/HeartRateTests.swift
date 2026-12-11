@@ -205,4 +205,40 @@ final class HeartRateBrandTests: XCTestCase {
         XCTAssertEqual(decision.endAt, t0.addingTimeInterval(59))
         XCTAssertNil(decision.startFrom)
     }
+
+    // MARK: - Workouts kept on the phone (HeartRateWorkoutStore)
+
+    @MainActor
+    func testStore_keepsAWorkoutAndReadsItBackTheSame() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        var stats = HeartRateStats()
+        let start = t0
+        for second in 0..<600 {
+            stats.add(HeartRateSample(date: start.addingTimeInterval(Double(second)), bpm: 110 + second % 60), maxHeartRate: 190)
+        }
+        let summary = HeartRateWorkoutSummary(start: start, end: start.addingTimeInterval(600), stats: stats,
+                                              maxHeartRate: 190, strapName: "MZ-Switch")
+        HeartRateWorkoutStore(directory: dir).add(summary)
+
+        let reopened = HeartRateWorkoutStore(directory: dir)
+        reopened.loadIfNeeded()
+        let stored = try XCTUnwrap(reopened.workouts.first)
+        XCTAssertEqual(stored.id, summary.id)
+        let again = reopened.summary(for: stored)
+        XCTAssertEqual(again.stats.average, stats.average)
+        XCTAssertEqual(again.stats.peak, stats.peak)
+        XCTAssertEqual(again.stats.secondsInZone, stats.secondsInZone)
+
+        reopened.markSavedToHealth(id: stored.id, activityName: "HIIT")
+        let third = HeartRateWorkoutStore(directory: dir)
+        third.loadIfNeeded()
+        XCTAssertEqual(third.workouts.first?.activityName, "HIIT")
+        XCTAssertNotNil(third.workouts.first?.savedToHealthAt)
+
+        third.delete(id: stored.id)
+        let fourth = HeartRateWorkoutStore(directory: dir)
+        fourth.loadIfNeeded()
+        XCTAssertTrue(fourth.workouts.isEmpty)
+    }
 }

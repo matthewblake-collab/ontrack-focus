@@ -13,6 +13,8 @@ struct MentalHealthView: View {
     @State private var showCycleTracker = false
     @State private var showCheckIn = false
     @State private var showHeartRate = false
+    @State private var showWorkouts = false
+    @State private var workoutStore = HeartRateWorkoutStore.shared
     @State private var heartRate = HeartRateMonitor.shared
     @State private var checkInVM = DailyCheckInViewModel()
     /// Today's answers, once fetched. Lets "Update" open with what was already entered.
@@ -87,6 +89,8 @@ struct MentalHealthView: View {
                                          subtitle: "Sessions, habits and supplements") { showProgress = true }
                             wellbeingRow(icon: "waveform.path.ecg", title: "Live heart rate",
                                          subtitle: heartRateSubtitle) { showHeartRate = true }
+                            wellbeingRow(icon: "list.bullet.rectangle.portrait", title: "Workouts",
+                                         subtitle: workoutsSubtitle) { showWorkouts = true }
                             if isCycleTrackerEnabled {
                                 wellbeingRow(icon: "circle.dashed", title: "Cycle tracker",
                                              subtitle: "Log and see your cycle") { showCycleTracker = true }
@@ -124,7 +128,14 @@ struct MentalHealthView: View {
             .fullScreenCover(isPresented: $showHeartRate) {
                 LiveHeartRateView()
             }
-            .task { await fetchTodaysCheckIn() }
+            .sheet(isPresented: $showWorkouts) {
+                HeartRateHistoryView()
+                    .presentationBackground { AuroraSheetBackground() }
+            }
+            .task {
+                workoutStore.loadIfNeeded()
+                await fetchTodaysCheckIn()
+            }
             .onReceive(NotificationCenter.default.publisher(for: .checkInDataDidChange)) { _ in
                 checkedInToday = MentalHealthView.checkedInOnThisPhoneToday || checkedInToday
                 Task { await fetchTodaysCheckIn() }
@@ -285,6 +296,13 @@ struct MentalHealthView: View {
     }
 
     /// Says when a strap is live, so a workout left running is easy to get back to.
+    /// "Last: Thu 10 Dec · 36m", or how to get the first one.
+    private var workoutsSubtitle: String {
+        guard let last = workoutStore.workouts.first else { return "Every heart rate workout, to look back on" }
+        let when = last.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        return "Last: \(when) · \(HeartRateHistoryView.hoursMinutes(last.end.timeIntervalSince(last.start)))"
+    }
+
     private var heartRateSubtitle: String {
         if HeartRateSession.shared.isRecording { return "Workout running" }
         if heartRate.isConnected, let bpm = heartRate.liveBPM() { return "Live now · \(bpm) bpm" }

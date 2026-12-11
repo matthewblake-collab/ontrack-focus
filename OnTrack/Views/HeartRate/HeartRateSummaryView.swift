@@ -1,16 +1,23 @@
 import SwiftUI
 import HealthKit
 
-/// Shown when a workout ends: time, average, peak, minutes in each zone and the whole
-/// session as a chart. Saving to Apple Health is the person's choice, never automatic.
+/// Shown when a workout ends, and again when it is opened from the workouts list: time,
+/// average, peak, minutes in each zone and the whole session as a chart. Every finished
+/// workout is already kept in the list; saving to Apple Health is the person's choice.
 struct HeartRateSummaryView: View {
     let summary: HeartRateWorkoutSummary
+    /// Opened from the workouts list (pushed), rather than just after the workout.
+    var isReview = false
     @Environment(\.dismiss) private var dismiss
+    @State private var store = HeartRateWorkoutStore.shared
     @State private var activity: HKWorkoutActivityType = .highIntensityIntervalTraining
     @State private var saving = false
-    @State private var saved = false
     @State private var errorMessage: String?
     @State private var shareImage: UIImage?
+    @State private var confirmDelete = false
+
+    private var stored: StoredHeartRateWorkout? { store.workout(id: summary.id) }
+    private var saved: Bool { stored?.savedToHealthAt != nil }
 
     var body: some View {
         ScrollView {
@@ -19,14 +26,14 @@ struct HeartRateSummaryView: View {
                     Text(summary.start.formatted(date: .abbreviated, time: .shortened))
                         .scaledFont(size: 13, weight: .semibold)
                         .foregroundStyle(Aurora.textSecondary)
-                    Text("Workout done")
+                    Text(isReview ? (stored?.activityName ?? "Workout") : "Workout done")
                         .scaledFont(size: 28, weight: .bold)
                         .foregroundStyle(Aurora.text)
                 }
                 .padding(.horizontal, 56)
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .topTrailing) { shareButton }
-                .padding(.top, 28)
+                .padding(.top, isReview ? 8 : 28)
 
                 HStack(spacing: 10) {
                     tile(LiveHeartRateView.clock(summary.duration), "Time")
@@ -45,7 +52,19 @@ struct HeartRateSummaryView: View {
             .padding(.bottom, 32)
         }
         .scrollIndicators(.hidden)
-        .task { shareImage = HeartRateShareCard.render(summary) }
+        .task {
+            store.loadIfNeeded()
+            shareImage = HeartRateShareCard.render(summary)
+        }
+        .confirmationDialog("Delete this workout?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete workout", role: .destructive) {
+                store.delete(id: summary.id)
+                HeartRateSession.shared.lastSummary = nil
+                dismiss()
+            }
+        } message: {
+            Text(saved ? "It comes off this list. The copy in Apple Health stays." : "It comes off this list and can't be brought back.")
+        }
     }
 
     /// Sends a picture of the workout and a line about it to Messages, socials, mail and so on.
@@ -141,7 +160,7 @@ struct HeartRateSummaryView: View {
                     Text("Saved to Apple Health")
                         .scaledFont(size: 17, weight: .semibold)
                         .foregroundStyle(Aurora.text)
-                    Text("It will show under My progress as a Health workout to log.")
+                    Text(isReview ? "As \(stored?.activityName ?? "a workout"), with its heart rate." : "It will show under My progress as a Health workout to log.")
                         .scaledFont(size: 13)
                         .foregroundStyle(Aurora.textSecondary)
                 }
@@ -198,14 +217,26 @@ struct HeartRateSummaryView: View {
             .disabled(saving)
         }
 
-        Button(saved ? "Done" : "Close without saving") {
-            HeartRateSession.shared.lastSummary = nil
-            HeartRateSession.shared.autoEndedSummary = nil
-            dismiss()
+        if isReview {
+            Button("Delete workout", role: .destructive) { confirmDelete = true }
+                .scaledFont(size: 16, weight: .semibold)
+                .foregroundStyle(Aurora.danger)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        } else {
+            VStack(spacing: 2) {
+                Button(saved ? "Done" : "Close") {
+                    HeartRateSession.shared.lastSummary = nil
+                    HeartRateSession.shared.autoEndedSummary = nil
+                    dismiss()
+                }
+                .scaledFont(size: 16, weight: .semibold)
+                .foregroundStyle(saved ? Aurora.text : Aurora.textSecondary)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                Text("It's kept in Workouts on the Wellbeing tab either way.")
+                    .scaledFont(size: 13)
+                    .foregroundStyle(Aurora.textTertiary)
+            }
         }
-            .scaledFont(size: 16, weight: .semibold)
-            .foregroundStyle(saved ? Aurora.text : Aurora.textSecondary)
-            .frame(maxWidth: .infinity, minHeight: 44)
     }
 
     private func save() async {
@@ -213,7 +244,9 @@ struct HeartRateSummaryView: View {
         errorMessage = nil
         do {
             try await HeartRateHealthWriter.save(summary, as: activity)
-            saved = true
+            let name = HeartRateHealthWriter.activityTypes.first { $0.type == activity }?.name ?? "Workout"
+            if store.workout(id: summary.id) == nil { store.add(summary) }
+            store.markSavedToHealth(id: summary.id, activityName: name)
             HeartRateSession.shared.lastSummary = nil
             HeartRateSession.shared.autoEndedSummary = nil
         } catch {

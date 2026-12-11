@@ -6,7 +6,7 @@ import UserNotifications
 
 /// A finished workout, ready to show and, if the person chooses, save to Apple Health.
 struct HeartRateWorkoutSummary: Identifiable {
-    let id = UUID()
+    var id = UUID()
     let start: Date
     let end: Date
     let stats: HeartRateStats
@@ -133,6 +133,8 @@ final class HeartRateSession {
         self.startedAt = nil
         guard !summary.stats.samples.isEmpty else { return nil }
         lastSummary = summary
+        // Kept in the workouts list straight away, so it is never lost.
+        HeartRateWorkoutStore.shared.add(summary)
         return summary
     }
 
