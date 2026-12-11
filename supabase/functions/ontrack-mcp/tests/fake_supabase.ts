@@ -58,6 +58,7 @@ function canInsert(tables: Record<string, Row[]>, table: string, row: Row, uid: 
     case 'habits': return row.created_by === uid
     case 'habit_logs': return row.user_id === uid
     case 'supplement_logs': return row.user_id === uid
+    case 'rsvps': return row.user_id === uid
     case 'sessions': return (row.group_id == null && row.created_by === uid) ||
       (row.group_id != null && memberGroups(tables, uid).has(row.group_id))
     default: return false
@@ -71,6 +72,7 @@ function canChange(table: string, row: Row, uid: string): boolean {
     case 'sessions': return row.created_by === uid
     case 'supplements': return row.user_id === uid
     case 'supplement_logs': return row.user_id === uid
+    case 'rsvps': return row.user_id === uid
     default: return false
   }
 }
@@ -80,6 +82,11 @@ function violates(table: string, row: Row, tables: Record<string, Row[]>, self?:
   if (table === 'habit_logs') {
     const dup = tables.habit_logs.find(r => r !== self && r.habit_id === row.habit_id && r.user_id === row.user_id && r.logged_date === row.logged_date)
     if (dup) return 'habit_logs_habit_id_user_id_logged_date_key'
+  }
+  if (table === 'rsvps') {
+    if (!['going', 'not_going', 'maybe'].includes(String(row.status))) return 'rsvps_status_check'
+    const dup = tables.rsvps.find(r => r !== self && r.session_id === row.session_id && r.user_id === row.user_id)
+    if (dup) return 'rsvps_session_id_user_id_key'
   }
   if (table === 'supplement_logs') {
     const dup = tables.supplement_logs.find(r => r !== self && r.supplement_id === row.supplement_id && r.user_id === row.user_id && r.taken_at === row.taken_at)
@@ -139,7 +146,7 @@ function err(status: number, code: string, message: string): Response {
 
 export function startFake(seed: Seed): Fake {
   const tables: Record<string, Row[]> = structuredClone(seed.tables)
-  for (const t of ['habits', 'habit_logs', 'sessions', 'daily_checkins', 'groups', 'group_members', 'supplements', 'supplement_logs', 'friendships']) tables[t] ??= []
+  for (const t of ['habits', 'habit_logs', 'sessions', 'daily_checkins', 'groups', 'group_members', 'supplements', 'supplement_logs', 'friendships', 'rsvps']) tables[t] ??= []
   const requests: SeenRequest[] = []
 
   const server = Deno.serve({ port: 0, hostname: '127.0.0.1', onListen() {} }, async (req) => {
@@ -186,7 +193,15 @@ export function startFake(seed: Seed): Fake {
       const body = await req.json()
       const incoming: Row[] = Array.isArray(body) ? body : [body]
       const created: Row[] = []
+      const conflictCols = (req.headers.get('Prefer') ?? '').includes('merge-duplicates') ? params.get('on_conflict')?.split(',') : undefined
       for (const r of incoming) {
+        const same = conflictCols && tables[table].find(x => conflictCols.every(c => String(x[c]) === String(r[c])))
+        if (same) {
+          if (!canChange(table, same, uid)) return err(403, '42501', `row-level security blocks updating "${table}"`)
+          Object.assign(same, r)
+          created.push(same)
+          continue
+        }
         const row: Row = { id: crypto.randomUUID(), ...(PK_DEFAULTS[table]?.() ?? {}), ...r }
         if (!canInsert(tables, table, row, uid)) return err(403, '42501', `new row violates row-level security policy for table "${table}"`)
         const bad = violates(table, row, tables)

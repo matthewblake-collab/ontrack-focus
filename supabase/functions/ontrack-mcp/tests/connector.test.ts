@@ -273,6 +273,7 @@ Deno.test('book a personal focus session: bare times are Sydney time, the past i
     assertEquals(row.proposed_at, '2026-12-12T23:30:00.000Z')
     assertEquals(row.visibility, 'private')
     assertEquals(row.description, 'Planned focus, 45 min')
+    assertEquals(t.fake.tables.rsvps.length, 0) // personal sessions have no RSVPs
     // One bad time in the list books nothing at all.
     const before = t.fake.tables.sessions.length
     assertMatch((await t.call(a, 'book_sessions', { starts: ['2026-12-20T09:00', '2026-12-12T08:00'] })).error, /already passed/)
@@ -296,6 +297,8 @@ Deno.test('book group sessions by rule, and a re-run books nothing twice', async
     assertEquals(rows.map(r => r.title), ['Weights', 'Weights'])
     assertEquals(rows.map(r => r.visibility), ['group', 'group'])
     assertEquals(rows[0].proposed_at, '2026-12-14T03:00:00.000Z')
+    // Booking a group session RSVPs you going, like the app.
+    assertEquals(t.fake.tables.rsvps.map(r => [r.session_id, r.user_id, r.status]), rows.map(r => [r.id, A, 'going']))
 
     const again = await t.call(a, 'book_sessions', { starts, group: G, session_type: 'Weights' })
     assertEquals(again.booked, [])

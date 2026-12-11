@@ -508,6 +508,16 @@ export async function bookSessions(ctx: Ctx, args: {
   if (rows.length > 0) {
     booked = (check(await ctx.db.from('sessions').insert(rows).select(SESSION_COLS), 'book the sessions') as SessionRow[]) ?? []
   }
+  // Same as the app: whoever books a group session is going to it. The push
+  // dispatcher skips self-notifications, so this tells no one.
+  const groupBooked = booked.filter(s => s.group_id)
+  if (groupBooked.length > 0) {
+    const now = ctx.now().toISOString()
+    await ctx.db.from('rsvps').upsert(
+      groupBooked.map(s => ({ session_id: s.id, user_id: ctx.userId, status: 'going', updated_at: now })),
+      { onConflict: 'session_id,user_id' },
+    )
+  }
   return {
     timezone: ctx.tz,
     group: group?.name ?? null,

@@ -20,7 +20,7 @@ It's on branch `feature/claude-connector`. Nothing is deployed and no production
   - focus sessions are always personal (`group_id` null, `visibility` private);
   - group sessions can be booked in groups Matt belongs to, and cancelled only if Matt booked them. Everyone in that group sees them, the same as booking in the app. RLS already allows this; nothing about RLS changes;
   - booked group sessions get `visibility` group (only that group) unless `share_with_friends` is set;
-  - creating a session sends no push (no trigger on `sessions`). No attendance or RSVP rows are written, because that table fires push notifications;
+  - creating a session sends no push (no trigger on `sessions`). Booking a group session RSVPs Matt as going, like the app now does; the push dispatcher skips notifying someone about their own RSVP, so nobody is told. No attendance rows are written;
   - the server tells Claude to confirm with Matt before booking or cancelling group sessions unless he clearly asked for it.
 
 **Mapping to the app (no schema change)**
