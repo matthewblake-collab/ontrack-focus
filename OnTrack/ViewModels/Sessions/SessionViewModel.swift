@@ -98,6 +98,7 @@ final class SessionViewModel {
         isLoading = true
         errorMessage = nil
         var firstSession: AppSession?
+        var createdIds: [UUID] = []
         do {
             if recurrenceRule == .none {
                 var payload: [String: String] = [
@@ -119,6 +120,7 @@ final class SessionViewModel {
                     .execute()
                     .value
                 firstSession = created
+                createdIds.append(created.id)
             } else if recurrenceRule == .custom {
                 let seriesId = UUID()
                 for (index, date) in customDates.enumerated() {
@@ -144,6 +146,7 @@ final class SessionViewModel {
                         .execute()
                         .value
                     if index == 0 { firstSession = created }
+                    createdIds.append(created.id)
                 }
             } else {
                 let seriesId = UUID()
@@ -170,8 +173,10 @@ final class SessionViewModel {
                         .execute()
                         .value
                     if index == 0 { firstSession = created }
+                    createdIds.append(created.id)
                 }
             }
+            await rsvpCreatorGoing(sessionIds: createdIds, userId: userId)
             await fetchSessions(groupId: groupId)
             resetForm()
         } catch {
@@ -180,6 +185,30 @@ final class SessionViewModel {
         }
         isLoading = false
         return firstSession
+    }
+
+    /// Whoever books a group session is going to it, so they never have to RSVP to their own session.
+    /// The push dispatcher skips notifying someone about their own RSVP, so this tells no one.
+    /// A failed RSVP never hides that the session itself was booked.
+    private func rsvpCreatorGoing(sessionIds: [UUID], userId: UUID) async {
+        guard !sessionIds.isEmpty else { return }
+        let now = ISO8601DateFormatter().string(from: Date())
+        let rows = sessionIds.map { id in
+            [
+                "session_id": id.uuidString.lowercased(),
+                "user_id": userId.uuidString.lowercased(),
+                "status": "going",
+                "updated_at": now
+            ]
+        }
+        do {
+            try await supabase
+                .from("rsvps")
+                .upsert(rows, onConflict: "session_id,user_id")
+                .execute()
+        } catch {
+            SentrySDK.capture(error: error)
+        }
     }
 
     @discardableResult
