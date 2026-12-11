@@ -406,3 +406,9 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 # declarative_schema_path = "./database"
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
+
+# Claude connector (remote MCP server). It checks the user's OAuth token
+# itself and must answer unauthenticated requests with a 401 that points
+# at its sign-in metadata, so the gateway JWT check stays off.
+[functions.ontrack-mcp]
+verify_jwt = false

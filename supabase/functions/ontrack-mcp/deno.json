@@ -1,0 +1,11 @@
+{
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.105.4",
+    "@modelcontextprotocol/sdk/": "npm:/@modelcontextprotocol/sdk@1.25.3/",
+    "zod": "npm:zod@4.1.13"
+  },
+  "tasks": {
+    "test": "deno test --allow-net --allow-env --allow-read --allow-sys tests/",
+    "check": "deno check index.ts tests/*.ts"
+  }
+}
