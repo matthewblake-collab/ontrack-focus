@@ -121,7 +121,7 @@ struct HeartRateWorkoutPill: View {
 
 private extension View {
     func pillChrome() -> some View {
-        background(Capsule().fill(Aurora.base.opacity(0.92)))
+        background(Capsule().fill(Aurora.base.opacity(0.97)))
             .glass(radius: 23)
             .shadow(color: Color.black.opacity(0.35), radius: 10, y: 4)
     }

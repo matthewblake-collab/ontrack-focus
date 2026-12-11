@@ -82,9 +82,9 @@ struct LiveHeartRateView: View {
 
     // MARK: - Zone backdrop
 
-    /// What the glass cards sit on here, so a coloured backdrop doesn't tint them: the navy
-    /// of the usual backdrop, near solid.
-    static let cardBacking = Aurora.base.opacity(0.88)
+    /// What the glass cards sit on here, so a coloured backdrop doesn't tint them: the blue the
+    /// usual backdrop shows through a card (measured off Home, 2026-12-12), solid.
+    static let cardBacking = Color(red: 0.08, green: 0.14, blue: 0.30)
 
     /// The whole screen washed in the current zone's colour, the same wash as the live card,
     /// so the zone reads from across the gym. Plain backdrop with no reading.
