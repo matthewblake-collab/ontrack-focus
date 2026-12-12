@@ -64,6 +64,7 @@ struct MentalHealthView: View {
 
                         // The one thing to do here comes first; everything below is for looking.
                         VStack(spacing: 10) {
+                            workoutsCard
                             checkInCard
                             calmRow
                         }
@@ -89,8 +90,6 @@ struct MentalHealthView: View {
                                          subtitle: "Sessions, habits and supplements") { showProgress = true }
                             wellbeingRow(icon: "waveform.path.ecg", title: "Live heart rate",
                                          subtitle: heartRateSubtitle) { showHeartRate = true }
-                            wellbeingRow(icon: "list.bullet.rectangle.portrait", title: "Workouts",
-                                         subtitle: workoutsSubtitle) { showWorkouts = true }
                             if isCycleTrackerEnabled {
                                 wellbeingRow(icon: "circle.dashed", title: "Cycle tracker",
                                              subtitle: "Log and see your cycle") { showCycleTracker = true }
@@ -296,11 +295,84 @@ struct MentalHealthView: View {
     }
 
     /// Says when a strap is live, so a workout left running is easy to get back to.
-    /// "Last: Thu 10 Dec · 36m", or how to get the first one.
-    private var workoutsSubtitle: String {
-        guard let last = workoutStore.workouts.first else { return "Every heart rate workout, to look back on" }
-        let when = last.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
-        return "Last: \(when) · \(HeartRateHistoryView.hoursMinutes(last.end.timeIntervalSince(last.start)))"
+    // MARK: - Workouts card (first on the tab)
+
+    /// The latest heart rate workout at a glance; tap for the whole list. With none yet,
+    /// it opens live heart rate instead.
+    private var workoutsCard: some View {
+        let latest = workoutStore.workouts.first
+        return Button {
+            if latest == nil { showHeartRate = true } else { showWorkouts = true }
+        } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 14) {
+                    AuroraIconTile(systemName: "list.bullet.rectangle.portrait")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Workouts")
+                            .scaledFont(size: 17, weight: .semibold)
+                            .foregroundStyle(Aurora.text)
+                        Text(workoutsCardSubtitle(latest))
+                            .scaledFont(size: 13)
+                            .foregroundStyle(Aurora.textSecondary)
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: 8)
+                    if latest != nil {
+                        Text("See all")
+                            .scaledFont(size: 14, weight: .semibold)
+                            .foregroundStyle(Aurora.text)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Aurora.textTertiary)
+                    }
+                }
+                if let latest {
+                    let summary = workoutStore.summary(for: latest)
+                    HStack(spacing: 0) {
+                        workoutStat(HeartRateHistoryView.hoursMinutes(summary.duration), "Time")
+                        workoutStat(summary.stats.average.map(String.init) ?? "--", "Average")
+                        workoutStat(summary.stats.peak > 0 ? "\(summary.stats.peak)" : "--", "Peak")
+                        workoutStat(summary.stats.effort(maxHeartRate: summary.maxHeartRate).map { "\($0)%" } ?? "--", "Effort")
+                    }
+                    HeartRateMinuteBars(
+                        bars: summary.stats.minuteBars(from: summary.start, to: summary.end, maxHeartRate: summary.maxHeartRate),
+                        slots: 30
+                    )
+                    .frame(height: 48)
+                    .accessibilityHidden(true)
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .glass()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressable)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(latest == nil ? "Opens live heart rate" : "Opens all your workouts")
+    }
+
+    /// "Last: HIIT · Thu 10 Dec, 3:17 pm", or what is happening now.
+    private func workoutsCardSubtitle(_ latest: StoredHeartRateWorkout?) -> String {
+        if HeartRateSession.shared.isRecording { return "Workout running now" }
+        guard let latest else { return "Put your heart rate strap on and each workout lands here" }
+        let when = latest.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+        return "Last: \(latest.activityName ?? "Workout") · \(when)"
+    }
+
+    private func workoutStat(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(value)
+                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(Aurora.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(label)
+                .scaledFont(size: 12)
+                .foregroundStyle(Aurora.textTertiary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var heartRateSubtitle: String {
