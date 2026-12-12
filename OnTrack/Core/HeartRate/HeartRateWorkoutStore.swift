@@ -94,8 +94,36 @@ final class HeartRateWorkoutStore {
         workouts.first { $0.id == id }
     }
 
+    /// Brings in workouts already in Apple Health that the list doesn't have. Runs at most
+    /// once a minute unless `force` (pull to refresh).
+    func importFromHealth(force: Bool = false) async {
+        loadIfNeeded()
+        if !force, let last = lastImport, Date().timeIntervalSince(last) < 60 { return }
+        lastImport = Date()
+        let found = await HeartRateHealthImport.newWorkouts(known: workouts, skipping: deletedIDs,
+                                                             maxHeartRate: HeartRateSession.shared.maxHeartRate)
+        guard !found.isEmpty else { return }
+        for workout in found where !HeartRateHealthImport.isAlreadyListed(start: workout.start, end: workout.end,
+                                                                           id: workout.id, in: workouts) {
+            workouts.append(workout)
+            write(workout)
+        }
+        workouts.sort { $0.start > $1.start }
+    }
+
+    @ObservationIgnored private var lastImport: Date?
+
+    /// Workouts deleted here, so the Health import doesn't bring them back.
+    private static let deletedKey = "hr_workouts_deleted_ids"
+    private var deletedIDs: Set<UUID> {
+        Set((UserDefaults.standard.stringArray(forKey: Self.deletedKey) ?? []).compactMap(UUID.init(uuidString:)))
+    }
+
     /// Takes it off this phone's list. A copy already saved to Apple Health stays there.
     func delete(id: UUID) {
+        var deleted = UserDefaults.standard.stringArray(forKey: Self.deletedKey) ?? []
+        deleted.append(id.uuidString.lowercased())
+        UserDefaults.standard.set(Array(deleted.suffix(500)), forKey: Self.deletedKey)
         workouts.removeAll { $0.id == id }
         summaries[id] = nil
         try? FileManager.default.removeItem(at: file(for: id))

@@ -133,7 +133,9 @@ struct MentalHealthView: View {
             }
             .task {
                 workoutStore.loadIfNeeded()
+                async let imported: Void = workoutStore.importFromHealth()
                 await fetchTodaysCheckIn()
+                await imported
             }
             .onReceive(NotificationCenter.default.publisher(for: .checkInDataDidChange)) { _ in
                 checkedInToday = MentalHealthView.checkedInOnThisPhoneToday || checkedInToday
@@ -251,6 +253,7 @@ struct MentalHealthView: View {
         refreshTick += 1
         await fetchTodaysCheckIn()
         await loadAdherence()
+        await workoutStore.importFromHealth(force: true)
     }
 
     private func fetchTodaysCheckIn() async {

@@ -39,6 +39,7 @@ struct HeartRateHistoryView: View {
                 .padding(.bottom, 32)
             }
             .scrollIndicators(.hidden)
+            .auroraRefreshable { await store.importFromHealth(force: true) }
             .navigationTitle("Workouts")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
@@ -59,7 +60,10 @@ struct HeartRateHistoryView: View {
             .auroraNavigationBackground()
         }
         .tint(Aurora.text)
-        .task { store.loadIfNeeded() }
+        .task {
+            store.loadIfNeeded()
+            await store.importFromHealth()
+        }
     }
 
     private var emptyState: some View {
@@ -70,7 +74,7 @@ struct HeartRateHistoryView: View {
             Text("No workouts yet")
                 .scaledFont(size: 20, weight: .bold)
                 .foregroundStyle(Aurora.text)
-            Text("Put your heart rate strap on and a workout starts by itself. Each one lands here when it ends, whether or not you save it to Apple Health.")
+            Text("Put your heart rate strap on and a workout starts by itself. Each one lands here when it ends. Workouts in Apple Health with heart rate from the last 60 days show here too.")
                 .scaledFont(size: 15)
                 .foregroundStyle(Aurora.textSecondary)
                 .multilineTextAlignment(.center)

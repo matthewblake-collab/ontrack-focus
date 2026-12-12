@@ -241,4 +241,28 @@ final class HeartRateBrandTests: XCTestCase {
         fourth.loadIfNeeded()
         XCTAssertTrue(fourth.workouts.isEmpty)
     }
+
+    // MARK: - Bringing workouts in from Apple Health
+
+    func testImport_fillsShortGapsSoZoneTimeCounts() {
+        let readings = [HeartRateSample(date: t0, bpm: 150),
+                        HeartRateSample(date: t0.addingTimeInterval(30), bpm: 150),
+                        HeartRateSample(date: t0.addingTimeInterval(200), bpm: 150)]
+        let filled = HeartRateHealthImport.filled(readings)
+        var stats = HeartRateStats()
+        for sample in filled { stats.add(sample, maxHeartRate: 190) }
+        // 30 s counted; the 170 s gap is the strap off, not counted.
+        XCTAssertEqual(stats.secondsInZone.values.reduce(0, +), 30, accuracy: 0.01)
+    }
+
+    func testImport_skipsAWorkoutAlreadyListed() {
+        let listed = StoredHeartRateWorkout(id: UUID(), start: t0, end: t0.addingTimeInterval(1800),
+                                            maxHeartRate: 190, strapName: nil, samples: [])
+        // Its Health copy: new id, starts a minute later.
+        XCTAssertTrue(HeartRateHealthImport.isAlreadyListed(start: t0.addingTimeInterval(60), end: t0.addingTimeInterval(1860),
+                                                            id: UUID(), in: [listed]))
+        // A different workout that afternoon.
+        XCTAssertFalse(HeartRateHealthImport.isAlreadyListed(start: t0.addingTimeInterval(6 * 3600), end: t0.addingTimeInterval(7 * 3600),
+                                                             id: UUID(), in: [listed]))
+    }
 }
