@@ -129,6 +129,16 @@ Deno.test('forged or unknown token: 401 invalid_token', async () => {
   } finally { await t.close() }
 })
 
+Deno.test('a token that is not a JWT at all: 401, not a crash', async () => {
+  const t = await setup()
+  try {
+    const res = await fetch(t.mcpUrl, { method: 'POST', headers: { Authorization: 'Bearer abc.def.ghi', 'Content-Type': 'application/json' }, body: '{}' })
+    assertEquals(res.status, 401)
+    assertStringIncludes(res.headers.get('WWW-Authenticate') ?? '', 'error="invalid_token"')
+    await res.body?.cancel()
+  } finally { await t.close() }
+})
+
 Deno.test('allow list keeps other OnTrack accounts out', async () => {
   const t = await setup({ allowed: [A] })
   try {

@@ -103,7 +103,14 @@ export function createHandler(cfg: Config) {
       global: { headers: { Authorization: `Bearer ${token}` } },
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     })
-    const { data, error } = await db.auth.getClaims(token)
+    // getClaims throws (not returns an error) on a token that isn't a JWT at all.
+    let claimsResult: Awaited<ReturnType<typeof db.auth.getClaims>>
+    try {
+      claimsResult = await db.auth.getClaims(token)
+    } catch {
+      return unauthorized(path, 'invalid_token')
+    }
+    const { data, error } = claimsResult
     const claims = data?.claims as Record<string, unknown> | undefined
     const userId = typeof claims?.sub === 'string' ? claims.sub.toLowerCase() : null
     if (error || !userId || claims?.role !== 'authenticated') return unauthorized(path, 'invalid_token')
