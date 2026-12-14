@@ -88,8 +88,13 @@ nonisolated enum HeartRateZone: Int, CaseIterable, Identifiable, Codable {
         }
     }
 
+    /// Zone number as shown to the user: Max is Zone 1, Warm up is Zone 5 (Matt, 2026-12-14).
+    /// Display only; `rawValue` keeps rest = 0 to max = 5 because it is saved in workouts
+    /// and sent to the Live Activity.
+    var number: Int? { self == .rest ? nil : HeartRateZone.max.rawValue + 1 - rawValue }
+
     /// "Zone 3" style label; resting has none.
-    var shortLabel: String { self == .rest ? "Rest" : "Zone \(rawValue)" }
+    var shortLabel: String { number.map { "Zone \($0)" } ?? "Rest" }
 
     var percentRange: String {
         switch self {
