@@ -5,6 +5,16 @@ final class HeartRateTests: XCTestCase {
 
     // MARK: - Parsing the strap's bytes (Bluetooth Heart Rate Measurement, 0x2A37)
 
+    func testZoneNumbers_maxIsZoneOne() {
+        XCTAssertEqual(HeartRateZone.max.shortLabel, "Zone 1")
+        XCTAssertEqual(HeartRateZone.hard.shortLabel, "Zone 2")
+        XCTAssertEqual(HeartRateZone.steady.shortLabel, "Zone 3")
+        XCTAssertEqual(HeartRateZone.easy.shortLabel, "Zone 4")
+        XCTAssertEqual(HeartRateZone.warmUp.shortLabel, "Zone 5")
+        XCTAssertEqual(HeartRateZone.rest.shortLabel, "Rest")
+        XCTAssertNil(HeartRateZone.rest.number)
+    }
+
     func testParse_eightBitHeartRate() {
         let m = HeartRateMeasurement.parse(Data([0x00, 72]))
         XCTAssertEqual(m?.bpm, 72)
