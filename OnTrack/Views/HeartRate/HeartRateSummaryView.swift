@@ -2,7 +2,7 @@ import SwiftUI
 import HealthKit
 
 /// Shown when a workout ends, and again when it is opened from the workouts list: time,
-/// average, peak, minutes in each zone and the whole session as a chart. Every finished
+/// average, peak, then the Detailed Breakdown (heart rate over the zone bands, time in each zone). Every finished
 /// workout is already kept in the list; saving to Apple Health is the person's choice.
 struct HeartRateSummaryView: View {
     let summary: HeartRateWorkoutSummary
@@ -42,9 +42,7 @@ struct HeartRateSummaryView: View {
                     tile(summary.stats.peak > 0 ? "\(summary.stats.peak)" : "--", "Peak")
                 }
 
-                if summary.stats.samples.count > 3 { chart }
-
-                zoneBreakdown
+                HeartRateDetailedBreakdown(summary: summary)
 
                 saveSection
             }
@@ -102,53 +100,6 @@ struct HeartRateSummaryView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
         .glass(radius: Aurora.radiusTile)
-    }
-
-    private var chart: some View {
-        let bars = summary.stats.minuteBars(from: summary.start, to: summary.end, maxHeartRate: summary.maxHeartRate)
-        return VStack(alignment: .leading, spacing: 10) {
-            Text("Every minute")
-                .scaledFont(size: 13, weight: .semibold)
-                .foregroundStyle(Aurora.textSecondary)
-            HeartRateMinuteBars(bars: bars, slots: 24)
-                .frame(height: 140)
-        }
-        .padding(16)
-        .glass()
-    }
-
-    private var zoneBreakdown: some View {
-        let total = max(1, summary.stats.secondsInZone.values.reduce(0, +))
-        return VStack(alignment: .leading, spacing: 10) {
-            Text("Time in each zone")
-                .scaledFont(size: 13, weight: .semibold)
-                .foregroundStyle(Aurora.textSecondary)
-            ForEach(HeartRateZone.allCases.reversed()) { zone in
-                let seconds = summary.stats.secondsInZone[zone] ?? 0
-                HStack(spacing: 10) {
-                    Text(zone.name)
-                        .scaledFont(size: 14, weight: .semibold)
-                        .foregroundStyle(Aurora.text)
-                        .frame(width: 78, alignment: .leading)
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.08))
-                            Capsule().fill(zone.color)
-                                .frame(width: max(seconds > 0 ? 6 : 0, geo.size.width * seconds / total))
-                        }
-                    }
-                    .frame(height: 10)
-                    Text(LiveHeartRateView.clock(seconds))
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(Aurora.textSecondary)
-                        .frame(width: 56, alignment: .trailing)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .padding(16)
-        .glass()
     }
 
     @ViewBuilder
