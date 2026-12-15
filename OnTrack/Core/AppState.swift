@@ -9,6 +9,9 @@ final class AppState: ObservableObject {
     @Published var currentUser: Profile? = nil
     @Published var hasCompletedOnboarding: Bool = UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
     @Published var authCheckComplete: Bool = false
+    /// A group invite code from a tapped link or scanned QR. Waits here through sign-in and onboarding;
+    /// MainTabView shows the join sheet once it is on screen.
+    @Published var pendingGroupInviteCode: String? = nil
 
     init() {
         Task {

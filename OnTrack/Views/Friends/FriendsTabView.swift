@@ -70,6 +70,11 @@ struct FriendsTabView: View {
         }
         .sheet(isPresented: $showQRScanner) {
             QRScannerSheet { code in
+                // A group invite QR scanned here still works: hand it to the join sheet.
+                if code.contains("/join/"), let invite = GroupInviteLink.code(fromText: code) {
+                    appState.pendingGroupInviteCode = invite
+                    return
+                }
                 let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
                 searchText = trimmed
                 searchTask?.cancel()

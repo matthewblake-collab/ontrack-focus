@@ -190,28 +190,18 @@ final class GroupViewModel {
     func joinGroup(userId: UUID) async {
         isLoading = true
         errorMessage = nil
+        guard let code = GroupInviteLink.code(fromText: inviteCodeInput) else {
+            errorMessage = "That doesn't look like an invite code. It's 8 letters and numbers, or paste the whole invite link."
+            isLoading = false
+            return
+        }
         do {
-            struct GroupLookup: Decodable {
-                let id: UUID
-                let name: String
-            }
-            guard let group: GroupLookup = try await supabase
-                .rpc("get_group_by_invite_code", params: ["code": inviteCodeInput.uppercased()])
-                .execute()
-                .value
-            else {
+            guard let group = try await Self.lookUpGroup(code: code) else {
                 errorMessage = "No group found with that invite code"
                 isLoading = false
                 return
             }
-            try await supabase
-                .from("group_members")
-                .insert([
-                    "group_id": group.id.uuidString,
-                    "user_id": userId.uuidString,
-                    "role": "member"
-                ])
-                .execute()
+            try await Self.join(groupId: group.id, userId: userId)
             await fetchGroups()
             inviteCodeInput = ""
         } catch {
@@ -219,6 +209,51 @@ final class GroupViewModel {
             SentrySDK.capture(error: error)
         }
         isLoading = false
+    }
+
+    /// What an invite code points at. Non-members cannot read `groups`, so this goes through the RPC.
+    struct GroupLookup: Decodable, Identifiable {
+        let id: UUID
+        let name: String
+        let description: String?
+    }
+
+    static func lookUpGroup(code: String) async throws -> GroupLookup? {
+        try await supabase
+            .rpc("get_group_by_invite_code", params: ["code": code.uppercased()])
+            .execute()
+            .value
+    }
+
+    /// True when the signed-in user can already see the group, which row security allows only for members.
+    static func isMember(groupId: UUID) async -> Bool {
+        struct IDRow: Decodable { let id: UUID }
+        let rows: [IDRow] = (try? await supabase
+            .from("groups")
+            .select("id")
+            .eq("id", value: groupId.uuidString)
+            .execute()
+            .value) ?? []
+        return !rows.isEmpty
+    }
+
+    /// Adds the user to the group. Joining a group they are already in counts as done.
+    static func join(groupId: UUID, userId: UUID) async throws {
+        do {
+            try await supabase
+                .from("group_members")
+                .insert([
+                    "group_id": groupId.uuidString,
+                    "user_id": userId.uuidString,
+                    "role": "member"
+                ])
+                .execute()
+        } catch let error as PostgrestError where error.code == "23505" {
+            // Already a member: the unique (group_id, user_id) key said no. Nothing to do.
+        }
+        await MainActor.run {
+            NotificationCenter.default.post(name: .groupMembershipChanged, object: nil)
+        }
     }
 
     func leaveGroup(groupId: UUID, userId: UUID) async {

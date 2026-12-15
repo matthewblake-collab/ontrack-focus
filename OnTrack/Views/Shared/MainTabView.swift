@@ -19,6 +19,7 @@ struct MainTabView: View {
     @State private var showFoundationCard = false
     @State private var showHeartRate = false
     @State private var heartRateSummary: HeartRateWorkoutSummary?
+    @State private var groupInvite: GroupInviteCode?
 
     var body: some View {
         ZStack {
@@ -115,6 +116,15 @@ struct MainTabView: View {
                     UserDefaults.standard.set(true, forKey: "foundation_welcome_seen")
                     showFoundationCard = false
                 }
+            }
+            // A group invite link or QR, held in AppState through any sign-in, lands here.
+            .sheet(item: $groupInvite) { invite in
+                GroupInviteSheet(code: invite.code) { selectedTab = 1 }
+            }
+            .onReceive(appState.$pendingGroupInviteCode) { code in
+                guard let code else { return }
+                appState.pendingGroupInviteCode = nil
+                groupInvite = GroupInviteCode(code: code)
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -261,4 +271,10 @@ struct MainTabView: View {
 
 extension Notification.Name {
     static let quickLogDidComplete = Notification.Name("quickLogDidComplete")
+}
+
+/// Wraps an invite code so `.sheet(item:)` can present it.
+struct GroupInviteCode: Identifiable {
+    let code: String
+    var id: String { code }
 }

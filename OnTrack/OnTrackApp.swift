@@ -161,59 +161,71 @@ struct OnTrackApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if showLaunch {
-                LaunchScreenView(onComplete: { showLaunch = false })
-                    .environmentObject(appState)
-                    .environmentObject(themeManager)
-            } else {
-                ContentView()
-                    .environmentObject(appState)
-                    .environmentObject(themeManager)
-                    .preferredColorScheme(themeManager.colorSchemePreference.colorScheme)
-                    // Text follows the phone's Text Size setting, up to the first accessibility size.
-                    // Past that the fixed-size cards and discs start to clip.
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .task {
-                        // Covers the cold-launch ordering that .onChange cannot:
-                        // AppState.checkSession() populates currentUser while
-                        // LaunchScreenView is still showing, so by the time
-                        // ContentView mounts the value is ALREADY set and no
-                        // change event ever fires. .task reads the current
-                        // value instead of waiting for a transition.
-                        //
-                        // Together the two are exhaustive: session resolves
-                        // before mount -> .task; after mount -> .onChange.
-                        // start() is incremental, so both firing is harmless.
-                        if let userId = appState.currentUser?.id {
+            SwiftUI.Group {
+                if showLaunch {
+                    LaunchScreenView(onComplete: { showLaunch = false })
+                        .environmentObject(appState)
+                        .environmentObject(themeManager)
+                } else {
+                    ContentView()
+                        .environmentObject(appState)
+                        .environmentObject(themeManager)
+                        .preferredColorScheme(themeManager.colorSchemePreference.colorScheme)
+                        // Text follows the phone's Text Size setting, up to the first accessibility size.
+                        // Past that the fixed-size cards and discs start to clip.
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .task {
+                            // Covers the cold-launch ordering that .onChange cannot:
+                            // AppState.checkSession() populates currentUser while
+                            // LaunchScreenView is still showing, so by the time
+                            // ContentView mounts the value is ALREADY set and no
+                            // change event ever fires. .task reads the current
+                            // value instead of waiting for a transition.
+                            //
+                            // Together the two are exhaustive: session resolves
+                            // before mount -> .task; after mount -> .onChange.
+                            // start() is incremental, so both firing is harmless.
+                            if let userId = appState.currentUser?.id {
+                                HealthKitManager.shared.startEventDrivenSync(userId: userId)
+                            }
+                        }
+                        .onChange(of: appState.currentUser?.id) { _, newId in
+                            guard let userId = newId else { return }
+
+                            // Registration runs synchronously here, before any
+                            // await. This is the reliable trigger: it fires the
+                            // moment the session resolves, which is precisely the
+                            // condition the activation path samples too early and
+                            // misses on a cold launch.
                             HealthKitManager.shared.startEventDrivenSync(userId: userId)
-                        }
-                    }
-                    .onChange(of: appState.currentUser?.id) { _, newId in
-                        guard let userId = newId else { return }
 
-                        // Registration runs synchronously here, before any
-                        // await. This is the reliable trigger: it fires the
-                        // moment the session resolves, which is precisely the
-                        // condition the activation path samples too early and
-                        // misses on a cold launch.
-                        HealthKitManager.shared.startEventDrivenSync(userId: userId)
-
-                        Task {
-                            await NotificationManager.shared.saveTokenToProfile(userId: userId)
-                            await NotificationManager.shared.scheduleSmartNotifications(userId: userId)
-                            await HealthKitManager.shared.requestAuthorization()
+                            Task {
+                                await NotificationManager.shared.saveTokenToProfile(userId: userId)
+                                await NotificationManager.shared.scheduleSmartNotifications(userId: userId)
+                                await HealthKitManager.shared.requestAuthorization()
+                            }
                         }
-                    }
-                    .onChange(of: scenePhase) { _, phase in
-                        guard phase == .active, let userId = appState.currentUser?.id else { return }
-                        NotificationCenter.default.post(name: .readinessShouldRefresh, object: nil, userInfo: ["userId": userId])
-                    }
-                    .onOpenURL { url in
-                        if url.host == "readiness" {
-                            NotificationCenter.default.post(name: .readinessOpenRequested, object: nil)
+                        .onChange(of: scenePhase) { _, phase in
+                            guard phase == .active, let userId = appState.currentUser?.id else { return }
+                            NotificationCenter.default.post(name: .readinessShouldRefresh, object: nil, userInfo: ["userId": userId])
                         }
-                    }
+                }
             }
+            // On the root, not on ContentView: a link that cold-launches the app arrives while the
+            // launch screen is still up, and ContentView is not there yet to hear it.
+            .onOpenURL { url in handleIncoming(url) }
+            .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                if let url = activity.webpageURL { handleIncoming(url) }
+            }
+        }
+    }
+
+    /// Widget links and group invite links (custom scheme or ontrack-focus.com universal link).
+    private func handleIncoming(_ url: URL) {
+        if let code = GroupInviteLink.code(from: url) {
+            appState.pendingGroupInviteCode = code
+        } else if url.host == "readiness" {
+            NotificationCenter.default.post(name: .readinessOpenRequested, object: nil)
         }
     }
 }

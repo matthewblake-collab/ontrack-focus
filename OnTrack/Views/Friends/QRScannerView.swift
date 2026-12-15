@@ -4,6 +4,7 @@ import AVFoundation
 // MARK: - QR Scanner Sheet
 
 struct QRScannerSheet: View {
+    var prompt: String = "Point camera at a friend's QR code"
     let onScan: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var hasCameraPermission: Bool? = nil
@@ -47,7 +48,7 @@ struct QRScannerSheet: View {
                         }
                     }
                     Spacer()
-                    Text("Point camera at a friend's QR code")
+                    Text(prompt)
                         .font(.subheadline)
                         .foregroundColor(.white.opacity(0.85))
                         .padding(.bottom, 52)
@@ -60,7 +61,7 @@ struct QRScannerSheet: View {
                         .foregroundColor(.white.opacity(0.4))
                     Text("Camera access required")
                         .font(.headline).foregroundColor(.white)
-                    Text("Enable camera access in Settings to scan friend codes.")
+                    Text("Enable camera access in Settings to scan QR codes.")
                         .font(.caption).foregroundColor(.white.opacity(0.6))
                         .multilineTextAlignment(.center)
                     Button("Open Settings") {

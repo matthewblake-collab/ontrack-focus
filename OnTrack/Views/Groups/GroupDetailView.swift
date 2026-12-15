@@ -339,7 +339,7 @@ struct GroupDetailView: View {
             }
         }
         .sheet(isPresented: $showShareSheet) {
-            ShareSheet(items: ["Join my group \(group.name) on OnTrack! Use invite code: \(group.inviteCode)"])
+            ShareSheet(items: [GroupInviteLink.shareText(groupName: group.name, code: group.inviteCode)])
         }
         .sheet(isPresented: $showInviteMembers) {
             InviteMembersSheet(
@@ -1044,6 +1044,7 @@ private struct InviteMembersSheet: View {
     @State private var sentInvites: Set<String> = []
     @State private var showFriendShareSheet = false
     @State private var shareItems: [Any] = []
+    @State private var copiedLink = false
 
     var existingMemberIds: Set<String> {
         Set(members.map { $0.userId.uuidString })
@@ -1097,41 +1098,64 @@ private struct InviteMembersSheet: View {
                             }
                         }
 
-                        // INVITE CODE SECTION (for non-friends)
+                        // INVITE LINK SECTION (anyone, friends or not). The link opens the app straight to
+                        // a "Join group" sheet, or the web page with the App Store if the app isn't installed.
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("Or invite via code")
+                            Text("Or invite anyone with a link")
                                 .font(.caption)
                                 .fontWeight(.semibold)
                                 .foregroundStyle(.white.opacity(0.5))
                                 .padding(.horizontal)
 
-                            HStack(spacing: 12) {
-                                Label(group.inviteCode, systemImage: "key.fill")
-                                    .font(.system(.subheadline, design: .monospaced))
-                                    .foregroundStyle(.white.opacity(0.85))
-                                Spacer()
-                                Button {
-                                    UIPasteboard.general.string = group.inviteCode
-                                } label: {
-                                    Image(systemName: "doc.on.doc")
-                                        .foregroundStyle(.white.opacity(0.7))
+                            VStack(spacing: 14) {
+                                if let qr = GroupInviteLink.qrImage(for: group.inviteCode) {
+                                    Image(uiImage: qr)
+                                        .interpolation(.none)
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: 150, height: 150)
+                                        .padding(12)
+                                        .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                        .accessibilityLabel("Invite QR code for \(group.name)")
                                 }
-                                .accessibilityLabel("Copy invite code")
-                                .buttonStyle(.pressable)
+                                Text("Send the link, or let a friend scan this with their phone camera. One tap and they're in.")
+                                    .scaledFont(size: 13)
+                                    .foregroundStyle(Aurora.textSecondary)
+                                    .multilineTextAlignment(.center)
+
                                 Button {
-                                    shareItems = ["Join my group \"\(group.name)\" on OnTrack Focus! Add me with friend code #\(friendsViewModel.friendCode) to get an invite!"]
+                                    shareItems = [GroupInviteLink.shareText(groupName: group.name, code: group.inviteCode)]
                                     showFriendShareSheet = true
                                 } label: {
-                                    Image(systemName: "square.and.arrow.up")
-                                        .foregroundStyle(.white.opacity(0.7))
+                                    Label("Share invite link", systemImage: "square.and.arrow.up")
+                                        .scaledFont(size: 16, weight: .semibold)
+                                        .foregroundStyle(Aurora.text)
+                                        .frame(maxWidth: .infinity, minHeight: 48)
+                                        .glass(radius: 24)
                                 }
-                                .accessibilityLabel("Share invite")
                                 .buttonStyle(.pressable)
+
+                                HStack(spacing: 12) {
+                                    Label(group.inviteCode, systemImage: "key.fill")
+                                        .font(.system(.subheadline, design: .monospaced))
+                                        .foregroundStyle(.white.opacity(0.7))
+                                    Spacer()
+                                    Button {
+                                        UIPasteboard.general.string = GroupInviteLink.url(for: group.inviteCode).absoluteString
+                                        copiedLink = true
+                                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                                    } label: {
+                                        Label(copiedLink ? "Copied" : "Copy link", systemImage: copiedLink ? "checkmark" : "doc.on.doc")
+                                            .scaledFont(size: 14, weight: .medium)
+                                            .foregroundStyle(.white.opacity(0.8))
+                                    }
+                                    .buttonStyle(.pressable)
+                                }
                             }
-                            .padding(14)
+                            .padding(16)
                             .background(Aurora.glassFill)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
                             .padding(.horizontal)
                         }
                     }
