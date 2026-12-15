@@ -12,6 +12,8 @@ struct LiveHeartRateView: View {
     @State private var confirmEnd = false
     @State private var summary: HeartRateWorkoutSummary?
     @State private var showWorkouts = false
+    @State private var tv = TVDisplay.shared
+    @State private var showTVHelp = false
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     /// iPhone held sideways. iPad stays on the portrait layout, which fits it either way.
@@ -74,6 +76,13 @@ struct LiveHeartRateView: View {
                 .presentationBackground { AuroraSheetBackground() }
                 .interactiveDismissDisabled()
         }
+        .alert(tv.isConnected ? "Showing on your TV" : "Show on a TV", isPresented: $showTVHelp) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(tv.isConnected
+                 ? "Your heart rate is full screen on the TV. Keep using your phone to start, end and save the workout. Stop Screen Mirroring in Control Centre to finish."
+                 : "Open Control Centre, tap Screen Mirroring and pick your Apple TV or AirPlay TV. The TV shows your heart rate full screen while your phone keeps the controls. A cable to the TV works too.")
+        }
         .confirmationDialog("End this workout?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End and see summary") {
                 let finished = session.finish()
@@ -117,6 +126,9 @@ struct LiveHeartRateView: View {
                     .foregroundStyle(Aurora.text)
             }
             Spacer(minLength: 0)
+            AuroraHeaderIcon(systemName: tv.isConnected ? "tv.fill" : "tv", label: "Show on a TV") {
+                showTVHelp = true
+            }
             if monitor.isConnected {
                 AuroraHeaderIcon(systemName: "rectangle.landscape.rotate", label: "Turn sideways") {
                     OrientationLock.set(.landscape, rotateTo: .landscapeRight)

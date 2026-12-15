@@ -55,6 +55,21 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
+    /// A TV connected by AirPlay Screen Mirroring or a cable gets the full-screen heart rate
+    /// display (`TVSceneDelegate`) instead of a mirror of the phone. The phone's own scene is
+    /// left to SwiftUI.
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        if connectingSceneSession.role == .windowExternalDisplayNonInteractive {
+            config.delegateClass = TVSceneDelegate.self
+        }
+        return config
+    }
+
     /// Portrait on iPhone except screens that unlock more (see `OrientationLock`).
     func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
         OrientationLock.mask
