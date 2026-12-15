@@ -13,6 +13,10 @@ final class GroupChatViewModel {
         let content: String
         let createdAt: Date
         var reads: [String] = []
+        /// This user has a read row for it, so it isn't marked again.
+        var readByMe = false
+        /// Shown straight away while it saves.
+        var isPending = false
     }
 
     var messages: [ChatMessage] = []
@@ -53,99 +57,103 @@ final class GroupChatViewModel {
 
     // MARK: - Load
 
+    /// Subscribes first so nothing sent while the history loads is missed, then loads the
+    /// latest messages and their read ticks in one pass.
     func load(groupId: UUID) async {
-        isLoading = true
+        isLoading = messages.isEmpty
+        subscribeToRealtime(groupId: groupId)
         await fetchMessagesWithReads(groupId: groupId)
         isLoading = false
-        subscribeToRealtime(groupId: groupId)
     }
 
-    func fetchMessages(groupId: UUID) async {
-        do {
-            let rows: [GroupMessageRow] = try await supabase
-                .from("group_messages")
-                .select("*, profiles(display_name)")
-                .eq("group_id", value: groupId.uuidString)
-                .order("created_at", ascending: true)
-                .execute()
-                .value
-
-            self.messages = rows.map {
-                ChatMessage(
-                    id: $0.id,
-                    userId: $0.userId,
-                    senderName: $0.profiles.displayName,
-                    content: $0.content,
-                    createdAt: $0.createdAt
-                )
-            }
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
+    /// How many recent messages a chat opens with.
+    static let pageSize = 100
 
     // MARK: - Send
 
-    func sendMessage(groupId: UUID, userId: UUID) async {
-        let text = inputText.trimmingCharacters(in: .whitespaces)
+    /// Shows the message straight away, then saves it. The row is saved with the same id, so
+    /// the realtime echo of our own insert is recognised and not added twice.
+    func sendMessage(groupId: UUID, userId: UUID, senderName: String) async {
+        let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         inputText = ""
         errorMessage = nil
+        let id = UUID()
+        messages.append(ChatMessage(id: id, userId: userId, senderName: senderName,
+                                    content: text, createdAt: Date(), isPending: true))
         do {
             try await supabase
                 .from("group_messages")
                 .insert([
-                    "group_id": groupId.uuidString,
-                    "user_id": userId.uuidString,
+                    "id": id.uuidString.lowercased(),
+                    "group_id": groupId.uuidString.lowercased(),
+                    "user_id": userId.uuidString.lowercased(),
                     "content": text
                 ])
                 .execute()
+            if let i = messages.firstIndex(where: { $0.id == id }) { messages[i].isPending = false }
         } catch {
-            errorMessage = error.localizedDescription
+            messages.removeAll { $0.id == id }
+            if inputText.isEmpty { inputText = text }
+            errorMessage = "Couldn't send. Check your connection and try again."
         }
     }
 
     // MARK: - Read Receipts
 
-    func markMessagesAsRead(groupId: UUID, userId: UUID) async {
-        // One batched upsert instead of a request per message (a busy chat was hundreds of round trips on open).
-        let rows = messages.map { ["message_id": $0.id.uuidString, "user_id": userId.uuidString] }
-        guard !rows.isEmpty else { return }
-        try? await supabase
-            .from("message_reads")
-            .upsert(rows, onConflict: "message_id,user_id")
-            .execute()
-        await fetchMessagesWithReads(groupId: groupId)
+    /// Marks only messages from other people that this user hasn't read yet. Inserts, never
+    /// updates: `message_reads` has no update policy, so an upsert of an existing read fails.
+    func markMessagesAsRead(groupId: UUID, userId: UUID, myInitial: String) async {
+        let unread = messages.filter { $0.userId != userId && !$0.readByMe && !$0.isPending }
+        guard !unread.isEmpty else { return }
+        let rows = unread.map { ["message_id": $0.id.uuidString.lowercased(), "user_id": userId.uuidString.lowercased()] }
+        do {
+            try await supabase
+                .from("message_reads")
+                .upsert(rows, onConflict: "message_id,user_id", ignoreDuplicates: true)
+                .execute()
+            let ids = Set(unread.map(\.id))
+            for i in messages.indices where ids.contains(messages[i].id) {
+                messages[i].readByMe = true
+                if !messages[i].reads.contains(myInitial) { messages[i].reads.append(myInitial) }
+            }
+        } catch {
+            print("[Chat] Couldn't mark messages read: \(error)")
+        }
     }
 
+    private struct ReadRow: Decodable {
+        let messageId: UUID
+        let userId: UUID
+        let profiles: ProfileInitial
+        struct ProfileInitial: Decodable {
+            let displayName: String
+            enum CodingKeys: String, CodingKey { case displayName = "display_name" }
+        }
+        enum CodingKeys: String, CodingKey {
+            case messageId = "message_id"
+            case userId = "user_id"
+            case profiles
+        }
+    }
+
+    /// The latest `pageSize` messages with who has read each. Two requests, run together.
     func fetchMessagesWithReads(groupId: UUID) async {
         do {
-            let rows: [GroupMessageRow] = try await supabase
+            let recent: [GroupMessageRow] = try await supabase
                 .from("group_messages")
                 .select("*, profiles(display_name)")
-                .eq("group_id", value: groupId.uuidString)
-                .order("created_at", ascending: true)
+                .eq("group_id", value: groupId.uuidString.lowercased())
+                .order("created_at", ascending: false)
+                .limit(Self.pageSize)
                 .execute()
                 .value
+            let rows = Array(recent.reversed())
 
-            // Fetch all reads for this group's messages
-            struct ReadRow: Decodable {
-                let messageId: UUID
-                let userId: UUID
-                let profiles: ProfileInitial
-                struct ProfileInitial: Decodable {
-                    let displayName: String
-                    enum CodingKeys: String, CodingKey { case displayName = "display_name" }
-                }
-                enum CodingKeys: String, CodingKey {
-                    case messageId = "message_id"
-                    case userId = "user_id"
-                    case profiles
-                }
-            }
-
-            let messageIds = rows.map { $0.id.uuidString }
+            let messageIds = rows.map { $0.id.uuidString.lowercased() }
             var readsByMessage: [UUID: [String]] = [:]
+            var readByMe: Set<UUID> = []
+            let me = supabase.auth.currentUser?.id
 
             if !messageIds.isEmpty {
                 let reads: [ReadRow] = try await supabase
@@ -157,9 +165,12 @@ final class GroupChatViewModel {
                 for read in reads {
                     let initial = String(read.profiles.displayName.prefix(1)).uppercased()
                     readsByMessage[read.messageId, default: []].append(initial)
+                    if read.userId == me { readByMe.insert(read.messageId) }
                 }
             }
 
+            // Keep anything still sending, which the server doesn't have yet.
+            let pending = messages.filter { $0.isPending && !rows.map(\.id).contains($0.id) }
             self.messages = rows.map {
                 ChatMessage(
                     id: $0.id,
@@ -167,11 +178,33 @@ final class GroupChatViewModel {
                     senderName: $0.profiles.displayName,
                     content: $0.content,
                     createdAt: $0.createdAt,
-                    reads: readsByMessage[$0.id] ?? []
+                    reads: readsByMessage[$0.id] ?? [],
+                    readByMe: readByMe.contains($0.id)
                 )
-            }
+            } + pending
         } catch {
-            errorMessage = error.localizedDescription
+            if messages.isEmpty { errorMessage = error.localizedDescription }
+        }
+    }
+
+    /// One new message from realtime: fetched by id with its sender's name and appended,
+    /// instead of reloading the whole chat.
+    private func appendMessage(id: UUID) async {
+        guard !messages.contains(where: { $0.id == id }) else { return }
+        do {
+            let row: GroupMessageRow = try await supabase
+                .from("group_messages")
+                .select("*, profiles(display_name)")
+                .eq("id", value: id.uuidString.lowercased())
+                .single()
+                .execute()
+                .value
+            guard !messages.contains(where: { $0.id == row.id }) else { return }
+            messages.append(ChatMessage(id: row.id, userId: row.userId, senderName: row.profiles.displayName,
+                                        content: row.content, createdAt: row.createdAt))
+            messages.sort { $0.createdAt < $1.createdAt }
+        } catch {
+            print("[Chat] Couldn't load new message: \(error)")
         }
     }
 
@@ -192,20 +225,34 @@ final class GroupChatViewModel {
 
     // MARK: - Realtime
 
+    /// Called with the new message id after it is appended, so the view can mark it read.
+    var onNewMessage: (() -> Void)?
+
     private func subscribeToRealtime(groupId: UUID) {
-        let ch = supabase.realtimeV2.channel("group-chat-\(groupId.uuidString)")
+        guard channel == nil else { return }
+        let ch = supabase.realtimeV2.channel("group-chat-\(groupId.uuidString.lowercased())")
 
         let insertions = ch.postgresChange(
             InsertAction.self,
             schema: "public",
             table: "group_messages",
-            filter: .eq("group_id", value: groupId.uuidString)
+            filter: .eq("group_id", value: groupId.uuidString.lowercased())
         )
 
-        realtimeTask = Task {
-            try? await ch.subscribeWithError()
-            for await _ in insertions {
-                await fetchMessagesWithReads(groupId: groupId)
+        realtimeTask = Task { [weak self] in
+            do {
+                try await ch.subscribeWithError()
+            } catch {
+                print("[Chat] Realtime subscribe failed: \(error)")
+            }
+            for await insert in insertions {
+                guard let self else { return }
+                if let raw = insert.record["id"]?.stringValue, let id = UUID(uuidString: raw) {
+                    await self.appendMessage(id: id)
+                } else {
+                    await self.fetchMessagesWithReads(groupId: groupId)
+                }
+                self.onNewMessage?()
             }
         }
 
@@ -265,6 +312,7 @@ struct GroupChatView: View {
                                 gradientEnd: gradientEnd,
                                 reads: message.reads
                             )
+                            .opacity(message.isPending ? 0.6 : 1)
                             .id(message.id)
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
@@ -310,8 +358,8 @@ struct GroupChatView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 20))
 
                 Button {
-                    guard let userId = appState.currentUser?.id else { return }
-                    Task { await vm.sendMessage(groupId: group.id, userId: userId) }
+                    guard let me = appState.currentUser else { return }
+                    Task { await vm.sendMessage(groupId: group.id, userId: me.id, senderName: me.displayName) }
                 } label: {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.system(size: 34))
@@ -333,14 +381,26 @@ struct GroupChatView: View {
         .auroraNavigationBackground()
         .navigationBarTitleDisplayMode(.inline)
         .task {
+            vm.onNewMessage = { Task { await markRead() } }
             await vm.load(groupId: group.id)
-            if let userId = appState.currentUser?.id {
-                await vm.markMessagesAsRead(groupId: group.id, userId: userId)
-            }
+            await markRead()
+        }
+        // Back online or back from the background: catch up on anything missed.
+        .onReconnect {
+            await vm.fetchMessagesWithReads(groupId: group.id)
+            await markRead()
         }
         .onDisappear {
             vm.unsubscribe()
         }
+    }
+}
+
+extension GroupChatView {
+    fileprivate func markRead() async {
+        guard let me = appState.currentUser else { return }
+        await vm.markMessagesAsRead(groupId: group.id, userId: me.id,
+                                    myInitial: String(me.displayName.prefix(1)).uppercased())
     }
 }
 
