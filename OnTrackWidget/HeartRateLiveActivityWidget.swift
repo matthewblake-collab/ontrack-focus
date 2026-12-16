@@ -23,11 +23,11 @@ private enum WidgetZone {
 
     static func color(_ zone: Int) -> Color {
         switch zone {
-        case 1: return Color(red: 0.62, green: 0.66, blue: 0.74)
-        case 2: return Color(red: 0.25, green: 0.56, blue: 1.0)
-        case 3: return Color(red: 0.30, green: 0.84, blue: 0.47)
-        case 4: return Color(red: 1.0, green: 0.76, blue: 0.22)
-        case 5: return Color(red: 1.0, green: 0.36, blue: 0.40)
+        case 1: return Color(red: 0.16, green: 0.55, blue: 1.0)
+        case 2: return Color(red: 0.20, green: 0.80, blue: 0.36)
+        case 3: return Color(red: 1.0, green: 0.84, blue: 0.10)
+        case 4: return Color(red: 1.0, green: 0.55, blue: 0.12)
+        case 5: return Color(red: 1.0, green: 0.23, blue: 0.23)
         default: return Color.white.opacity(0.45)
         }
     }

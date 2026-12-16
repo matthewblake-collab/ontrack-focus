@@ -23,24 +23,17 @@ struct HeartRateSummaryView: View {
         ScrollView {
             VStack(spacing: 16) {
                 VStack(spacing: 4) {
-                    Text(summary.start.formatted(date: .abbreviated, time: .shortened))
-                        .scaledFont(size: 13, weight: .semibold)
-                        .foregroundStyle(Aurora.textSecondary)
                     Text(isReview ? (stored?.activityName ?? "Workout") : "Workout done")
-                        .scaledFont(size: 28, weight: .bold)
+                        .scaledFont(size: 20, weight: .bold)
                         .foregroundStyle(Aurora.text)
+                    Text("\(summary.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))) • \(HeartRateDetailedBreakdown.durationText(summary.duration))")
+                        .scaledFont(size: 13)
+                        .foregroundStyle(Aurora.textSecondary)
                 }
                 .padding(.horizontal, 56)
                 .frame(maxWidth: .infinity)
-                .overlay(alignment: .topTrailing) { shareButton }
+                .overlay(alignment: .trailing) { shareButton }
                 .padding(.top, isReview ? 8 : 28)
-
-                HStack(spacing: 10) {
-                    tile(LiveHeartRateView.clock(summary.duration), "Time")
-                    tile(summary.stats.effort(maxHeartRate: summary.maxHeartRate).map { "\($0)%" } ?? "--", "Effort")
-                    tile(summary.stats.average.map(String.init) ?? "--", "Average")
-                    tile(summary.stats.peak > 0 ? "\(summary.stats.peak)" : "--", "Peak")
-                }
 
                 HeartRateDetailedBreakdown(summary: summary)
 
@@ -85,21 +78,6 @@ struct HeartRateSummaryView: View {
                 .buttonStyle(.pressable)
                 .accessibilityLabel("Share workout")
         }
-    }
-
-    private func tile(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value)
-                .font(.system(size: 24, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(Aurora.text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text(label).scaledFont(size: 13).foregroundStyle(Aurora.textSecondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
-        .glass(radius: Aurora.radiusTile)
     }
 
     @ViewBuilder

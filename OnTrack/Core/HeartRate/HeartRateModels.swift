@@ -109,11 +109,12 @@ nonisolated enum HeartRateZone: Int, CaseIterable, Identifiable, Codable {
     var color: Color {
         switch self {
         case .rest: return Color.white.opacity(0.45)
-        case .warmUp: return Color(red: 0.62, green: 0.66, blue: 0.74)
-        case .easy: return Color(red: 0.25, green: 0.56, blue: 1.0)
-        case .steady: return Color(red: 0.30, green: 0.84, blue: 0.47)
-        case .hard: return Color(red: 1.0, green: 0.76, blue: 0.22)
-        case .max: return Color(red: 1.0, green: 0.36, blue: 0.40)
+        // Zone 5 to Zone 1: blue, green, yellow, orange, red (the Detailed Breakdown mock up, Matt 2026-12-16).
+        case .warmUp: return Color(red: 0.16, green: 0.55, blue: 1.0)
+        case .easy: return Color(red: 0.20, green: 0.80, blue: 0.36)
+        case .steady: return Color(red: 1.0, green: 0.84, blue: 0.10)
+        case .hard: return Color(red: 1.0, green: 0.55, blue: 0.12)
+        case .max: return Color(red: 1.0, green: 0.23, blue: 0.23)
         }
     }
 

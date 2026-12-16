@@ -1,230 +1,253 @@
 import SwiftUI
-import Charts
 
-/// The end-of-session "Detailed Breakdown" (Matt's pick from the ChatGPT mock ups, 2026-12-16):
-/// the heart rate line drawn over the zone bands, the whole session as one split bar, and the
-/// time in each zone with bars that fade from the zone's bright colour to a dark one.
+/// The end-of-session "Detailed Breakdown", built to Matt's pick from the ChatGPT mock ups
+/// (2026-12-16): average and max side by side, effort and low, the heart rate line over
+/// five zone bands that fade from bright to dark with their bpm on the left, time in each
+/// zone as one row, and a context card at the bottom.
 struct HeartRateDetailedBreakdown: View {
     let summary: HeartRateWorkoutSummary
 
-    /// Zones from Zone 1 (Max) down to Zone 5 (Warm up), then Resting.
-    private static let order: [HeartRateZone] = HeartRateZone.allCases.reversed()
+    /// Zone 1 (Max, top) down to Zone 5 (Warm up, bottom).
+    static let bandZones: [HeartRateZone] = [.max, .hard, .steady, .easy, .warmUp]
 
     var body: some View {
-        VStack(spacing: 16) {
-            if summary.stats.samples.count > 3 { lineOverBands }
+        VStack(alignment: .leading, spacing: 18) {
+            headline
+            secondRow
+            HeartRateZoneBandChart(summary: summary)
+                .frame(height: 190)
             zoneTimes
+            contextCard
         }
     }
 
-    // MARK: - Line over zone bands
+    // MARK: - Stats
 
-    private var points: [(date: Date, bpm: Double)] {
-        let duration = summary.end.timeIntervalSince(summary.start)
-        // About 240 points whatever the length, so long sessions stay smooth and quick.
-        let step = max(5, duration / 240)
-        return summary.stats.bucketed(every: step).map { ($0.start, $0.bpm) }
+    /// Minutes into the workout when the peak was reached.
+    private var peakMinute: Int? {
+        guard let peak = summary.stats.samples.max(by: { $0.bpm < $1.bpm }) else { return nil }
+        return Int(peak.date.timeIntervalSince(summary.start) / 60)
     }
 
-    private var yDomain: ClosedRange<Int> {
-        let max = summary.maxHeartRate
-        let low = min(summary.stats.low ?? max / 2, HeartRateZone.warmUp.lowerBPM(maxHeartRate: max)) - 6
-        let high = Swift.max(summary.stats.peak, max) + 4
-        return Swift.max(30, low)...high
-    }
-
-    /// Each zone's bpm range, clipped to the chart.
-    private var bands: [(zone: HeartRateZone, low: Int, high: Int)] {
-        let max = summary.maxHeartRate
-        let domain = yDomain
-        return HeartRateZone.allCases.compactMap { zone in
-            let low = zone == .rest ? domain.lowerBound : zone.lowerBPM(maxHeartRate: max)
-            let next = HeartRateZone(rawValue: zone.rawValue + 1)
-            let high = next.map { $0.lowerBPM(maxHeartRate: max) } ?? domain.upperBound
-            let clippedLow = Swift.max(low, domain.lowerBound)
-            let clippedHigh = Swift.min(high, domain.upperBound)
-            return clippedHigh > clippedLow ? (zone, clippedLow, clippedHigh) : nil
+    private var headline: some View {
+        HStack(spacing: 0) {
+            bigStat(value: summary.stats.average.map(String.init) ?? "--", label: "Average", heart: true)
+            Rectangle().fill(Aurora.glassStroke).frame(width: 1, height: 56)
+            bigStat(value: summary.stats.peak > 0 ? "\(summary.stats.peak)" : "--",
+                    label: peakMinute.map { "Max (at \($0) min)" } ?? "Max", heart: false)
         }
     }
 
-    private var lineOverBands: some View {
-        let points = self.points
-        let peak = points.max { $0.bpm < $1.bpm }
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Heart rate")
+    private func bigStat(value: String, label: String, heart: Bool) -> some View {
+        VStack(spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                if heart {
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(HeartRateZone.max.color)
+                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
+                }
+                Text(value)
+                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(Aurora.text)
+                Text("bpm")
                     .scaledFont(size: 13, weight: .semibold)
                     .foregroundStyle(Aurora.textSecondary)
-                Spacer()
-                if summary.stats.peak > 0 {
-                    Text("Peak \(summary.stats.peak) · Low \(summary.stats.low ?? 0)")
-                        .scaledFont(size: 12, weight: .semibold)
-                        .foregroundStyle(Aurora.textTertiary)
-                        .monospacedDigit()
-                }
             }
-
-            Chart {
-                bandMarks
-                lineMarks(points)
-                peakMark(peak)
-            }
-            .chartXScale(domain: summary.start...summary.end)
-            .chartYScale(domain: yDomain)
-            .chartXAxis {
-                AxisMarks(values: .automatic(desiredCount: 4)) { value in
-                    AxisValueLabel {
-                        if let date = value.as(Date.self) {
-                            Text(Self.minutesLabel(date.timeIntervalSince(summary.start)))
-                        }
-                    }
-                    .foregroundStyle(Aurora.textTertiary)
-                }
-            }
-            .chartYAxis {
-                AxisMarks(position: .trailing, values: bands.filter { $0.zone != .rest }.map(\.low)) { _ in
-                    AxisValueLabel().foregroundStyle(Aurora.textTertiary)
-                }
-            }
-            .chartPlotStyle { $0.clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous)) }
-            .frame(height: 220)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Heart rate over the workout, from \(summary.stats.low ?? 0) to \(summary.stats.peak) beats per minute")
+            Text(label)
+                .scaledFont(size: 13)
+                .foregroundStyle(Aurora.textSecondary)
         }
-        .padding(16)
-        .glass()
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
-    private typealias Point = (date: Date, bpm: Double)
-
-    private var bandMarks: some ChartContent {
-        ForEach(bands, id: \.zone) { band in
-            RectangleMark(
-                xStart: .value("Start", summary.start),
-                xEnd: .value("End", summary.end),
-                yStart: .value("Low", band.low),
-                yEnd: .value("High", band.high)
-            )
-            .foregroundStyle(Self.bandFill(band.zone))
+    private var secondRow: some View {
+        HStack(spacing: 0) {
+            smallStat(icon: "flame.fill", iconColor: HeartRateZone.hard.color,
+                      value: summary.stats.effort(maxHeartRate: summary.maxHeartRate).map { "\($0)%" } ?? "--",
+                      unit: "effort")
+            Rectangle().fill(Aurora.glassStroke).frame(width: 1, height: 24)
+            smallStat(icon: "arrow.down.heart.fill", iconColor: HeartRateZone.warmUp.color,
+                      value: summary.stats.low.map(String.init) ?? "--", unit: "bpm lowest")
         }
     }
 
-    private func lineMarks(_ points: [Point]) -> some ChartContent {
-        ForEach(points, id: \.date) { point in
-            LineMark(x: .value("Time", point.date), y: .value("bpm", point.bpm))
-                .interpolationMethod(.monotone)
-                .foregroundStyle(Color.white)
-                .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+    private func smallStat(icon: String, iconColor: Color, value: String, unit: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(iconColor)
+            Text(value)
+                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(Aurora.text)
+            Text(unit)
+                .scaledFont(size: 13)
+                .foregroundStyle(Aurora.textSecondary)
         }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
-    @ChartContentBuilder
-    private func peakMark(_ peak: Point?) -> some ChartContent {
-        if let peak {
-            PointMark(x: .value("Time", peak.date), y: .value("bpm", peak.bpm))
-                .symbolSize(60)
-                .foregroundStyle(Color.white)
-        }
-    }
-
-    /// A band is its zone colour, lit at the top and darker at the bottom.
-    static func bandFill(_ zone: HeartRateZone) -> LinearGradient {
-        let strength = zone == .rest ? 0.10 : 0.34
-        return LinearGradient(colors: [zone.color.opacity(strength), zone.color.opacity(strength * 0.45)],
-                              startPoint: .top, endPoint: .bottom)
-    }
-
-    /// Bright at the start, falling to a dark shade of the same colour.
-    static func fade(_ zone: HeartRateZone) -> LinearGradient {
-        LinearGradient(colors: [zone.color, zone.darkColor],
-                       startPoint: .leading, endPoint: .trailing)
-    }
-
-    static func minutesLabel(_ seconds: TimeInterval) -> String {
-        let minutes = Int((seconds / 60).rounded())
-        return minutes == 0 ? "0" : "\(minutes) min"
-    }
-
-    // MARK: - Time in each zone
+    // MARK: - Time in zones
 
     private var zoneTimes: some View {
-        let seconds = summary.stats.secondsInZone
-        let total = seconds.values.reduce(0, +)
-        let shown = Self.order.filter { $0 != .rest || (seconds[.rest] ?? 0) > 0 }
-        let longest = max(1, shown.map { seconds[$0] ?? 0 }.max() ?? 1)
-
-        return VStack(alignment: .leading, spacing: 14) {
-            Text("Time in each zone")
-                .scaledFont(size: 13, weight: .semibold)
-                .foregroundStyle(Aurora.textSecondary)
-
-            // The whole session as one bar, split by zone.
-            GeometryReader { geo in
-                HStack(spacing: 2) {
-                    ForEach(shown) { zone in
-                        let share = total > 0 ? (seconds[zone] ?? 0) / total : 0
-                        if share > 0 {
-                            Rectangle()
-                                .fill(Self.fade(zone))
-                                .frame(width: max(3, (geo.size.width - 2 * CGFloat(shown.count - 1)) * share))
-                        }
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Time in zones")
+                .scaledFont(size: 15, weight: .semibold)
+                .foregroundStyle(Aurora.text)
+            HStack(spacing: 0) {
+                ForEach(Self.bandZones) { zone in
+                    let minutes = Int(((summary.stats.secondsInZone[zone] ?? 0) / 60).rounded())
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Circle().fill(zone.color).frame(width: 10, height: 10)
+                        Text("\(minutes)")
+                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(Aurora.text)
+                        Text("min")
+                            .scaledFont(size: 12)
+                            .foregroundStyle(Aurora.textSecondary)
                     }
-                }
-                .frame(width: geo.size.width, alignment: .leading)
-                .clipShape(Capsule())
-            }
-            .frame(height: 14)
-            .accessibilityHidden(true)
-
-            VStack(spacing: 12) {
-                ForEach(shown) { zone in
-                    let time = seconds[zone] ?? 0
-                    zoneRow(zone, time: time, percent: total > 0 ? Int((time / total * 100).rounded()) : 0,
-                            fill: time / longest)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(zone.shortLabel), \(zone.name): \(minutes) minutes")
                 }
             }
         }
-        .padding(16)
-        .glass()
     }
 
-    private func zoneRow(_ zone: HeartRateZone, time: TimeInterval, percent: Int, fill: Double) -> some View {
-        VStack(spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Circle().fill(zone.color).frame(width: 9, height: 9)
-                Text(zone == .rest ? "Resting" : "\(zone.shortLabel) · \(zone.name)")
-                    .scaledFont(size: 15, weight: .semibold)
+    // MARK: - Context
+
+    private var contextCard: some View {
+        HStack(spacing: 0) {
+            contextItem(icon: "stopwatch", title: "Session duration",
+                        value: Self.durationText(summary.duration))
+            Rectangle().fill(Aurora.glassStroke).frame(width: 1, height: 36)
+            contextItem(icon: "heart.text.square", title: "Heart rate from",
+                        value: summary.strapName ?? "Apple Health")
+        }
+        .padding(.vertical, 14)
+        .glass(radius: Aurora.radiusTile)
+    }
+
+    private func contextItem(icon: String, title: String, value: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 22, weight: .regular))
+                .foregroundStyle(Aurora.text)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .scaledFont(size: 11)
+                    .foregroundStyle(Aurora.textSecondary)
+                Text(value)
+                    .scaledFont(size: 16, weight: .semibold)
                     .foregroundStyle(Aurora.text)
-                Spacer(minLength: 4)
-                Text(LiveHeartRateView.clock(time))
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(Aurora.text)
-                Text("\(percent)%")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(Aurora.textTertiary)
-                    .frame(width: 40, alignment: .trailing)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.07))
-                    Capsule().fill(Self.fade(zone))
-                        .frame(width: time > 0 ? max(8, geo.size.width * fill) : 0)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    static func durationText(_ seconds: TimeInterval) -> String {
+        let minutes = Int((seconds / 60).rounded())
+        return minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
+    }
+}
+
+/// Five equal bands, Zone 1 at the top, each its zone colour fading bright (left) to dark
+/// (right) with the band's starting bpm in a tab on the left, and the session's heart rate
+/// drawn over them as a white line with a soft fill. Readings outside 50 to 100% of max sit
+/// on the edge.
+struct HeartRateZoneBandChart: View {
+    let summary: HeartRateWorkoutSummary
+
+    private var points: [(t: Double, bpm: Double)] {
+        let duration = max(1, summary.end.timeIntervalSince(summary.start))
+        let step = max(5, duration / 240)
+        return summary.stats.bucketed(every: step).map {
+            ($0.start.timeIntervalSince(summary.start) / duration, $0.bpm)
+        }
+    }
+
+    var body: some View {
+        let zones = HeartRateDetailedBreakdown.bandZones
+        let low = Double(summary.maxHeartRate) * HeartRateZone.warmUp.lowerBound
+        let high = Double(summary.maxHeartRate)
+        GeometryReader { geo in
+            let size = geo.size
+            let bandHeight = size.height / CGFloat(zones.count)
+            let tab: CGFloat = 46
+            let plotX = tab + 4
+            let plotWidth = size.width - plotX
+            let line = path(in: CGRect(x: plotX, y: 0, width: plotWidth, height: size.height), low: low, high: high)
+
+            ZStack(alignment: .topLeading) {
+                VStack(spacing: 0) {
+                    ForEach(zones) { zone in
+                        Rectangle()
+                            .fill(LinearGradient(colors: [zone.color.opacity(0.95), zone.darkColor.opacity(0.75)],
+                                                 startPoint: .leading, endPoint: .trailing))
+                            .frame(height: bandHeight)
+                    }
+                }
+
+                if let line {
+                    line.area
+                        .fill(LinearGradient(colors: [Color.white.opacity(0.45), Color.white.opacity(0.18)],
+                                             startPoint: .top, endPoint: .bottom))
+                    line.stroke
+                        .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                }
+
+                VStack(spacing: 0) {
+                    ForEach(zones) { zone in
+                        Text("\(zone.lowerBPM(maxHeartRate: summary.maxHeartRate))")
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(.white)
+                            .frame(width: tab, height: bandHeight - 4)
+                            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(zone.color))
+                            .padding(.vertical, 2)
+                    }
                 }
             }
-            .frame(height: 10)
         }
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(6)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.black.opacity(0.25)))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(zone.shortLabel), \(zone.name): \(LiveHeartRateView.clock(time)), \(percent) percent")
+        .accessibilityLabel("Heart rate over the workout, from \(summary.stats.low ?? 0) to \(summary.stats.peak) beats per minute, drawn over the five zones")
+    }
+
+    private func path(in rect: CGRect, low: Double, high: Double) -> (stroke: Path, area: Path)? {
+        let points = self.points
+        guard points.count > 1, high > low else { return nil }
+        func y(_ bpm: Double) -> CGFloat {
+            let share = min(1, max(0, (bpm - low) / (high - low)))
+            return rect.maxY - CGFloat(share) * rect.height
+        }
+        let mapped = points.map { CGPoint(x: rect.minX + CGFloat($0.t) * rect.width, y: y($0.bpm)) }
+        var stroke = Path()
+        stroke.move(to: mapped[0])
+        for p in mapped.dropFirst() { stroke.addLine(to: p) }
+        var area = stroke
+        area.addLine(to: CGPoint(x: mapped.last!.x, y: rect.maxY))
+        area.addLine(to: CGPoint(x: mapped[0].x, y: rect.maxY))
+        area.closeSubpath()
+        return (stroke, area)
     }
 }
 
 extension HeartRateZone {
-    /// The zone colour at 45% brightness, where the bars fade to.
+    /// The zone colour at 40% brightness, where the bands fade to.
     var darkColor: Color {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
-        return Color(red: r * 0.45, green: g * 0.45, blue: b * 0.45, opacity: a)
+        return Color(red: r * 0.4, green: g * 0.4, blue: b * 0.4, opacity: a)
     }
 }
