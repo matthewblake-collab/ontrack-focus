@@ -114,15 +114,12 @@ final class HeartRateBodyStore {
     /// The person typed a value in settings: Health no longer overwrites it.
     func markSetByHand() { UserDefaults.standard.set(true, forKey: Self.manualKey) }
 
-    /// Reads the latest weight, sex and birthday from Apple Health (asks once for access).
+    /// Reads the latest weight, sex and birthday from Apple Health. Access is part of the one
+    /// Health ask (`HealthPermissions`), so this never brings the sheet back.
     func refreshFromHealth() async {
         guard HKHealthStore.isHealthDataAvailable() else { return }
         let massType = HKQuantityType(.bodyMass)
-        let sexType = HKCharacteristicType(.biologicalSex)
-        let birthType = HKCharacteristicType(.dateOfBirth)
-        do {
-            try await healthStore.requestAuthorization(toShare: [], read: [massType, sexType, birthType])
-        } catch { return }
+        await HealthPermissions.askIfNeeded()
 
         let byHand = UserDefaults.standard.bool(forKey: Self.manualKey)
 

@@ -32,30 +32,15 @@ class HealthKitManager {
 
     private let store = HKHealthStore()
 
-    private let readTypes: Set<HKObjectType> = {
-        var types = Set<HKObjectType>()
-        for observed in HealthObservedTypes.all {
-            if let sampleType = HealthSyncEngine.sampleType(for: observed.identifier) {
-                types.insert(sampleType)
-            }
-        }
-        return types
-    }()
 
     private init() {}
 
     func requestAuthorization() async {
         guard HKHealthStore.isHealthDataAvailable() else { return }
-        do {
-            try await store.requestAuthorization(toShare: [], read: readTypes)
-            // iOS never exposes read-authorization status, so log what we can:
-            // the request returned without throwing.
-            print("[HealthSync] HealthKit authorization request returned; types requested=\(readTypes.count)")
-            await MainActor.run { self.isAuthorized = true }
-            await fetchAll()
-        } catch {
-            print("[HealthKit] Authorization failed: \(error)")
-        }
+        // One sheet for every Health permission the app uses, and only if something is unasked.
+        await HealthPermissions.askIfNeeded()
+        await MainActor.run { self.isAuthorized = true }
+        await fetchAll()
     }
 
     func fetchAll() async {

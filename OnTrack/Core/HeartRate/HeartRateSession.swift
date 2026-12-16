@@ -293,7 +293,7 @@ enum HeartRateHealthWriter {
         let heartRateType = HKQuantityType(.heartRate)
         let workoutType = HKObjectType.workoutType()
         let energyType = HKQuantityType(.activeEnergyBurned)
-        try await store.requestAuthorization(toShare: [workoutType, heartRateType, energyType], read: [])
+        await HealthPermissions.askIfNeeded()
         guard store.authorizationStatus(for: workoutType) == .sharingAuthorized else { throw SaveError.notAllowed }
 
         let maker = summary.strapName.flatMap(HeartRateMonitor.brand(forName:))

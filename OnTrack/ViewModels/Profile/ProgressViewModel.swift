@@ -263,13 +263,7 @@ final class ProgressViewModel {
         guard HKHealthStore.isHealthDataAvailable() else { return }
         isLoadingHealth = true
         let type = HKQuantityType(.distanceWalkingRunning)
-        do {
-            try await healthStore.requestAuthorization(toShare: [], read: [type])
-        } catch {
-            print("[ProgressVM] HealthKit auth error: \(error)")
-            isLoadingHealth = false
-            return
-        }
+        await HealthPermissions.askIfNeeded()
         let km = await withCheckedContinuation { (cont: CheckedContinuation<Double, Never>) in
             let query = HKStatisticsQuery(
                 quantityType: type,
