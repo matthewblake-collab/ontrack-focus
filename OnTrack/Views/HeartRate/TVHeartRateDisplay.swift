@@ -181,20 +181,26 @@ struct TVHeartRateView: View {
     private func sideStats(now: Date, h: CGFloat) -> some View {
         if session.isRecording {
             let stats: [(String, String)] = [
+                (HeartRateBodyStore.shared.calories(session.stats.samples).map(String.init) ?? "--", "Calories"),
                 (session.stats.effort(maxHeartRate: session.maxHeartRate).map { "\($0)%" } ?? "--", "Effort"),
                 (session.stats.average.map(String.init) ?? "--", "Average"),
                 (session.stats.peak > 0 ? "\(session.stats.peak)" : "--", "Peak")
             ]
-            VStack(spacing: h * 0.025) {
+            VStack(spacing: h * 0.018) {
                 ForEach(stats, id: \.1) { value, label in
                     VStack(spacing: 0) {
                         Text(value)
-                            .font(.system(size: h * 0.075, weight: .bold, design: .rounded))
+                            .font(.system(size: h * 0.065, weight: .bold, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(Aurora.text)
                         Text(label)
                             .font(.system(size: h * 0.028, weight: .medium))
                             .foregroundStyle(Aurora.textSecondary)
+                        if label == "Calories" {
+                            Text("kcal")
+                                .font(.system(size: h * 0.017, weight: .medium))
+                                .foregroundStyle(Aurora.textTertiary)
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, h * 0.015)

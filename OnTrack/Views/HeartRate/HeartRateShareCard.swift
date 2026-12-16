@@ -25,7 +25,7 @@ struct HeartRateShareCard: View {
 
             HStack(spacing: 8) {
                 tile(LiveHeartRateView.clock(summary.duration), "Time")
-                tile(summary.stats.effort(maxHeartRate: summary.maxHeartRate).map { "\($0)%" } ?? "--", "Effort")
+                tile(HeartRateBodyStore.shared.calories(summary.stats.samples).map(String.init) ?? "--", "Calories")
                 tile(summary.stats.average.map(String.init) ?? "--", "Avg bpm")
                 tile(summary.stats.peak > 0 ? "\(summary.stats.peak)" : "--", "Peak")
             }
@@ -69,6 +69,9 @@ struct HeartRateShareCard: View {
             Text(label)
                 .font(.system(size: 11))
                 .foregroundStyle(Aurora.textSecondary)
+            if label == "Calories" {
+                Text("kcal").font(.system(size: 7)).foregroundStyle(Aurora.textTertiary)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
@@ -117,6 +120,7 @@ struct HeartRateShareCard: View {
     static func message(for summary: HeartRateWorkoutSummary) -> String {
         let minutes = max(1, Int((summary.duration / 60).rounded()))
         var parts = ["\(minutes) min workout"]
+        if let kcal = HeartRateBodyStore.shared.calories(summary.stats.samples) { parts.append("\(kcal) calories") }
         if let average = summary.stats.average { parts.append("average \(average) bpm") }
         if summary.stats.peak > 0 { parts.append("peak \(summary.stats.peak)") }
         return parts.joined(separator: ", ") + ". Tracked with OnTrack Focus."

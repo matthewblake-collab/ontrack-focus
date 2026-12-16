@@ -48,6 +48,7 @@ struct LiveHeartRateView: View {
             // The backdrop takes the zone colour; the cards keep their usual navy glass on top.
             .environment(\.glassBacking, Self.cardBacking)
         }
+        .task { await HeartRateBodyStore.shared.refreshFromHealth() }
         .onAppear {
             monitor.activate()
             if !monitor.isConnected && monitor.rememberedStrapName == nil { monitor.startScan() }
@@ -360,7 +361,7 @@ struct LiveHeartRateView: View {
         let elapsed = session.startedAt.map { now.timeIntervalSince($0) } ?? 0
         return [
             (Self.clock(elapsed), "Time"),
-            (session.stats.effort(maxHeartRate: session.maxHeartRate).map { "\($0)%" } ?? "--", "Effort"),
+            (HeartRateBodyStore.shared.calories(session.stats.samples).map(String.init) ?? "--", "Calories"),
             (session.stats.average.map(String.init) ?? "--", "Average"),
             (session.stats.peak > 0 ? "\(session.stats.peak)" : "--", "Peak")
         ]
@@ -392,6 +393,9 @@ struct LiveHeartRateView: View {
             Text(label)
                 .scaledFont(size: 13)
                 .foregroundStyle(Aurora.textSecondary)
+            if label == "Calories" {
+                Text("kcal").scaledFont(size: 9).foregroundStyle(Aurora.textTertiary)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)

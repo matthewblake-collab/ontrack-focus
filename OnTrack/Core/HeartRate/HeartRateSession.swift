@@ -292,7 +292,8 @@ enum HeartRateHealthWriter {
         guard HKHealthStore.isHealthDataAvailable() else { throw SaveError.unavailable }
         let heartRateType = HKQuantityType(.heartRate)
         let workoutType = HKObjectType.workoutType()
-        try await store.requestAuthorization(toShare: [workoutType, heartRateType], read: [])
+        let energyType = HKQuantityType(.activeEnergyBurned)
+        try await store.requestAuthorization(toShare: [workoutType, heartRateType, energyType], read: [])
         guard store.authorizationStatus(for: workoutType) == .sharingAuthorized else { throw SaveError.notAllowed }
 
         let maker = summary.strapName.flatMap(HeartRateMonitor.brand(forName:))
@@ -315,6 +316,18 @@ enum HeartRateHealthWriter {
                              device: device, metadata: nil)
         }
         if !samples.isEmpty { try await builder.addSamples(samples) }
+
+        // Calories, a minute at a time, so the workout counts toward the Move ring.
+        if store.authorizationStatus(for: energyType) == .sharingAuthorized,
+           let body = HeartRateBodyStore.shared.body {
+            let energy: [HKSample] = HeartRateCalories.buckets(samples: summary.stats.samples, body: body, every: 60).map {
+                HKQuantitySample(type: energyType,
+                                 quantity: HKQuantity(unit: .kilocalorie(), doubleValue: $0.kcal),
+                                 start: $0.start, end: max($0.end, $0.start.addingTimeInterval(1)),
+                                 device: device, metadata: nil)
+            }
+            if !energy.isEmpty { try await builder.addSamples(energy) }
+        }
 
         if configuration.locationType == .indoor {
             try await builder.addMetadata([HKMetadataKeyIndoorWorkout: true])

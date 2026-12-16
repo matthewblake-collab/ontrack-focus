@@ -148,7 +148,7 @@ struct HeartRateWorkoutCard: View {
                         stat("timer", HeartRateHistoryView.hoursMinutes(summary.duration), "Time")
                         stat("heart", summary.stats.average.map(String.init) ?? "--", "Average")
                         stat("arrow.up", summary.stats.peak > 0 ? "\(summary.stats.peak)" : "--", "Peak")
-                        stat("flame", summary.stats.effort(maxHeartRate: summary.maxHeartRate).map { "\($0)%" } ?? "--", "Effort")
+                        stat("flame", HeartRateBodyStore.shared.calories(summary.stats.samples).map(String.init) ?? "--", "Calories")
                     }
 
                     HeartRateMinuteBars(
@@ -213,6 +213,9 @@ struct HeartRateWorkoutCard: View {
             Text(label)
                 .scaledFont(size: 12)
                 .foregroundStyle(Aurora.textTertiary)
+            if label == "Calories" {
+                Text("kcal").scaledFont(size: 8).foregroundStyle(Aurora.textTertiary.opacity(0.8))
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

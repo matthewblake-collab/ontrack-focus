@@ -192,6 +192,7 @@ struct HeartRateSettingsView: View {
     @State private var monitor = HeartRateMonitor.shared
     @State private var age: Int = HeartRateSession.shared.age ?? 40
     @State private var confirmForget = false
+    @State private var body_ = HeartRateBodyStore.shared
 
     var body: some View {
         NavigationStack {
@@ -217,6 +218,31 @@ struct HeartRateSettingsView: View {
                     Text("Your zones")
                 } footer: {
                     Text("Setting your age estimates your max (208 minus 0.7 × age). If you know your real max, set it directly. It also goes up on its own when you go past it in a workout.")
+                }
+                .listRowBackground(Aurora.glassFill)
+
+                Section {
+                    Stepper(value: Binding(get: { body_.weightKg ?? 80 },
+                                           set: { body_.weightKg = $0; body_.markSetByHand() }),
+                            in: 30...250, step: 0.5) {
+                        HStack {
+                            Text("Weight").foregroundStyle(Aurora.text)
+                            Spacer()
+                            Text(body_.weightKg.map { String(format: "%.1f kg", $0) } ?? "Not set")
+                                .monospacedDigit().foregroundStyle(Aurora.textSecondary)
+                        }
+                    }
+                    Picker(selection: Binding(get: { body_.sex },
+                                              set: { body_.sex = $0; body_.markSetByHand() })) {
+                        ForEach(BodySex.allCases, id: \.self) { Text($0.label).tag($0) }
+                    } label: {
+                        Text("Sex").foregroundStyle(Aurora.text)
+                    }
+                    .tint(Aurora.textSecondary)
+                } header: {
+                    Text("Calories")
+                } footer: {
+                    Text("Calories are worked out from your heart rate, age, weight and sex, the way Myzone, Polar and Garmin do it. Filled in from Apple Health when it has them.")
                 }
                 .listRowBackground(Aurora.glassFill)
 

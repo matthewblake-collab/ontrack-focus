@@ -66,15 +66,16 @@ struct HeartRateDetailedBreakdown: View {
     private var secondRow: some View {
         HStack(spacing: 0) {
             smallStat(icon: "flame.fill", iconColor: HeartRateZone.hard.color,
+                      value: HeartRateBodyStore.shared.calories(summary.stats.samples).map(String.init) ?? "--",
+                      unit: "Calories", small: "kcal")
+            Rectangle().fill(Aurora.glassStroke).frame(width: 1, height: 24)
+            smallStat(icon: "gauge.with.needle", iconColor: HeartRateZone.warmUp.color,
                       value: summary.stats.effort(maxHeartRate: summary.maxHeartRate).map { "\($0)%" } ?? "--",
                       unit: "effort")
-            Rectangle().fill(Aurora.glassStroke).frame(width: 1, height: 24)
-            smallStat(icon: "arrow.down.heart.fill", iconColor: HeartRateZone.warmUp.color,
-                      value: summary.stats.low.map(String.init) ?? "--", unit: "bpm lowest")
         }
     }
 
-    private func smallStat(icon: String, iconColor: Color, value: String, unit: String) -> some View {
+    private func smallStat(icon: String, iconColor: Color, value: String, unit: String, small: String? = nil) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: icon)
                 .font(.system(size: 16, weight: .semibold))
@@ -83,9 +84,16 @@ struct HeartRateDetailedBreakdown: View {
                 .font(.system(size: 20, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(Aurora.text)
-            Text(unit)
-                .scaledFont(size: 13)
-                .foregroundStyle(Aurora.textSecondary)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(unit)
+                    .scaledFont(size: 13)
+                    .foregroundStyle(Aurora.textSecondary)
+                if let small {
+                    Text(small)
+                        .scaledFont(size: 9)
+                        .foregroundStyle(Aurora.textTertiary)
+                }
+            }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
